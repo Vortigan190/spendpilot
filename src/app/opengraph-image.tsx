@@ -1,0 +1,80 @@
+import { ImageResponse } from "next/og";
+
+// Link preview (1200×630): the landing's receipt, so a shared link shows the idea at a glance.
+export const alt = "SpendPilot: a receipt of one team's SaaS stack, totaling $4,847 a month";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+const LINES: [string, string, string?][] = [
+  ["HubSpot", "450.00"],
+  ["AWS", "340.00"],
+  ["GitHub", "252.00"],
+  ["Slack", "125.00"],
+  ["Microsoft Teams", "60.00", "same job as Slack"],
+  ["Confluence", "57.50", "same job as Notion"],
+  ["LastPass", "4.00", "nobody owns this"],
+];
+
+export default function OpengraphImage() {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 80px",
+          background: "linear-gradient(135deg, #fafafa 0%, #eef2ff 100%)",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", maxWidth: 560 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 700, color: "#111827" }}>
+            <div style={{ width: 44, height: 44, borderRadius: 11, background: "#6366f1", display: "flex" }} />
+            SpendPilot
+          </div>
+          <div style={{ marginTop: 40, fontSize: 68, lineHeight: 1.05, fontWeight: 700, color: "#111827", letterSpacing: -2 }}>
+            See how much you really spend on SaaS
+          </div>
+          <div style={{ marginTop: 28, fontSize: 28, color: "#6b7280" }}>For teams of 5-50 · $19/month flat</div>
+        </div>
+
+        <div
+          style={{
+            width: 420,
+            display: "flex",
+            flexDirection: "column",
+            background: "#ffffff",
+            padding: "32px 34px",
+            transform: "rotate(-2deg)",
+            boxShadow: "0 30px 60px -20px rgba(17,24,39,0.35)",
+            fontFamily: "monospace",
+            color: "#111827",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "center", fontSize: 18, letterSpacing: 4, fontWeight: 700 }}>
+            SPENDPILOT SCAN
+          </div>
+          <div style={{ marginTop: 18, borderTop: "2px dashed #d1d5db", display: "flex" }} />
+          {LINES.map(([name, amount, flag]) => (
+            <div key={name} style={{ display: "flex", flexDirection: "column", marginTop: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20 }}>
+                <span>{name}</span>
+                <span>{amount}</span>
+              </div>
+              {flag && <div style={{ display: "flex", fontSize: 15, color: "#dc2626", paddingLeft: 14 }}>↳ {flag}</div>}
+            </div>
+          ))}
+          <div style={{ marginTop: 18, borderTop: "3px solid #111827", display: "flex" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 12 }}>
+            <span style={{ fontSize: 16, letterSpacing: 2, whiteSpace: "nowrap" }}>TOTAL / MONTH</span>
+            <span style={{ fontSize: 44, fontWeight: 700, color: "#4f46e5" }}>$4,847.00</span>
+          </div>
+        </div>
+      </div>
+    ),
+    size,
+  );
+}

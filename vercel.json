@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/cron/renewal-alerts", "schedule": "0 7 * * *" },
+    { "path": "/api/cron/weekly-digest", "schedule": "0 8 * * 1" },
+    { "path": "/api/cron/scan-emails", "schedule": "0 6 * * 1" }
+  ]
+}

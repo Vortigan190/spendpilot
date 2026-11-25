@@ -1,0 +1,250 @@
+"use client";
+
+import Link from "next/link";
+import { useDeferredValue, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Archive, Check, Plus, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useOrganization } from "@/hooks/use-organization";
+import { formatMoney } from "@/lib/formatters";
+import { useTRPC } from "@/trpc/client";
+import type { SubscriptionDTO } from "@/types";
+import { SubscriptionFilters, type Filters, type View } from "./subscription-filters";
+import { SubscriptionCards, SubscriptionTable } from "./subscription-table";
+
+export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["status"] }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { categories, members, canEdit, can } = useOrganization();
+  const [filters, setFilters] = useState<Filters>({
+    search: "",
+    categoryId: "",
+    status: initialStatus ?? "",
+    ownerId: "",
+  });
+  const [view, setView] = useState<View>("table");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const deferred = useDeferredValue(filters);
+  const input = useMemo(
+    () => ({
+      search: deferred.search || undefined,
+      categoryId: deferred.categoryId || undefined,
+      status: deferred.status || undefined,
+      ownerId: deferred.ownerId || undefined,
+    }),
+    [deferred],
+  );
+  const listOptions = trpc.subscription.list.queryOptions(input);
+  const list = useQuery({ ...listOptions, placeholderData: (prev) => prev });
+  const rows = list.data ?? [];
+
+  const invalidate = () => queryClient.invalidateQueries(trpc.subscription.pathFilter());
+
+  // Inline edits: update the cached row right away, roll back on error.
+  const update = useMutation(
+    trpc.subscription.update.mutationOptions({
+      onMutate: async ({ id, data }) => {
+        await queryClient.cancelQueries({ queryKey: listOptions.queryKey });
+        const prev = queryClient.getQueryData<SubscriptionDTO[]>(listOptions.queryKey);
+        queryClient.setQueryData<SubscriptionDTO[]>(listOptions.queryKey, (old) =>
+          old?.map((s) =>
+            s.id !== id
+              ? s
+              : {
+                  ...s,
+                  ...("categoryId" in data && {
+                    categoryId: data.categoryId ?? null,
+                    categoryName: categories.find((c) => c.id === data.categoryId)?.name ?? null,
+                    categoryColor: categories.find((c) => c.id === data.categoryId)?.color ?? null,
+                  }),
+                  ...("ownerId" in data && {
+                    ownerId: data.ownerId ?? null,
+                    ownerName: members.find((m) => m.id === data.ownerId)?.name ?? null,
+                  }),
+                },
+          ),
+        );
+        return { prev };
+      },
+      onError: (e, _v, ctx) => {
+        if (ctx?.prev) queryClient.setQueryData(listOptions.queryKey, ctx.prev);
+        toast.error(e.message);
+      },
+      onSettled: invalidate,
+    }),
+  );
+
+  const bulk = useMutation(
+    trpc.subscription.bulk.mutationOptions({
+      onSuccess: (res, vars) => {
+        const verb = { archive: "Archived", categorize: "Recategorized", assignOwner: "Reassigned", markReviewed: "Marked reviewed" }[vars.action.type];
+        toast.success(`${verb} ${res.count} subscription${res.count === 1 ? "" : "s"}`);
+        setSelected(new Set());
+        invalidate();
+      },
+      onError: (e) => toast.error(e.message),
+    }),
+  );
+
+  const resolve = useMutation(
+    trpc.subscription.resolvePending.mutationOptions({
+      onSuccess: (res, vars) => {
+        toast.success(`${vars.accept ? "Imported" : "Dismissed"} ${res.count} subscription${res.count === 1 ? "" : "s"}`);
+        setSelected(new Set());
+        invalidate();
+      },
+      onError: (e) => toast.error(e.message),
+    }),
+  );
+
+  const toggle = (id: string) =>
+    setSelected((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = () =>
+    setSelected((s) => (rows.every((r) => s.has(r.id)) ? new Set() : new Set(rows.map((r) => r.id))));
+
+  const ids = [...selected].filter((id) => rows.some((r) => r.id === id));
+  const pendingIds = rows.filter((r) => r.status === "PENDING_REVIEW").map((r) => r.id);
+  const monthly = rows
+    .filter((r) => ["ACTIVE", "TRIAL", "PAST_DUE"].includes(r.status))
+    .reduce((s, r) => s + r.monthlyCost, 0);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Subscriptions</h1>
+          <p className="text-sm text-muted-foreground">
+            {rows.length} shown · <span className="num">{formatMoney(monthly)}</span>/mo active
+          </p>
+        </div>
+        {canEdit && (
+          <Link href="/subscriptions/new" className={buttonVariants()}>
+            <Plus /> Add subscription
+          </Link>
+        )}
+      </div>
+
+      <SubscriptionFilters
+        value={filters}
+        onChange={(f) => {
+          setFilters(f);
+          setSelected(new Set());
+        }}
+        view={view}
+        onViewChange={setView}
+        categories={categories}
+        members={members}
+      />
+
+      {canEdit && pendingIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+          <span className="flex-1">
+            <strong>{pendingIds.length}</strong> found by the email scanner and waiting for review.
+          </span>
+          <Button size="sm" variant="outline" disabled={resolve.isPending} onClick={() => resolve.mutate({ ids: pendingIds, accept: false })}>
+            <X /> Dismiss all
+          </Button>
+          <Button size="sm" disabled={resolve.isPending} onClick={() => resolve.mutate({ ids: pendingIds, accept: true })}>
+            <Check /> Import all ({pendingIds.length})
+          </Button>
+        </div>
+      )}
+
+      {canEdit && ids.length > 0 && (
+        <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2 shadow-md">
+          <span className="mr-auto text-sm font-medium">{ids.length} selected</span>
+          {can("teamOwnership") && (
+            <NativeSelect
+              aria-label="Assign owner to selected"
+              value=""
+              onChange={(e) => e.target.value && bulk.mutate({ ids, action: { type: "assignOwner", ownerId: e.target.value === "none" ? null : e.target.value } })}
+              className="w-40"
+            >
+              <option value="">Assign owner…</option>
+              <option value="none">Remove owner</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>{m.name ?? m.email}</option>
+              ))}
+            </NativeSelect>
+          )}
+          <NativeSelect
+            aria-label="Set category of selected"
+            value=""
+            onChange={(e) => e.target.value && bulk.mutate({ ids, action: { type: "categorize", categoryId: e.target.value === "none" ? null : e.target.value } })}
+            className="w-40"
+          >
+            <option value="">Set category…</option>
+            <option value="none">Uncategorized</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </NativeSelect>
+          <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => bulk.mutate({ ids, action: { type: "markReviewed" } })}>
+            <Check /> Mark reviewed
+          </Button>
+          <Button size="sm" variant="destructive" disabled={bulk.isPending} onClick={() => bulk.mutate({ ids, action: { type: "archive" } })}>
+            <Archive /> Archive
+          </Button>
+        </div>
+      )}
+
+      {list.isPending ? (
+        <div className="space-y-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-lg" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <EmptyState filtered={Object.values(filters).some(Boolean)} canEdit={canEdit} />
+      ) : view === "cards" ? (
+        <SubscriptionCards rows={rows} />
+      ) : (
+        <>
+          <div className="hidden sm:block">
+            <SubscriptionTable
+              rows={rows}
+              selected={selected}
+              onToggle={toggle}
+              onToggleAll={toggleAll}
+              canEdit={canEdit}
+              canAssignOwners={can("teamOwnership")}
+              categories={categories}
+              members={members}
+              onInlineChange={(id, patch) => update.mutate({ id, data: patch })}
+            />
+          </div>
+          <div className="sm:hidden">
+            <SubscriptionCards rows={rows} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function EmptyState({ filtered, canEdit }: { filtered: boolean; canEdit: boolean }) {
+  return (
+    <div className="rounded-xl border border-dashed bg-card px-6 py-16 text-center">
+      <p className="font-medium">{filtered ? "Nothing matches these filters" : "No subscriptions yet"}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {filtered
+          ? "Try clearing a filter or searching for something else."
+          : "Connect your email to find them automatically, or add the first one by hand."}
+      </p>
+      {!filtered && canEdit && (
+        <Link href="/subscriptions/new" className={buttonVariants({ className: "mt-5" })}>
+          <Plus /> Add subscription
+        </Link>
+      )}
+    </div>
+  );
+}

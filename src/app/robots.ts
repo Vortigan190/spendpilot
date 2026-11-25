@@ -1,0 +1,22 @@
+import type { MetadataRoute } from "next";
+
+const APP_ROUTES = [
+  "/dashboard",
+  "/subscriptions",
+  "/scanner",
+  "/team",
+  "/health",
+  "/alerts",
+  "/settings",
+  "/onboarding",
+  "/invite/",
+  "/api/",
+];
+
+export default function robots(): MetadataRoute.Robots {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: APP_ROUTES },
+    sitemap: `${base}/sitemap.xml`,
+  };
+}

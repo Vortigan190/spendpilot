@@ -1,0 +1,146 @@
+import "server-only";
+import { render } from "@react-email/render";
+import { getISOWeek, getISOWeekYear } from "date-fns";
+import RenewalReminderEmail, { dailySubject, type DailyAlertItem } from "../../../emails/renewal-reminder";
+import WeeklyDigestEmail, { digestSubject } from "../../../emails/weekly-digest";
+import { db } from "@/server/lib/db";
+import { env } from "@/server/lib/env";
+import { emailConfigured, sendEmail } from "@/server/lib/mailer";
+import { computeHealth } from "@/server/services/health-scorer";
+import { listOrgSubscriptions } from "@/server/services/subscriptions";
+import { buildWeeklyDigest, groupForRecipients, type Recipient } from "./digest";
+
+/** Alert types that go out in the daily email. The rest stay in the app and the digest. */
+export const EMAIL_TYPES = ["RENEWAL_7_DAYS", "RENEWAL_1_DAY", "NEW_SUBSCRIPTION_FOUND"] as const;
+
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+
+async function orgRecipients(orgId: string): Promise<Recipient[]> {
+  return db.member.findMany({
+    where: { organizationId: orgId },
+    select: { id: true, email: true, name: true, role: true },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+async function emailableAlerts(orgId: string, statuses: ("PENDING" | "SENT")[]) {
+  const rows = await db.alert.findMany({
+    where: { organizationId: orgId, status: { in: statuses }, type: { in: [...EMAIL_TYPES] } },
+    include: { subscription: { select: { ownerId: true, nextRenewalDate: true } } },
+  });
+  // Most urgent first, then soonest renewal.
+  const rank = { CRITICAL: 0, WARNING: 1, INFO: 2 } as const;
+  const when = (r: (typeof rows)[number]) => r.subscription?.nextRenewalDate?.getTime() ?? Infinity;
+  rows.sort((a, b) => rank[a.severity] - rank[b.severity] || when(a) - when(b));
+  return rows.map((a) => ({
+    id: a.id,
+    type: a.type,
+    severity: a.severity,
+    title: a.title,
+    message: a.message,
+    subscriptionId: a.subscriptionId,
+    subscriptionOwnerId: a.subscription?.ownerId ?? null,
+  }));
+}
+
+async function renderDaily(orgName: string, r: Recipient, alerts: DailyAlertItem[]) {
+  const props = {
+    appUrl: env.NEXT_PUBLIC_APP_URL,
+    orgName,
+    recipientName: r.name,
+    isAdmin: r.role === "OWNER" || r.role === "ADMIN",
+    alerts,
+  };
+  const element = <RenewalReminderEmail {...props} />;
+  return {
+    subject: dailySubject(alerts),
+    html: await render(element),
+    text: await render(element, { plainText: true }),
+  };
+}
+
+/** The email this member would get today (used by the preview page). */
+export async function previewDaily(orgId: string, memberId: string) {
+  const [org, members, alerts] = await Promise.all([
+    db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } }),
+    orgRecipients(orgId),
+    emailableAlerts(orgId, ["PENDING", "SENT"]),
+  ]);
+  const me = members.find((m) => m.id === memberId)!;
+  const mine = groupForRecipients(alerts, [me])[0]?.alerts ?? [];
+  return mine.length ? renderDaily(org.name, me, mine) : null;
+}
+
+/** One aggregated email per person with every pending alert that concerns them. */
+export async function sendDailyAlerts(orgId: string, now: Date = new Date()) {
+  const [org, members, alerts] = await Promise.all([
+    db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } }),
+    orgRecipients(orgId),
+    emailableAlerts(orgId, ["PENDING"]),
+  ]);
+  if (!alerts.length) return { emails: 0, delivered: false, alerts: 0 };
+
+  const groups = groupForRecipients(alerts, members);
+  let delivered = 0;
+  for (const g of groups) {
+    const email = await renderDaily(org.name, g.recipient, g.alerts);
+    const res = await sendEmail({
+      to: g.recipient.email,
+      ...email,
+      idempotencyKey: `daily:${orgId}:${g.recipient.id}:${ymd(now)}`,
+    });
+    if (res.delivered) delivered += 1;
+  }
+  // Mark as sent only when emails really left: in demo mode they stay pending.
+  if (delivered > 0) {
+    const included = [...new Set(groups.flatMap((g) => g.alerts.map((a) => a.id)))];
+    await db.alert.updateMany({ where: { id: { in: included } }, data: { status: "SENT", sentAt: now } });
+  }
+  return { emails: groups.length, delivered: delivered > 0, alerts: alerts.length };
+}
+
+async function digestFor(orgId: string, now: Date) {
+  const [org, subs] = await Promise.all([
+    db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } }),
+    listOrgSubscriptions(orgId),
+  ]);
+  const digest = buildWeeklyDigest(subs, computeHealth(subs, now), now);
+  const element = <WeeklyDigestEmail appUrl={env.NEXT_PUBLIC_APP_URL} orgName={org.name} digest={digest} />;
+  return {
+    subject: digestSubject(digest),
+    html: await render(element),
+    text: await render(element, { plainText: true }),
+  };
+}
+
+export const previewWeekly = (orgId: string) => digestFor(orgId, new Date());
+
+/** Monday digest to owners and admins. Once per ISO week, even if the cron fires twice. */
+export async function sendWeeklyDigest(orgId: string, now: Date = new Date()) {
+  const key = `digest:${getISOWeekYear(now)}-W${String(getISOWeek(now)).padStart(2, "0")}`;
+  const already = await db.alert.findFirst({ where: { organizationId: orgId, dedupeKey: key } });
+  if (already) return { skipped: true, emails: 0 };
+
+  const email = await digestFor(orgId, now);
+  const admins = (await orgRecipients(orgId)).filter((m) => m.role === "OWNER" || m.role === "ADMIN");
+  let delivered = 0;
+  for (const m of admins) {
+    const res = await sendEmail({ to: m.email, ...email, idempotencyKey: `${key}:${orgId}:${m.id}` });
+    if (res.delivered) delivered += 1;
+  }
+  // Recorded only when it really went out, so demo runs don't use up the week.
+  if (delivered > 0) {
+    await db.alert.create({
+      data: {
+        organizationId: orgId,
+        type: "WEEKLY_DIGEST",
+        title: email.subject,
+        message: `Sent to ${delivered} owner${delivered === 1 ? "" : "s"} and admins.`,
+        status: "SENT",
+        sentAt: now,
+        dedupeKey: key,
+      },
+    });
+  }
+  return { skipped: false, emails: admins.length, delivered: delivered > 0, configured: emailConfigured() };
+}

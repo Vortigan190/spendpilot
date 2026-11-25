@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { ThemeProvider } from "next-themes";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import "./globals.css";
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+
+const description =
+  "SpendPilot scans your email, finds every SaaS subscription your team pays for, and shows the total. Duplicates, owners and renewal alerts for teams of 5-50. $19/month flat.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  title: { default: "SpendPilot — See how much you really spend on SaaS", template: "%s · SpendPilot" },
+  description,
+  applicationName: "SpendPilot",
+  openGraph: {
+    type: "website",
+    siteName: "SpendPilot",
+    title: "See how much you really spend on SaaS",
+    description,
+  },
+  twitter: { card: "summary_large_image", title: "See how much you really spend on SaaS", description },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <TooltipProvider>{children}</TooltipProvider>
+          <Toaster position="bottom-right" richColors />
+        </ThemeProvider>
+        {/* Cookieless page analytics; only reports when deployed on Vercel. */}
+        <Analytics />
+      </body>
+    </html>
+  );
+}

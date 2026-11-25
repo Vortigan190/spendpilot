@@ -1,0 +1,379 @@
+// SpendPilot data model (spec §2.2).
+// Additions vs spec, needed by the Health Score (§2.5) and the spend trend:
+//   SaasSubscription.reviewedAt  — when someone last reviewed it before renewal
+//   SaasSubscription.cancelledAt — when it stopped counting toward spend
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// AUTH & ORGANIZATION
+// ============================================
+
+model Organization {
+  id                   String   @id @default(cuid())
+  name                 String
+  slug                 String   @unique
+  plan                 Plan     @default(FREE)
+  stripeCustomerId     String?  @unique
+  stripeSubscriptionId String?  @unique
+  // Mirror of the Stripe subscription, written only by the webhook sync.
+  billingInterval      String? // "month" | "year"
+  billingStatus        String? // Stripe status: active, past_due, canceled…
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean  @default(false)
+  onboardedAt          DateTime? // set when the owner finishes (or skips) onboarding
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  members          Member[]
+  subscriptions    SaasSubscription[]
+  categories       Category[]
+  invoices         Invoice[]
+  alerts           Alert[]
+  auditLogs        AuditLog[]
+  emailConnections EmailConnection[]
+  reports          Report[]
+  invitations      Invitation[]
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+}
+
+model Member {
+  id             String   @id @default(cuid())
+  clerkUserId    String
+  email          String
+  name           String?
+  avatarUrl      String?
+  role           Role     @default(VIEWER)
+  organizationId String
+  createdAt      DateTime @default(now())
+
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ownedSubscriptions SaasSubscription[] @relation("SubscriptionOwner")
+  auditLogs          AuditLog[]
+  invitationsSent    Invitation[]
+
+  @@unique([clerkUserId, organizationId])
+  @@index([organizationId])
+}
+
+// Pending invite to join an organization. Only the SHA-256 of the link's
+// token is stored, so a database leak can't be turned into working links.
+model Invitation {
+  id             String    @id @default(cuid())
+  organizationId String
+  email          String
+  role           Role      @default(VIEWER)
+  tokenHash      String    @unique
+  invitedById    String?
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    Member?      @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, email])
+}
+
+enum Role {
+  OWNER // Can manage billing, delete org
+  ADMIN // Can manage members, all subscriptions
+  EDITOR // Can add/edit subscriptions
+  VIEWER // Can only view
+}
+
+// ============================================
+// CORE: SUBSCRIPTIONS
+// ============================================
+
+model SaasSubscription {
+  id             String  @id @default(cuid())
+  organizationId String
+  name           String
+  vendor         String?
+  logoUrl        String?
+  website        String?
+
+  // Pricing
+  amount          Decimal      @db.Decimal(10, 2)
+  currency        String       @default("USD")
+  billingCycle    BillingCycle
+  nextRenewalDate DateTime?
+  lastPaymentDate DateTime?
+
+  // Categorization
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  // Ownership
+  ownerId String?
+  owner   Member? @relation("SubscriptionOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  // Management
+  status          SubscriptionStatus @default(ACTIVE)
+  cancellationUrl String?
+  loginUrl        String?
+  accountEmail    String?
+  seats           Int?
+  seatsUsed       Int?
+  notes           String?
+  reviewedAt      DateTime?
+  cancelledAt     DateTime?
+
+  // Detection
+  source         DetectionSource @default(MANUAL)
+  confidence     Float?
+  emailMessageId String?
+
+  // Metadata
+  tags         String[]
+  customFields Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  archivedAt   DateTime?
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  priceHistory PriceHistory[]
+  invoices     Invoice[]
+  alerts       Alert[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([nextRenewalDate])
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUAL
+  ANNUAL
+  ONE_TIME
+  USAGE_BASED
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIAL
+  PAST_DUE
+  CANCELLED
+  PAUSED
+  PENDING_REVIEW
+}
+
+enum DetectionSource {
+  MANUAL
+  EMAIL_SCAN
+  BANK_STATEMENT
+  CSV_IMPORT
+  API
+}
+
+model PriceHistory {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  amount         Decimal      @db.Decimal(10, 2)
+  currency       String
+  billingCycle   BillingCycle
+  detectedAt     DateTime     @default(now())
+  source         String?
+
+  subscription SaasSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+}
+
+// ============================================
+// CATEGORIES
+// ============================================
+
+model Category {
+  id             String  @id @default(cuid())
+  organizationId String
+  name           String
+  color          String  @default("#6366f1")
+  icon           String?
+  description    String?
+  sortOrder      Int     @default(0)
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscriptions SaasSubscription[]
+
+  @@unique([organizationId, name])
+}
+
+// ============================================
+// EMAIL SCANNING
+// ============================================
+
+model EmailConnection {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  memberId           String
+  provider           EmailProvider
+  email              String
+  accessToken        String // Encrypted (AES-256-GCM)
+  refreshToken       String? // Encrypted (AES-256-GCM)
+  tokenExpiresAt     DateTime?
+  lastScanAt         DateTime?
+  scanStatus         ScanStatus    @default(IDLE)
+  subscriptionsFound Int           @default(0)
+  createdAt          DateTime      @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+}
+
+enum EmailProvider {
+  GMAIL
+  OUTLOOK
+  OTHER
+}
+
+enum ScanStatus {
+  IDLE
+  SCANNING
+  COMPLETED
+  FAILED
+}
+
+// ============================================
+// INVOICES & DOCUMENTS
+// ============================================
+
+model Invoice {
+  id             String    @id @default(cuid())
+  organizationId String
+  subscriptionId String?
+  fileName       String
+  fileUrl        String
+  fileSize       Int
+  mimeType       String
+  invoiceDate    DateTime?
+  amount         Decimal?  @db.Decimal(10, 2)
+  currency       String?
+  extractedText  String?
+  source         String    @default("upload")
+  createdAt      DateTime  @default(now())
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription SaasSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([subscriptionId])
+}
+
+// ============================================
+// ALERTS & NOTIFICATIONS
+// ============================================
+
+model Alert {
+  id             String        @id @default(cuid())
+  organizationId String
+  subscriptionId String?
+  type           AlertType
+  title          String
+  message        String
+  severity       AlertSeverity @default(INFO)
+  status         AlertStatus   @default(PENDING)
+  scheduledFor   DateTime?
+  sentAt         DateTime?
+  dismissedAt    DateTime?
+  dismissedBy    String? // member id, or "system" when the condition went away
+  // Identifies the condition ("renewal7:<subId>:2026-12-01"), so the daily
+  // check never creates the same alert twice (enforced in alerts/sync.ts).
+  dedupeKey      String?
+  createdAt      DateTime      @default(now())
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription SaasSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, dedupeKey])
+  @@index([organizationId, status])
+  @@index([scheduledFor])
+}
+
+enum AlertType {
+  RENEWAL_7_DAYS
+  RENEWAL_1_DAY
+  RENEWAL_TODAY
+  PRICE_INCREASE
+  NEW_SUBSCRIPTION_FOUND
+  DUPLICATE_DETECTED
+  NO_OWNER_ASSIGNED
+  SPEND_SPIKE
+  WEEKLY_DIGEST
+  MONTHLY_REPORT
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum AlertStatus {
+  PENDING
+  SENT
+  DISMISSED
+  FAILED
+}
+
+// ============================================
+// AUDIT LOG
+// ============================================
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  memberId       String?
+  action         String // "subscription.created", "member.invited", ...
+  entityType     String
+  entityId       String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  member       Member?      @relation(fields: [memberId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+}
+
+// ============================================
+// REPORTS
+// ============================================
+
+model Report {
+  id             String     @id @default(cuid())
+  organizationId String
+  type           ReportType
+  period         String // "2026-01", "2026-Q1"
+  data           Json
+  fileUrl        String?
+  createdAt      DateTime   @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, type, period])
+}
+
+enum ReportType {
+  MONTHLY_SUMMARY
+  QUARTERLY_REVIEW
+  ANNUAL_REVIEW
+  AUDIT_CHECKLIST
+}

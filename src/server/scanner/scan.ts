@@ -1,0 +1,197 @@
+import "server-only";
+import type { EmailConnection } from "@/generated/prisma/client";
+import { db } from "@/server/lib/db";
+import { claudeConfigured } from "@/server/lib/env";
+import { logoUrlFor, lookupVendor } from "@/server/lib/constants";
+import { decryptToken, encryptToken } from "@/server/lib/token-crypto";
+import { audit } from "@/server/services/subscriptions";
+import { claudeDetector } from "./claude-detector";
+import { demoSource } from "./demo-inbox";
+import { GmailSource, refreshAccessToken } from "./gmail";
+import { filterKnown, groupDetections } from "./group";
+import { ruleDetector } from "./rule-detector";
+import type { Detection, EmailSource, RawEmail } from "./types";
+
+// Scan pipeline (spec §2.4): fetch → detect → group → drop known → import
+// as PENDING_REVIEW for a person to confirm. Only the extracted fields are
+// stored; email bodies never leave this function.
+
+export const DEMO_INBOX_EMAIL = "demo-inbox@acme.test";
+const FIRST_SCAN_DAYS = 90;
+const RESCAN_DAYS = 7;
+const MAX_EMAILS = 500;
+const CONCURRENCY = 4;
+
+export interface ScanSummary {
+  scanned: number;
+  detected: number;
+  imported: { id: string; name: string }[];
+  alreadyTracked: string[];
+  detector: "claude" | "rules";
+  ruleFallbacks: number;
+}
+
+export const isDemoConnection = (c: Pick<EmailConnection, "provider" | "email">) =>
+  c.provider === "OTHER" && c.email === DEMO_INBOX_EMAIL;
+
+async function sourceFor(conn: EmailConnection): Promise<EmailSource> {
+  if (isDemoConnection(conn)) return demoSource;
+  if (conn.provider !== "GMAIL") throw new Error(`${conn.provider} scanning is not available yet`);
+
+  let accessToken = decryptToken(conn.accessToken);
+  const expiresSoon = !conn.tokenExpiresAt || conn.tokenExpiresAt.getTime() < Date.now() + 60_000;
+  if (expiresSoon && conn.refreshToken) {
+    const fresh = await refreshAccessToken(decryptToken(conn.refreshToken));
+    accessToken = fresh.access_token;
+    await db.emailConnection.update({
+      where: { id: conn.id },
+      data: {
+        accessToken: encryptToken(fresh.access_token),
+        tokenExpiresAt: new Date(Date.now() + fresh.expires_in * 1000),
+      },
+    });
+  }
+  return new GmailSource(accessToken);
+}
+
+/** Run `fn` over items with at most `limit` in flight. */
+async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i]);
+      }
+    }),
+  );
+  return out;
+}
+
+async function detectAll(emails: RawEmail[]) {
+  const useClaude = claudeConfigured();
+  let ruleFallbacks = 0;
+  const results = await mapLimit(emails, CONCURRENCY, async (email) => {
+    if (!useClaude) return ruleDetector.detect(email);
+    try {
+      return await claudeDetector.detect(email);
+    } catch (err) {
+      // One failed call shouldn't sink the scan: fall back for this email.
+      console.error(`Claude detection failed for ${email.id}:`, err instanceof Error ? err.message : err);
+      ruleFallbacks += 1;
+      return ruleDetector.detect(email);
+    }
+  });
+  return {
+    detections: results.filter((d): d is Detection => d !== null),
+    detector: useClaude ? ("claude" as const) : ("rules" as const),
+    ruleFallbacks,
+  };
+}
+
+async function importDetection(orgId: string, d: Detection) {
+  const vendor = lookupVendor(d.serviceName);
+  const category = vendor
+    ? await db.category.findFirst({ where: { organizationId: orgId, name: vendor.category }, select: { id: true } })
+    : null;
+  return db.saasSubscription.create({
+    data: {
+      organizationId: orgId,
+      name: d.serviceName,
+      website: vendor ? `https://${vendor.domain}` : null,
+      logoUrl: logoUrlFor(vendor?.domain),
+      amount: d.amount,
+      currency: d.currency,
+      billingCycle: d.billingCycle,
+      nextRenewalDate: d.nextRenewal,
+      lastPaymentDate: d.emailDate,
+      categoryId: category?.id ?? null,
+      status: "PENDING_REVIEW",
+      source: "EMAIL_SCAN",
+      confidence: d.confidence,
+      emailMessageId: d.emailId,
+      accountEmail: d.accountEmail,
+      cancellationUrl: d.cancellationUrl ?? vendor?.cancellationUrl ?? null,
+      priceHistory: {
+        create: {
+          amount: d.amount,
+          currency: d.currency,
+          billingCycle: d.billingCycle,
+          detectedAt: d.emailDate,
+          source: "email",
+        },
+      },
+    },
+    select: { id: true, name: true },
+  });
+}
+
+export async function runScan(connectionId: string, orgId: string, actorId: string | null): Promise<ScanSummary> {
+  const conn = await db.emailConnection.findFirst({ where: { id: connectionId, organizationId: orgId } });
+  if (!conn) throw new Error("Email connection not found");
+
+  await db.emailConnection.update({ where: { id: conn.id }, data: { scanStatus: "SCANNING" } });
+  try {
+    const days = conn.lastScanAt ? RESCAN_DAYS : FIRST_SCAN_DAYS;
+    const since = new Date(Date.now() - days * 86_400_000);
+    const emails = await (await sourceFor(conn)).listCandidates(since, MAX_EMAILS);
+    const { detections, detector, ruleFallbacks } = await detectAll(emails);
+
+    const grouped = groupDetections(detections);
+    // Known = tracked now, waiting for review, or rejected before (archived
+    // scanner results are never proposed again).
+    const existing = await db.saasSubscription.findMany({
+      where: {
+        organizationId: orgId,
+        OR: [{ archivedAt: null }, { source: "EMAIL_SCAN", status: "CANCELLED" }],
+      },
+      select: { name: true },
+    });
+    const fresh = filterKnown(grouped, existing.map((s) => s.name));
+    const freshNames = new Set(fresh.map((d) => d.serviceName));
+
+    const imported = [];
+    for (const d of fresh) imported.push(await importDetection(orgId, d));
+
+    await db.emailConnection.update({
+      where: { id: conn.id },
+      data: {
+        scanStatus: "COMPLETED",
+        lastScanAt: new Date(),
+        subscriptionsFound: { increment: imported.length },
+      },
+    });
+    const summary: ScanSummary = {
+      scanned: emails.length,
+      detected: grouped.length,
+      imported,
+      alreadyTracked: grouped.filter((d) => !freshNames.has(d.serviceName)).map((d) => d.serviceName),
+      detector,
+      ruleFallbacks,
+    };
+    await audit(orgId, actorId, "scanner.completed", "emailConnection", conn.id, {
+      scanned: summary.scanned,
+      imported: imported.length,
+      detector,
+    });
+    if (imported.length) {
+      const names = imported.map((i) => i.name);
+      await db.alert.create({
+        data: {
+          organizationId: orgId,
+          type: "NEW_SUBSCRIPTION_FOUND",
+          severity: "INFO",
+          title: `The scanner found ${imported.length} new subscription${imported.length === 1 ? "" : "s"}`,
+          message: `${names.slice(0, 4).join(", ")}${names.length > 4 ? ` and ${names.length - 4} more` : ""}. Confirm the ones that are yours.`,
+          dedupeKey: `scan:${conn.id}:${Date.now()}`,
+          scheduledFor: new Date(),
+        },
+      });
+    }
+    return summary;
+  } catch (err) {
+    await db.emailConnection.update({ where: { id: conn.id }, data: { scanStatus: "FAILED" } });
+    throw err;
+  }
+}

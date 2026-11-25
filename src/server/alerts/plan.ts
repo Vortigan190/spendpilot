@@ -1,0 +1,152 @@
+// Which alerts should exist right now (spec §1.2 "Renewal Alerts", §2.2
+// AlertType). Pure: the same subscriptions and date always give the same
+// plan, and each alert carries a stable dedupeKey naming its condition.
+import { addMonths } from "date-fns";
+import { formatDate, formatMoney } from "@/lib/formatters";
+import { findDuplicates } from "@/server/services/duplicate-detector";
+import { isReviewed } from "@/server/services/health-scorer";
+import {
+  daysUntil,
+  isCountedAt,
+  monthOverMonth,
+  spendSeries,
+  startOfDay,
+  toMonthly,
+} from "@/server/services/spend";
+import type { BillingCycle, SpendItem } from "@/types";
+
+export type AlertKind =
+  | "RENEWAL_7_DAYS"
+  | "RENEWAL_1_DAY"
+  | "DUPLICATE_DETECTED"
+  | "NO_OWNER_ASSIGNED"
+  | "SPEND_SPIKE";
+
+export interface PlannedAlert {
+  dedupeKey: string;
+  type: AlertKind;
+  severity: "INFO" | "WARNING" | "CRITICAL";
+  title: string;
+  message: string;
+  subscriptionId: string | null;
+  /** Goes into the daily email; the rest live in the alert center and the weekly digest. */
+  email: boolean;
+}
+
+export type AlertSub = SpendItem & { currency: string };
+
+const ymd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Alert kinds whose condition is re-checked every day and resolved when it goes away. */
+export const CONDITION_KINDS: AlertKind[] = [
+  "RENEWAL_7_DAYS",
+  "RENEWAL_1_DAY",
+  "DUPLICATE_DETECTED",
+  "NO_OWNER_ASSIGNED",
+  "SPEND_SPIKE",
+];
+
+export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAlert[] {
+  const active = subs.filter((s) => isCountedAt(s, now));
+  const plan: PlannedAlert[] = [];
+
+  for (const s of active) {
+    if (!s.nextRenewalDate) continue;
+    const days = daysUntil(s.nextRenewalDate, now);
+    const price = formatMoney(s.amount, s.currency, { cents: true });
+    const on = formatDate(s.nextRenewalDate);
+    const reviewed = isReviewed(s, now);
+
+    if (days >= 2 && days <= 7) {
+      plan.push({
+        dedupeKey: `renewal7:${s.id}:${ymd(s.nextRenewalDate)}`,
+        type: "RENEWAL_7_DAYS",
+        severity: "INFO",
+        title: `${s.name} renews on ${on}`,
+        message: reviewed
+          ? `${price} on ${on}. Already reviewed, so nothing to do unless plans changed.`
+          : `${price} on ${on}. Keep it, downgrade, or cancel before then.`,
+        subscriptionId: s.id,
+        email: true,
+      });
+    } else if (days >= 0 && days <= 1) {
+      plan.push({
+        dedupeKey: `renewal1:${s.id}:${ymd(s.nextRenewalDate)}`,
+        type: "RENEWAL_1_DAY",
+        severity: reviewed ? "INFO" : "CRITICAL",
+        title: `Last call: ${s.name} renews on ${on}`,
+        message: reviewed
+          ? `${price} on ${on}. Already reviewed.`
+          : `${price} on ${on}, and nobody has reviewed it. Last chance to cancel or change the plan.`,
+        subscriptionId: s.id,
+        email: true,
+      });
+    }
+  }
+
+  for (const group of findDuplicates(active)) {
+    if (group.items.every((i) => isReviewed(i, now))) continue;
+    const monthly = group.items.reduce((sum, i) => sum + toMonthly(i.amount, i.billingCycle), 0);
+    const names = group.items.map((i) => i.name);
+    plan.push({
+      dedupeKey: `dup:${group.key}:${group.items.map((i) => i.id).sort().join(",")}`,
+      type: "DUPLICATE_DETECTED",
+      severity: "WARNING",
+      title: `${group.items.length} ${group.label.toLowerCase()} tools: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}`,
+      message: `You pay ${formatMoney(monthly)}/mo for tools that do the same job. Pick one before the next renewal.`,
+      subscriptionId: null,
+      email: false,
+    });
+  }
+
+  for (const s of active) {
+    if (s.ownerId) continue;
+    plan.push({
+      dedupeKey: `owner:${s.id}`,
+      type: "NO_OWNER_ASSIGNED",
+      severity: "INFO",
+      title: `Nobody owns ${s.name}`,
+      message: "Assign an owner, so someone can answer: do we still need it, and who can cancel it?",
+      subscriptionId: s.id,
+      email: false,
+    });
+  }
+
+  const growth = monthOverMonth(spendSeries(subs, 2, now));
+  if (growth !== null && growth > 0.2) {
+    plan.push({
+      dedupeKey: `spike:${ymd(now).slice(0, 7)}`,
+      type: "SPEND_SPIKE",
+      severity: "WARNING",
+      title: `SaaS spend is up ${Math.round(growth * 100)}% this month`,
+      message: "Check what was added this month, and whether any tool changed price.",
+      subscriptionId: null,
+      email: false,
+    });
+  }
+
+  return plan;
+}
+
+const CYCLE_MONTHS: Partial<Record<BillingCycle, number>> = {
+  MONTHLY: 1,
+  USAGE_BASED: 1,
+  QUARTERLY: 3,
+  SEMI_ANNUAL: 6,
+  ANNUAL: 12,
+};
+
+/**
+ * A renewal date in the past means the charge happened: move it forward by
+ * whole billing cycles until it's today or later. null when the cycle has no
+ * fixed length (one-time, custom).
+ */
+export function nextRenewalAfter(date: Date, cycle: BillingCycle, now: Date = new Date()): Date | null {
+  const step = CYCLE_MONTHS[cycle];
+  if (!step) return null;
+  const today = startOfDay(now);
+  let next = date;
+  for (let i = 1; next < today; i++) next = addMonths(date, step * i);
+  return next;
+}

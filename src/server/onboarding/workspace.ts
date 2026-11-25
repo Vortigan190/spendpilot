@@ -1,0 +1,48 @@
+import "server-only";
+import { z } from "zod";
+import { db } from "@/server/lib/db";
+import { DEFAULT_CATEGORIES } from "@/server/lib/constants";
+import { slugify, uniqueSlug } from "./slug";
+
+export const signUpInput = z.object({
+  name: z.string().trim().min(1, "Tell us your name").max(80),
+  email: z.email("That doesn't look like an email").max(200).transform((e) => e.toLowerCase()),
+  company: z.string().trim().min(1, "Your company's name").max(80),
+});
+
+/** New organization on the Free plan, with the sign-up as its owner and the default categories. */
+export async function createWorkspace(input: z.infer<typeof signUpInput>) {
+  const base = slugify(input.company);
+  const taken = await db.organization.findMany({
+    where: { slug: { startsWith: base } },
+    select: { slug: true },
+  });
+  const slug = uniqueSlug(base, new Set(taken.map((t) => t.slug)));
+
+  return db.$transaction(async (tx) => {
+    const org = await tx.organization.create({ data: { name: input.company, slug, plan: "FREE" } });
+    const owner = await tx.member.create({
+      data: {
+        organizationId: org.id,
+        name: input.name,
+        email: input.email,
+        role: "OWNER",
+        // DEMO auth: Clerk replaces this with its user id.
+        clerkUserId: `signup_${org.id}`,
+      },
+    });
+    await tx.category.createMany({
+      data: DEFAULT_CATEGORIES.map((c, i) => ({ ...c, sortOrder: i, organizationId: org.id })),
+    });
+    await tx.auditLog.create({
+      data: {
+        organizationId: org.id,
+        memberId: owner.id,
+        action: "organization.created",
+        entityType: "organization",
+        entityId: org.id,
+      },
+    });
+    return { orgId: org.id, memberId: owner.id };
+  });
+}
