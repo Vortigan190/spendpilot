@@ -25,7 +25,11 @@ export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 export const ROLES = ["OWNER", "ADMIN", "EDITOR", "VIEWER"] as const;
 export type Role = (typeof ROLES)[number];
 
-export type Plan = "FREE" | "STARTER" | "PRO";
+/**
+ * FREE = no paid plan yet (or it lapsed): the app asks to choose one first.
+ * SOLO/STARTER/PRO are self-serve through Stripe; ULTRA is sold by contact and set by hand.
+ */
+export type Plan = "FREE" | "SOLO" | "STARTER" | "PRO" | "ULTRA";
 
 /** Minimal shape the spend / health services need. */
 export interface SpendItem {

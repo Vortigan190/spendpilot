@@ -5,16 +5,17 @@ import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { env } from "@/server/lib/env";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 const description =
-  "SpendPilot scans your email, finds every SaaS subscription your team pays for, and shows the total. Duplicates, owners and renewal alerts for teams of 5-50. $19/month flat.";
+  "SpendPilot scans your email, finds every SaaS subscription your team pays for, and shows the total. Duplicates, owners and renewal alerts for teams of 5-50. From $9/month, flat.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
   title: { default: "SpendPilot — See how much you really spend on SaaS", template: "%s · SpendPilot" },
   description,
   applicationName: "SpendPilot",

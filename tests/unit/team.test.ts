@@ -60,7 +60,8 @@ describe("seatCheck", () => {
   it("counts members plus pending invites against the plan", () => {
     expect(seatCheck("STARTER", 28, 2).ok).toBe(true);
     expect(seatCheck("STARTER", 29, 2)).toEqual({ ok: false, reason: "The Starter plan includes 30 people; only 1 seat is left." });
-    expect(seatCheck("FREE", 1, 1)).toEqual({ ok: false, reason: "The Free plan is for one person. Upgrade to Starter to invite up to 30." });
+    expect(seatCheck("SOLO", 1, 1)).toEqual({ ok: false, reason: "The Solo plan is for one person. Upgrade to Starter to invite up to 30." });
+    expect(seatCheck("ULTRA", 400, 25)).toEqual({ ok: true });
     expect(seatCheck("PRO", 149, 1).ok).toBe(true);
     expect(seatCheck("PRO", 150, 1).ok).toBe(false);
   });

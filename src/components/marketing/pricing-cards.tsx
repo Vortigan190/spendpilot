@@ -4,11 +4,26 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { PLANS } from "@/lib/pricing";
+import { PLANS, ULTRA, ultraContactHref, type PricingPlan } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
-export function PricingCards() {
+export type Interval = "month" | "year";
+
+interface PricingCardsProps {
+  /**
+   * The button under each self-serve plan. Default: a link to sign up (the
+   * landing page). The plan picker passes its own buttons that start checkout.
+   */
+  renderCta?: (plan: PricingPlan, interval: Interval) => React.ReactNode;
+}
+
+const ctaClass = (featured?: boolean) =>
+  buttonVariants({ variant: featured ? "default" : "outline", className: "mt-6 h-10 w-full" });
+
+export function PricingCards({ renderCta }: PricingCardsProps) {
   const [annual, setAnnual] = useState(false);
+  const interval: Interval = annual ? "year" : "month";
+  const ultraHref = ultraContactHref();
 
   return (
     <div>
@@ -37,7 +52,7 @@ export function PricingCards() {
         </div>
       </div>
 
-      <ul className="mt-10 grid items-start gap-4 lg:grid-cols-3">
+      <ul className="mt-10 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p) => {
           const perMonth = annual ? p.annual / 12 : p.monthly;
           return (
@@ -59,35 +74,57 @@ export function PricingCards() {
                 <span className="num text-4xl font-semibold tracking-tight">
                   ${perMonth % 1 === 0 ? perMonth : perMonth.toFixed(2)}
                 </span>
-                <span className="text-sm text-muted-foreground">{p.monthly === 0 ? "forever" : "/month"}</span>
+                <span className="text-sm text-muted-foreground">/month</span>
               </p>
               <p className="num mt-1 h-5 text-xs text-muted-foreground">
-                {p.monthly > 0 && (annual ? `$${p.annual} billed yearly` : "flat, not per seat")}
+                {annual ? `$${p.annual} billed yearly` : p.key === "SOLO" ? "for one person" : "flat, not per seat"}
               </p>
 
-              <Link
-                // Every plan starts with a workspace; paid plans are picked during setup or in Billing.
-                href="/sign-up"
-                className={buttonVariants({
-                  variant: p.featured ? "default" : "outline",
-                  className: "mt-6 h-10 w-full",
-                })}
-              >
-                {p.cta}
-              </Link>
+              {renderCta ? (
+                renderCta(p, interval)
+              ) : (
+                <Link href="/sign-up" className={ctaClass(p.featured)}>
+                  {p.cta}
+                </Link>
+              )}
 
-              <ul className="mt-6 space-y-2.5 border-t pt-6 text-sm">
-                {[...p.limits, ...p.features].map((f, i) => (
-                  <li key={f} className={cn("flex gap-2.5", i < p.limits.length && "font-medium")}>
-                    <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
+              <Features limits={p.limits} features={p.features} />
             </li>
           );
         })}
+
+        <li className="relative flex h-full flex-col rounded-2xl border border-dashed bg-card p-6">
+          <h3 className="text-lg font-semibold">{ULTRA.name}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{ULTRA.blurb}</p>
+          <p className="mt-6 flex items-baseline gap-1">
+            <span className="text-4xl font-semibold tracking-tight">Custom</span>
+          </p>
+          <p className="mt-1 h-5 text-xs text-muted-foreground">annual contract</p>
+          {ultraHref ? (
+            <a href={ultraHref} className={ctaClass()}>
+              {ULTRA.cta}
+            </a>
+          ) : (
+            <p className="mt-6 flex h-10 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
+              Contact details coming soon
+            </p>
+          )}
+          <Features limits={[...ULTRA.limits]} features={[...ULTRA.features]} />
+        </li>
       </ul>
     </div>
+  );
+}
+
+function Features({ limits, features }: { limits: string[]; features: string[] }) {
+  return (
+    <ul className="mt-6 space-y-2.5 border-t pt-6 text-sm">
+      {[...limits, ...features].map((f, i) => (
+        <li key={f} className={cn("flex gap-2.5", i < limits.length && "font-medium")}>
+          <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+          {f}
+        </li>
+      ))}
+    </ul>
   );
 }

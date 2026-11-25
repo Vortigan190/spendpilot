@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/formatters";
-import { isUpgrade, overLimits, PLAN_LIMITS, planName } from "@/lib/plans";
-import { PLANS } from "@/lib/pricing";
+import { isUpgrade, overLimits, PLAN_LIMITS, planName, type SelfServePlan } from "@/lib/plans";
+import { PLANS, ULTRA, ultraContactHref } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import type { Plan } from "@/types";
@@ -43,19 +43,25 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
   const s = status.data;
   const busy = checkoutM.isPending || portalM.isPending || demoM.isPending;
   const limits = PLAN_LIMITS[s.plan];
-  const current = PLANS.find((p) => p.key === s.plan)!;
+  const current = PLANS.find((p) => p.key === s.plan); // none for Ultra (contract) or no plan
 
-  function action(target: Plan) {
-    if (!s.stripeConfigured) return demoM.mutate({ plan: target });
-    if (s.hasStripeSubscription || target === "FREE") return portalM.mutate();
-    checkoutM.mutate({ plan: target as "STARTER" | "PRO", interval });
+  // Three cases: demo (switch freely), Stripe (checkout/portal), or real
+  // accounts before Stripe is set up (paid plans not on sale yet).
+  const onSale = s.stripeConfigured || s.demoPlans;
+
+  function action(target: SelfServePlan) {
+    if (s.demoPlans) return demoM.mutate({ plan: target });
+    if (!s.stripeConfigured) return;
+    // Already subscribed: switching and cancelling happen in Stripe's portal.
+    if (s.hasStripeSubscription) return portalM.mutate();
+    checkoutM.mutate({ plan: target, interval });
   }
 
-  function label(target: Plan) {
-    if (!s.stripeConfigured) return `Switch to ${planName(target)}`;
-    if (target === "FREE") return "Cancel in billing portal";
+  function label(target: SelfServePlan) {
+    if (s.demoPlans) return `Switch to ${planName(target)}`;
+    if (!s.stripeConfigured) return "Coming soon";
     if (s.hasStripeSubscription) return "Change in billing portal";
-    return `Upgrade to ${planName(target)}`;
+    return `${isUpgrade(s.plan, target) ? "Upgrade" : "Switch"} to ${planName(target)}`;
   }
 
   return (
@@ -73,10 +79,15 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
       {checkout === "cancelled" && (
         <p role="status" className="rounded-xl border bg-muted px-4 py-3 text-sm">Checkout cancelled. Nothing was charged.</p>
       )}
-      {!s.stripeConfigured && (
+      {s.demoPlans && (
         <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
           Demo mode: no payments are taken. Switch plans freely to see what each one unlocks. Add the Stripe keys to .env
           to sell real subscriptions.
+        </p>
+      )}
+      {!onSale && (
+        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+          Plan changes open soon. Your current plan stays as it is until then.
         </p>
       )}
 
@@ -88,15 +99,17 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="current-h" className="text-lg font-semibold">
-              {current.name} plan
+              {planName(s.plan)} plan
             </h2>
             <p className="text-sm text-muted-foreground">
-              {s.plan === "FREE"
-                ? "Free forever."
-                : s.billingInterval === "year"
-                  ? `$${current.annual} a year`
-                  : `$${current.monthly} a month`}
-              {s.currentPeriodEnd && s.plan !== "FREE" && (
+              {s.plan === "ULTRA"
+                ? "Custom contract."
+                : !current
+                  ? "No plan yet."
+                  : s.billingInterval === "year"
+                    ? `$${current.annual} a year`
+                    : `$${current.monthly} a month`}
+              {s.currentPeriodEnd && current && (
                 <> · {s.cancelAtPeriodEnd ? "ends" : "renews"} on {formatDate(s.currentPeriodEnd, true)}</>
               )}
             </p>
@@ -187,7 +200,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
                     <Button
                       className="w-full"
                       variant={isUpgrade(s.plan, p.key) ? "default" : "outline"}
-                      disabled={busy}
+                      disabled={busy || !onSale}
                       onClick={() => action(p.key)}
                     >
                       {label(p.key)}
@@ -198,9 +211,27 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
             );
           })}
         </ul>
+        <UltraNote />
         {!s.canManage && <p className="text-sm text-muted-foreground">Only the workspace owner can change the plan.</p>}
       </section>
     </div>
+  );
+}
+
+function UltraNote() {
+  const href = ultraContactHref();
+  return (
+    <p className="rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+      More than 150 people? <span className="font-medium text-foreground">{ULTRA.name}</span> comes with an annual
+      contract and invoicing.{" "}
+      {href ? (
+        <a href={href} className="font-medium text-primary underline-offset-4 hover:underline">
+          {ULTRA.cta}
+        </a>
+      ) : (
+        "Contact details coming soon."
+      )}
+    </p>
   );
 }
 

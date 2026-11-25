@@ -10,7 +10,7 @@ import { ScanResults } from "@/components/scanner/scan-results";
 import { InvitePanel } from "@/components/team/invite-panel";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { hasFeature, PLAN_LIMITS } from "@/lib/plans";
+import { hasFeature, PLAN_LIMITS, planName } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 
@@ -107,31 +107,33 @@ export function OnboardingWizard() {
                   {scanner.data.googleConfigured ? "Read-only access to receipts." : "Not set up on this server yet."}
                 </span>
               </a>
-              <button
-                type="button"
-                onClick={() => connectDemo.mutate()}
-                className="flex flex-col gap-2 rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/40"
-              >
-                <Inbox className="size-5 text-primary" />
-                <span className="font-medium">Try it with a sample inbox</span>
-                <span className="text-sm text-muted-foreground">11 example emails, so you can see a scan without real mail.</span>
-              </button>
+              {scanner.data.sampleInbox && (
+                <button
+                  type="button"
+                  onClick={() => connectDemo.mutate()}
+                  className="flex flex-col gap-2 rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/40"
+                >
+                  <Inbox className="size-5 text-primary" />
+                  <span className="font-medium">Try it with a sample inbox</span>
+                  <span className="text-sm text-muted-foreground">11 example emails, so you can see a scan without real mail.</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
               <Lock className="size-5 shrink-0 text-muted-foreground" />
               <p className="flex-1 text-sm">
                 Email scanning is on the Starter plan: $19 a month for the whole team.
-                {!billing.data.stripeConfigured && " In this demo you can unlock it without paying."}
+                {billing.data.demoPlans && " In this demo you can unlock it without paying."}
               </p>
-              {billing.data.stripeConfigured ? (
-                <a href="/settings/billing" className={buttonVariants({ variant: "outline" })}>
-                  See plans
-                </a>
-              ) : (
+              {billing.data.demoPlans ? (
                 <Button disabled={!isOwner || unlock.isPending} onClick={() => unlock.mutate({ plan: "STARTER" })}>
                   Unlock Starter (demo)
                 </Button>
+              ) : (
+                <a href="/settings/billing" className={buttonVariants({ variant: "outline" })}>
+                  See plans
+                </a>
               )}
             </div>
           )}
@@ -168,7 +170,8 @@ export function OnboardingWizard() {
             <InvitePanel myRole={org.data.me.role} />
           ) : (
             <p className="rounded-xl border bg-card p-5 text-sm text-muted-foreground">
-              The Free plan is for one person. Starter adds up to {PLAN_LIMITS.STARTER.users} people at the same flat price.
+              The {planName(plan)} plan is for one person. Starter adds up to {PLAN_LIMITS.STARTER.users} people for one flat
+              price.
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">

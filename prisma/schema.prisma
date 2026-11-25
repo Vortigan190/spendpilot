@@ -43,10 +43,14 @@ model Organization {
   invitations      Invitation[]
 }
 
+// FREE = no paid plan yet (or it lapsed): the app asks to choose one before
+// anything else. ULTRA (150+ people) is sold by contact and set by hand.
 enum Plan {
   FREE
+  SOLO
   STARTER
   PRO
+  ULTRA
 }
 
 model Member {

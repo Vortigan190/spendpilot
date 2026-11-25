@@ -1,4 +1,6 @@
 // Creates SpendPilot's products and prices in Stripe (spec §1.3), once.
+// OPTIONAL: the app creates any missing product, price and customer-portal
+// settings by itself on the first checkout (src/server/billing/stripe.ts).
 // Safe to re-run: prices are found by lookup key and only missing ones are created.
 //
 //   node scripts/stripe-setup.mjs          (needs STRIPE_SECRET_KEY in .env, test mode)
@@ -19,6 +21,7 @@ if (key.startsWith("sk_live") && !process.argv.includes("--live")) {
 const stripe = new Stripe(key);
 
 const PLANS = [
+  { name: "SpendPilot Solo", plan: "solo", monthly: 900, annual: 9000, description: "5 subscriptions, 1 user" },
   { name: "SpendPilot Starter", plan: "starter", monthly: 1900, annual: 19000, description: "Unlimited subscriptions, up to 30 users" },
   { name: "SpendPilot Pro", plan: "pro", monthly: 2900, annual: 29000, description: "Unlimited subscriptions, up to 150 users, invoices and reports" },
 ];
@@ -54,8 +57,7 @@ for (const p of PLANS) {
 
 console.log(`
 Next:
-  1. Stripe dashboard → Settings → Billing → Customer portal: turn on plan switching
-     between the Starter and Pro prices, card updates, invoice history and cancellation.
+  1. Customer portal: nothing to do, the app configures it through the API.
   2. Webhook endpoint: <your app URL>/api/webhooks/stripe with the events
      checkout.session.completed and customer.subscription.* ; put its signing
      secret in STRIPE_WEBHOOK_SECRET.

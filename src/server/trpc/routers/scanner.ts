@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { assertFeature } from "@/server/billing/entitlements";
-import { claudeConfigured, env, googleOAuthConfigured } from "@/server/lib/env";
+import { claudeConfigured, demoMode, env, googleOAuthConfigured } from "@/server/lib/env";
 import { encryptToken } from "@/server/lib/token-crypto";
 import { DEMO_INBOX_EMAIL, isDemoConnection, runScan } from "@/server/scanner/scan";
 import { audit, listOrgSubscriptions } from "@/server/services/subscriptions";
@@ -27,14 +27,16 @@ export const scannerRouter = router({
     return {
       plan: ctx.member.organization.plan,
       googleConfigured: googleOAuthConfigured(),
+      sampleInbox: demoMode(),
       detector: claudeConfigured() ? { kind: "claude" as const, model: env.SCANNER_MODEL } : { kind: "rules" as const },
       connections: connections.map((c) => ({ ...c, demo: isDemoConnection(c) })),
       pending: subs.filter((s) => s.status === "PENDING_REVIEW"),
     };
   }),
 
-  /** DEMO mode stand-in for OAuth: a sample inbox owned by the org. */
+  /** DEMO sign-in stand-in for OAuth: a sample inbox owned by the org. Never with real accounts. */
   connectDemo: editorProcedure.mutation(async ({ ctx }) => {
+    if (!demoMode()) throw new TRPCError({ code: "FORBIDDEN", message: "Connect a real inbox instead." });
     assertFeature(ctx.member.organization.plan, "emailScanner");
     const conn = await ctx.db.emailConnection.upsert({
       where: { organizationId_email: { organizationId: ctx.orgId, email: DEMO_INBOX_EMAIL } },

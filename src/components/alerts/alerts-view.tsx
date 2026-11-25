@@ -68,7 +68,7 @@ export function AlertsView() {
       onSuccess: (r) => {
         if (!r.alerts) toast.info("Nothing to send: no new renewal or scanner alerts.");
         else if (!r.configured)
-          toast.info(`Demo mode: ${r.emails} email${r.emails === 1 ? "" : "s"} prepared, not sent. Open the preview to see yours.`);
+          toast.info(`${r.emails} email${r.emails === 1 ? "" : "s"} prepared, not sent: email isn't set up yet. Open the preview to see yours.`);
         else toast.success(`Sent ${r.emails} email${r.emails === 1 ? "" : "s"} covering ${r.alerts} alerts.`);
         refresh();
       },
@@ -124,7 +124,7 @@ export function AlertsView() {
 
       {list.data && !list.data.emailConfigured && (
         <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-          Demo mode: emails are prepared and previewed here, not delivered. Add RESEND_API_KEY to .env to send them.
+          Email isn&apos;t set up yet: alerts are prepared and previewed here, not delivered.
         </p>
       )}
 

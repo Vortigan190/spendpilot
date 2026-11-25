@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { plansWith } from "@/lib/plans";
 import { sendWeeklyDigest } from "@/server/alerts/deliver";
 import { syncAlerts } from "@/server/alerts/sync";
 import { cronAuthorized } from "@/server/lib/cron";
@@ -11,7 +12,7 @@ export const maxDuration = 300;
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const orgs = await db.organization.findMany({ where: { plan: { not: "FREE" } }, select: { id: true } });
+  const orgs = await db.organization.findMany({ where: { plan: { in: plansWith("renewalAlerts") } }, select: { id: true } });
   const results = [];
   for (const org of orgs) {
     try {

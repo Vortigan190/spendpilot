@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
 import { relativeDays } from "@/lib/formatters";
+import { hasFeature, planName } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import { ScanProgress } from "./scan-progress";
@@ -87,9 +88,10 @@ export function ScannerView({ error }: { error?: string }) {
         </p>
       )}
 
-      {s?.plan === "FREE" && (
+      {s && !hasFeature(s.plan, "emailScanner") && (
         <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-          The email scanner is on the Starter and Pro plans. On Free you can still add subscriptions by hand.{" "}
+          The email scanner is on the Starter and Pro plans. On {planName(s.plan)} you can still add subscriptions by
+          hand.{" "}
           <a href="/settings/billing" className="font-medium underline">
             See plans
           </a>
@@ -103,7 +105,13 @@ export function ScannerView({ error }: { error?: string }) {
           <ConnectCard
             icon={<Mail className="size-5" />}
             title="Gmail"
-            body={s?.googleConfigured ? "Read-only access to receipts. Disconnect any time." : "Needs Google OAuth keys in .env."}
+            body={
+              s?.googleConfigured
+                ? "Read-only access to receipts. Disconnect any time."
+                : s?.sampleInbox
+                  ? "Needs Google OAuth keys in .env."
+                  : "Not set up on this server yet."
+            }
           >
             <a
               href="/api/scanner/connect"
@@ -121,19 +129,21 @@ export function ScannerView({ error }: { error?: string }) {
               Coming soon
             </Button>
           </ConnectCard>
-          <ConnectCard
-            icon={<Inbox className="size-5" />}
-            title="Sample inbox"
-            body="11 example emails: receipts, a newsletter, a shipping notice. Try the scanner without real mail."
-          >
-            <Button
-              className="w-full"
-              disabled={!canEdit || busy || hasDemo || s?.plan === "FREE"}
-              onClick={() => connectDemo.mutate()}
+          {s?.sampleInbox && (
+            <ConnectCard
+              icon={<Inbox className="size-5" />}
+              title="Sample inbox"
+              body="11 example emails: receipts, a newsletter, a shipping notice. Try the scanner without real mail."
             >
-              {hasDemo ? "Connected" : "Scan the sample inbox"}
-            </Button>
-          </ConnectCard>
+              <Button
+                className="w-full"
+                disabled={!canEdit || busy || hasDemo || !hasFeature(s.plan, "emailScanner")}
+                onClick={() => connectDemo.mutate()}
+              >
+                {hasDemo ? "Connected" : "Scan the sample inbox"}
+              </Button>
+            </ConnectCard>
+          )}
         </div>
         {s && (
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -143,7 +153,8 @@ export function ScannerView({ error }: { error?: string }) {
               </>
             ) : (
               <>
-                <ShieldCheck className="size-3.5" /> Receipts are read by built-in rules. Add ANTHROPIC_API_KEY to read them with Claude.
+                <ShieldCheck className="size-3.5" /> Receipts are read by built-in rules.
+                {s.sampleInbox && " Add ANTHROPIC_API_KEY to read them with Claude."}
               </>
             )}
           </p>

@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { SELF_SERVE_PLANS } from "@/lib/plans";
 import { canManageBilling } from "@/server/auth/permissions";
 import { createCheckoutUrl, createPortalUrl, stripeConfigured } from "@/server/billing/stripe";
+import { demoMode } from "@/server/lib/env";
 import { audit } from "@/server/services/subscriptions";
 import { protectedProcedure, router, type Context } from "../trpc";
 
@@ -11,6 +13,9 @@ const ownerProcedure = protectedProcedure.use(({ ctx, next }) => {
   }
   return next();
 });
+
+/** Switching plans without paying: demo sign-in only, and only until Stripe is set up. */
+const demoPlans = () => demoMode() && !stripeConfigured();
 
 async function usage(db: Context["db"], orgId: string) {
   const [subscriptions, users] = await Promise.all([
@@ -32,6 +37,7 @@ export const billingRouter = router({
       hasStripeCustomer: !!org.stripeCustomerId,
       hasStripeSubscription: !!org.stripeSubscriptionId,
       stripeConfigured: stripeConfigured(),
+      demoPlans: demoPlans(),
       canManage: canManageBilling(ctx.member.role),
       usage: await usage(ctx.db, ctx.orgId),
     };
@@ -39,7 +45,13 @@ export const billingRouter = router({
 
   /** New subscription: Stripe Checkout. Already subscribed: the portal handles plan changes. */
   checkout: ownerProcedure
-    .input(z.object({ plan: z.enum(["STARTER", "PRO"]), interval: z.enum(["month", "year"]) }))
+    .input(
+      z.object({
+        plan: z.enum(SELF_SERVE_PLANS),
+        interval: z.enum(["month", "year"]),
+        returnTo: z.enum(["choose-plan", "billing"]).default("billing"),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       if (!stripeConfigured()) {
         throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Stripe isn't set up yet: add STRIPE_SECRET_KEY to .env." });
@@ -48,7 +60,7 @@ export const billingRouter = router({
       if (org.stripeSubscriptionId && org.stripeCustomerId) {
         return { url: await createPortalUrl(org.stripeCustomerId) };
       }
-      return { url: await createCheckoutUrl(org, ctx.member.email, input.plan, input.interval) };
+      return { url: await createCheckoutUrl(org, ctx.member.email, input.plan, input.interval, input.returnTo) };
     }),
 
   portal: ownerProcedure.mutation(async ({ ctx }) => {
@@ -58,12 +70,12 @@ export const billingRouter = router({
     return { url: await createPortalUrl(org.stripeCustomerId) };
   }),
 
-  /** DEMO mode only: switch plan without paying, to try plan limits. Disabled once Stripe is set up. */
+  /** DEMO sign-in only: switch plan without paying, to try plan limits. Off with real accounts or Stripe. */
   demoSetPlan: ownerProcedure
-    .input(z.object({ plan: z.enum(["FREE", "STARTER", "PRO"]) }))
+    .input(z.object({ plan: z.enum(["FREE", ...SELF_SERVE_PLANS]) }))
     .mutation(async ({ ctx, input }) => {
-      if (stripeConfigured()) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Stripe is set up: plans change through checkout." });
+      if (!demoPlans()) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Plans change through checkout." });
       }
       const from = ctx.member.organization.plan;
       await ctx.db.organization.update({ where: { id: ctx.orgId }, data: { plan: input.plan } });

@@ -54,7 +54,7 @@ export function TeamView() {
     trpc.team.resendInvite.mutationOptions({
       onSuccess: (r) => {
         setFreshLink({ email: r.email, url: r.url });
-        toast.success(r.delivered ? `New invite sent to ${r.email}` : `New link for ${r.email} (not emailed in demo mode)`);
+        toast.success(r.delivered ? `New invite sent to ${r.email}` : `New link for ${r.email} (not emailed: email isn't set up yet)`);
         queryClient.invalidateQueries(trpc.team.pathFilter());
       },
       onError,
@@ -225,7 +225,7 @@ export function TeamView() {
             ))}
           </ul>
           {!t.emailConfigured && (
-            <p className="text-xs text-muted-foreground">Demo mode: invites aren&apos;t emailed. Resend gives you a new link to share.</p>
+            <p className="text-xs text-muted-foreground">Email isn&apos;t set up yet, so invites aren&apos;t emailed. Resend gives you a new link to share.</p>
           )}
         </section>
       )}

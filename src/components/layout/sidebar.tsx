@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { NAV_ITEMS } from "./nav-items";
 
-export function Sidebar() {
+/** `demo`: the seeded demo workspace note, shown only with demo sign-in. */
+export function Sidebar({ demo }: { demo: boolean }) {
   const pathname = usePathname();
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-sidebar md:flex">
@@ -59,10 +60,12 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="m-3 rounded-lg border bg-accent/50 p-3 text-xs text-muted-foreground">
-        <p className="font-medium text-foreground">Demo workspace</p>
-        <p className="mt-0.5">Data resets with <code className="num">npm run db:seed</code>.</p>
-      </div>
+      {demo && (
+        <div className="m-3 rounded-lg border bg-accent/50 p-3 text-xs text-muted-foreground">
+          <p className="font-medium text-foreground">Demo workspace</p>
+          <p className="mt-0.5">Data resets with <code className="num">npm run db:seed</code>.</p>
+        </div>
+      )}
     </aside>
   );
 }

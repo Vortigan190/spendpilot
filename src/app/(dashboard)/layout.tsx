@@ -1,18 +1,21 @@
 import { Header } from "@/components/layout/header";
 import { MobileNav, Sidebar } from "@/components/layout/sidebar";
-import { hasFeature } from "@/lib/plans";
+import { hasFeature, needsPlan } from "@/lib/plans";
 import { syncAlerts } from "@/server/alerts/sync";
 import { requireMember } from "@/server/auth/session";
 import { db } from "@/server/lib/db";
-import { clerkEnabled } from "@/server/lib/env";
+import { clerkEnabled, demoMode } from "@/server/lib/env";
 import { TRPCReactProvider } from "@/trpc/client";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 // Private app pages: keep them out of search results even if a link leaks.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   const member = await requireMember();
+  // No free plan: a workspace without one (new, or its subscription ended) chooses first.
+  if (needsPlan(member.organization.plan)) redirect("/choose-plan");
   const alertsOn = hasFeature(member.organization.plan, "renewalAlerts");
   // Keeps the bell honest between cron runs (throttled, safe to repeat).
   if (alertsOn) await syncAlerts(member.organizationId);
@@ -29,7 +32,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   return (
     <TRPCReactProvider>
       <div className="flex min-h-dvh">
-        <Sidebar />
+        <Sidebar demo={demoMode()} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Header
             orgName={member.organization.name}

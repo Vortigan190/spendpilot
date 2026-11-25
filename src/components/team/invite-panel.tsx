@@ -106,7 +106,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
                   <span className="min-w-0 flex-1 truncate">
                     <span className="font-medium">{c.email}</span>{" "}
                     <span className="text-muted-foreground">
-                      {c.delivered ? "· invite emailed" : "· not emailed (demo mode), share the link yourself"}
+                      {c.delivered ? "· invite emailed" : "· not emailed (email isn't set up yet), share the link yourself"}
                     </span>
                   </span>
                   <CopyLinkButton url={c.url} />

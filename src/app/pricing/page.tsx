@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "SpendPilot is $19 or $29 a month for the whole team, not per seat. Free for 5 subscriptions.",
+  description: "SpendPilot is $9 a month for one person, $19 or $29 for the whole team (not per seat), and Ultra for companies over 150 people.",
 };
 
 export default function PricingPage() {

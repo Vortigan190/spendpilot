@@ -61,8 +61,8 @@ export function seatCheck(plan: Plan, used: number, adding: number): Verdict {
   if (used + adding <= limit) return OK;
   const left = Math.max(0, limit - used);
   return no(
-    plan === "FREE"
-      ? `The Free plan is for one person. Upgrade to Starter to invite up to ${PLAN_LIMITS.STARTER.users}.`
+    limit === 1
+      ? `The ${planName(plan)} plan is for one person. Upgrade to Starter to invite up to ${PLAN_LIMITS.STARTER.users}.`
       : `The ${planName(plan)} plan includes ${limit} people; ${left === 0 ? "no seats are" : `only ${left} seat${left === 1 ? " is" : "s are"}`} left.`,
   );
 }

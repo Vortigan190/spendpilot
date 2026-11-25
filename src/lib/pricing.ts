@@ -1,7 +1,9 @@
 // Pricing table (spec §1.3). Shared by the landing page and /pricing.
 
+import type { SelfServePlan } from "./plans";
+
 export interface PricingPlan {
-  key: "FREE" | "STARTER" | "PRO";
+  key: SelfServePlan;
   name: string;
   monthly: number;
   annual: number; // billed once a year
@@ -14,14 +16,14 @@ export interface PricingPlan {
 
 export const PLANS: PricingPlan[] = [
   {
-    key: "FREE",
-    name: "Free",
-    monthly: 0,
-    annual: 0,
-    blurb: "See if it's worth it.",
+    key: "SOLO",
+    name: "Solo",
+    monthly: 9,
+    annual: 90,
+    blurb: "For one person keeping track.",
     limits: ["5 subscriptions", "1 user"],
     features: ["Manual entry", "Basic dashboard"],
-    cta: "Start free",
+    cta: "Start with Solo",
   },
   {
     key: "STARTER",
@@ -54,3 +56,21 @@ export const PLANS: PricingPlan[] = [
     cta: "Start with Pro",
   },
 ];
+
+/** Above Pro's 150 people: sold by contact, with a contract instead of checkout. */
+export const ULTRA = {
+  name: "Ultra",
+  blurb: "For companies with more than 150 people.",
+  limits: ["Unlimited subscriptions", "More than 150 users"],
+  features: ["Everything in Pro", "Annual contract and invoicing", "Onboarding call"],
+  cta: "Contact us",
+} as const;
+
+/**
+ * Where Ultra requests go: NEXT_PUBLIC_SALES_EMAIL, set in Vercel (no address
+ * lives in the code). Without it the card says contact details are coming.
+ */
+export function ultraContactHref(): string | null {
+  const email = process.env.NEXT_PUBLIC_SALES_EMAIL?.trim();
+  return email ? `mailto:${email}?subject=${encodeURIComponent("SpendPilot Ultra")}` : null;
+}

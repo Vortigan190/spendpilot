@@ -15,6 +15,7 @@ const APP_PATHS = [
   "/reports",
   "/settings",
   "/onboarding",
+  "/choose-plan",
 ];
 
 const isAppRoute = createRouteMatcher(APP_PATHS.map((p) => `${p}(.*)`));

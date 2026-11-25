@@ -31,6 +31,30 @@ export function SignOutItem({ clerk }: { clerk: boolean }) {
   return clerk ? <ClerkSignOutItem /> : <DemoSignOutItem />;
 }
 
+const linkClass = "text-sm text-muted-foreground hover:text-foreground";
+
+function ClerkSignOutLink() {
+  const clerk = useClerk();
+  return (
+    <button type="button" className={linkClass} onClick={() => clerk.signOut({ redirectUrl: "/" })}>
+      Sign out
+    </button>
+  );
+}
+
+function DemoSignOutLink() {
+  return (
+    <button type="button" className={linkClass} onClick={() => demoSignOut()}>
+      Sign out
+    </button>
+  );
+}
+
+/** A plain "Sign out" text button, for pages outside the app shell (e.g. the plan picker). */
+export function SignOutLink({ clerk }: { clerk: boolean }) {
+  return clerk ? <ClerkSignOutLink /> : <DemoSignOutLink />;
+}
+
 /** Clerk mode only: signs out and comes back to `redirectUrl` (e.g. to switch accounts). */
 export function ClerkSignOutButton({ redirectUrl, children }: { redirectUrl: string; children: React.ReactNode }) {
   const clerk = useClerk();

@@ -19,7 +19,7 @@ export function SiteHeader() {
             Sign in
           </Link>
           <Link href="/sign-up" className={buttonVariants()}>
-            Start free
+            Get started
           </Link>
         </div>
       </div>

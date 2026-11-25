@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { demoMode } from "@/server/lib/env";
 import { Receipt } from "./receipt";
 
 export function Hero() {
@@ -22,7 +23,7 @@ export function Hero() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/sign-up" className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}>
-              Start free <ArrowRight />
+              Get started <ArrowRight />
             </Link>
             <Link
               href="/sign-in"
@@ -32,10 +33,10 @@ export function Hero() {
                 className: "h-11 border-foreground/15 px-5 text-base dark:border-foreground/20",
               })}
             >
-              Open the live demo
+              {demoMode() ? "Open the live demo" : "Sign in"}
             </Link>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">Free for 5 subscriptions, forever. No credit card.</p>
+          <p className="mt-4 text-sm text-muted-foreground">From $9 a month for one person, $19 for the whole team. Cancel any time.</p>
         </div>
         <Receipt />
       </div>

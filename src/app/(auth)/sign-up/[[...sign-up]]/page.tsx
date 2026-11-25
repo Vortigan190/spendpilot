@@ -7,8 +7,8 @@ import { Logo } from "@/components/layout/logo";
 import { clerkEnabled } from "@/server/lib/env";
 
 export const metadata: Metadata = {
-  title: "Start free",
-  description: "Create a SpendPilot workspace. Free for 5 subscriptions, no credit card.",
+  title: "Create your workspace",
+  description: "Create a SpendPilot workspace. Plans from $9 a month, flat, cancel any time.",
 };
 
 export default function SignUpPage() {
@@ -29,9 +29,9 @@ export default function SignUpPage() {
           <Logo className="text-lg" />
         </Link>
         <div className="rounded-xl border bg-card p-6 shadow-sm">
-          <h1 className="text-xl font-semibold">Start free</h1>
+          <h1 className="text-xl font-semibold">Create your workspace</h1>
           <p className="mt-1 mb-6 text-sm text-muted-foreground">
-            Free for 5 subscriptions, forever. No credit card. Takes about two minutes.
+            Then pick a plan, from $9 a month. Takes about two minutes.
           </p>
           <SignUpForm />
         </div>

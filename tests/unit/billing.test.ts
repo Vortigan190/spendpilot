@@ -1,13 +1,49 @@
 import { describe, expect, it } from "vitest";
-import { hasFeature, isUpgrade, overLimits, requiredPlan, upgradeMessage } from "@/lib/plans";
+import {
+  hasFeature,
+  isUpgrade,
+  needsPlan,
+  overLimits,
+  PLAN_LIMITS,
+  planName,
+  plansWith,
+  requiredPlan,
+  upgradeMessage,
+} from "@/lib/plans";
+import { PLANS } from "@/lib/pricing";
 import { billingStateFrom, planFromLookupKey, type SubscriptionLike } from "@/server/billing/mapping";
 
 describe("plans", () => {
   it("matches the pricing table", () => {
     expect(hasFeature("FREE", "emailScanner")).toBe(false);
+    expect(hasFeature("SOLO", "emailScanner")).toBe(false);
     expect(hasFeature("STARTER", "emailScanner")).toBe(true);
     expect(hasFeature("STARTER", "invoiceStorage")).toBe(false);
     expect(hasFeature("PRO", "invoiceStorage")).toBe(true);
+    expect(hasFeature("ULTRA", "slack")).toBe(true);
+  });
+
+  it("has no free plan: Solo is $9 for one person, Ultra has no seat cap", () => {
+    expect(PLANS.map((p) => [p.key, p.monthly, p.annual])).toEqual([
+      ["SOLO", 9, 90],
+      ["STARTER", 19, 190],
+      ["PRO", 29, 290],
+    ]);
+    expect(PLAN_LIMITS.SOLO).toEqual({ subscriptions: 5, users: 1 });
+    expect(PLAN_LIMITS.ULTRA.users).toBe(Infinity);
+    expect(PLAN_LIMITS.FREE.subscriptions).toBe(0);
+  });
+
+  it("asks only a workspace without a paid plan to choose one", () => {
+    expect(needsPlan("FREE")).toBe(true);
+    for (const p of ["SOLO", "STARTER", "PRO", "ULTRA"] as const) expect(needsPlan(p)).toBe(false);
+    expect(planName("FREE")).toBe("No plan");
+    expect(planName("SOLO")).toBe("Solo");
+  });
+
+  it("lists the plans a cron job should visit", () => {
+    expect(plansWith("renewalAlerts")).toEqual(["STARTER", "PRO", "ULTRA"]);
+    expect(plansWith("emailScanner")).not.toContain("SOLO");
   });
 
   it("names the cheapest plan that unlocks a feature", () => {
@@ -19,12 +55,14 @@ describe("plans", () => {
   });
 
   it("orders plans", () => {
-    expect(isUpgrade("FREE", "STARTER")).toBe(true);
+    expect(isUpgrade("FREE", "SOLO")).toBe(true);
+    expect(isUpgrade("SOLO", "STARTER")).toBe(true);
     expect(isUpgrade("PRO", "STARTER")).toBe(false);
+    expect(isUpgrade("PRO", "ULTRA")).toBe(true);
   });
 
   it("reports what a downgrade would exceed", () => {
-    expect(overLimits("FREE", { subscriptions: 33, users: 4 })).toEqual({ subscriptions: true, users: true });
+    expect(overLimits("SOLO", { subscriptions: 33, users: 4 })).toEqual({ subscriptions: true, users: true });
     expect(overLimits("STARTER", { subscriptions: 33, users: 4 })).toEqual({ subscriptions: false, users: false });
   });
 });
@@ -51,6 +89,7 @@ const sub = (over: Partial<SubscriptionLike> & { lookupKey?: string | null; pric
 describe("billing mapping", () => {
   it("reads plan and interval from the price lookup key", () => {
     expect(planFromLookupKey("spendpilot_starter_monthly")).toEqual({ plan: "STARTER", interval: "month" });
+    expect(planFromLookupKey("spendpilot_solo_annual")).toEqual({ plan: "SOLO", interval: "year" });
     expect(planFromLookupKey("something_else")).toBeNull();
   });
 
@@ -69,7 +108,7 @@ describe("billing mapping", () => {
     expect(billingStateFrom(sub({ status: "past_due" })).plan).toBe("PRO");
   });
 
-  it("falls back to Free when the subscription ends or never got paid", () => {
+  it("falls back to no plan when the subscription ends or never got paid", () => {
     for (const status of ["canceled", "unpaid", "incomplete", "incomplete_expired", "paused"]) {
       expect(billingStateFrom(sub({ status })).plan).toBe("FREE");
     }

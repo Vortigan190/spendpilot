@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
 import { CreateWorkspaceForm } from "@/components/onboarding/create-workspace-form";
+import { needsPlan } from "@/lib/plans";
 import { getCurrentMember, getIdentity } from "@/server/auth/session";
 import { clerkEnabled } from "@/server/lib/env";
 import { TRPCReactProvider } from "@/trpc/client";
@@ -11,6 +12,9 @@ export const metadata: Metadata = { title: "Set up your workspace", robots: { in
 
 export default async function OnboardingLayout({ children }: LayoutProps<"/onboarding">) {
   const member = await getCurrentMember();
+
+  // Workspace first, then a plan (paid before anything else), then the setup steps.
+  if (member && needsPlan(member.organization.plan)) redirect("/choose-plan");
 
   // CLERK: signed in, but no workspace yet → step 1 is naming the company.
   let content: React.ReactNode = children;

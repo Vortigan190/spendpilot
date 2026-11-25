@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { needsPlan, planName } from "@/lib/plans";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { PLAN_LIMITS } from "@/server/auth/permissions";
@@ -87,7 +88,9 @@ export const subscriptionRouter = router({
     if (current >= limit) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: `The Free plan tracks up to ${limit} subscriptions. Upgrade to Starter for unlimited.`,
+        message: needsPlan(ctx.member.organization.plan)
+          ? "Choose a plan to start tracking subscriptions."
+          : `The ${planName(ctx.member.organization.plan)} plan tracks up to ${limit} subscriptions. Upgrade to Starter for unlimited.`,
       });
     }
     if (input.ownerId) assertFeature(ctx.member.organization.plan, "teamOwnership");

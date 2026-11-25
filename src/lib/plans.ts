@@ -19,15 +19,26 @@ const PRO: Feature[] = [...STARTER, "invoiceStorage", "bankStatements", "priceHi
 
 export const PLAN_FEATURES: Record<Plan, readonly Feature[]> = {
   FREE: [],
+  SOLO: [],
   STARTER,
   PRO,
+  ULTRA: PRO,
 };
 
 export const PLAN_LIMITS: Record<Plan, { subscriptions: number; users: number }> = {
-  FREE: { subscriptions: 5, users: 1 },
+  FREE: { subscriptions: 0, users: 1 }, // no plan: nothing until one is chosen
+  SOLO: { subscriptions: 5, users: 1 },
   STARTER: { subscriptions: Infinity, users: 30 },
   PRO: { subscriptions: Infinity, users: 150 },
+  ULTRA: { subscriptions: Infinity, users: Infinity },
 };
+
+/** Plans bought through Stripe checkout. ULTRA goes through sales. */
+export const SELF_SERVE_PLANS = ["SOLO", "STARTER", "PRO"] as const satisfies readonly Plan[];
+export type SelfServePlan = (typeof SELF_SERVE_PLANS)[number];
+
+/** No plan yet (new workspace, or the subscription ended): the app asks to choose one. */
+export const needsPlan = (plan: Plan) => plan === "FREE";
 
 export const FEATURE_LABEL: Record<Feature, string> = {
   emailScanner: "The email scanner",
@@ -42,7 +53,7 @@ export const FEATURE_LABEL: Record<Feature, string> = {
   slack: "The Slack integration",
 };
 
-const ORDER: Plan[] = ["FREE", "STARTER", "PRO"];
+const ORDER: Plan[] = ["FREE", "SOLO", "STARTER", "PRO", "ULTRA"];
 
 export function hasFeature(plan: Plan, feature: Feature): boolean {
   return PLAN_FEATURES[plan].includes(feature);
@@ -53,7 +64,10 @@ export function requiredPlan(feature: Feature): Plan {
   return ORDER.find((p) => hasFeature(p, feature)) ?? "PRO";
 }
 
-export const planName = (plan: Plan) => plan.charAt(0) + plan.slice(1).toLowerCase();
+export const planName = (plan: Plan) => (plan === "FREE" ? "No plan" : plan.charAt(0) + plan.slice(1).toLowerCase());
+
+/** Every plan that includes the feature (e.g. which orgs a cron job should visit). */
+export const plansWith = (feature: Feature): Plan[] => ORDER.filter((p) => hasFeature(p, feature));
 
 const PLURAL_LABELS = new Set<Feature>(["renewalAlerts"]);
 

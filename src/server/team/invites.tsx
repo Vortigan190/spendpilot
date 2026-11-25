@@ -2,6 +2,7 @@ import "server-only";
 import { render } from "@react-email/render";
 import TeamInviteEmail, { inviteSubject } from "../../../emails/team-invite";
 import type { Role } from "@/generated/prisma/client";
+import type { Plan } from "@/types";
 import { db } from "@/server/lib/db";
 import { env } from "@/server/lib/env";
 import { sendEmail } from "@/server/lib/mailer";
@@ -57,7 +58,7 @@ export type InviteResult = {
 };
 
 export async function createInvites(
-  org: { id: string; name: string; plan: "FREE" | "STARTER" | "PRO" },
+  org: { id: string; name: string; plan: Plan },
   actor: Actor,
   emails: string[],
   role: InvitableRole,

@@ -5,6 +5,15 @@ import { defineConfig } from "prisma/config";
 const LOCAL_DATABASE_URL =
   "postgresql://postgres:postgres@127.0.0.1:6543/postgres?sslmode=disable";
 
+// Migrations need a direct connection, not the pooler. Neon on Vercel provides
+// it as DATABASE_URL_UNPOOLED; DIRECT_URL works for any other host.
+const migrationUrl =
+  process.env.DATABASE_URL_UNPOOLED ??
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.DIRECT_URL ??
+  process.env.DATABASE_URL ??
+  LOCAL_DATABASE_URL;
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
@@ -12,6 +21,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? LOCAL_DATABASE_URL,
+    url: migrationUrl,
   },
 });

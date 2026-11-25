@@ -7,7 +7,7 @@ type Cell = true | false | string;
 
 const COLUMNS = ["SpendPilot", "Spreadsheet", "Ramp / Brex", "Zylo / Vertice"];
 const ROWS: { label: string; cells: Cell[] }[] = [
-  { label: "Price", cells: ["$19-29/mo", "Free", "$12-15/user", "$2,500+/mo"] },
+  { label: "Price", cells: ["$9-29/mo", "Free", "$12-15/user", "$2,500+/mo"] },
   { label: "Setup time", cells: ["2 min", "Hours", "Days", "Weeks"] },
   { label: "Finds subscriptions for you", cells: [true, false, "Card only", true] },
   { label: "Team ownership", cells: [true, "Manual", true, true] },
@@ -79,8 +79,8 @@ const FAQ = [
     a: "Add it by hand in a few seconds. The scanner catches most of them; you fill in the rest.",
   },
   {
-    q: "Can I try it before paying?",
-    a: "Yes. The Free plan tracks 5 subscriptions forever, with no credit card.",
+    q: "Is there a free plan?",
+    a: "No. Plans start at $9 a month for one person and $19 for a whole team, flat. Cancel any time from Billing: your plan stays on until the end of the period you paid for.",
   },
   {
     q: "How is this different from a spreadsheet?",
@@ -128,7 +128,7 @@ export function FinalCta() {
         </h2>
         <p className="relative mt-4 text-lg opacity-75">2 minutes to connect. 0 excuses left.</p>
         <Link href="/sign-up" className={buttonVariants({ size: "lg", className: "relative mt-8 h-11 px-5 text-base" })}>
-          Start free <ArrowRight />
+          Get started <ArrowRight />
         </Link>
       </div>
     </section>

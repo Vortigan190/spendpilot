@@ -13,7 +13,7 @@ export const signUpInput = z.object({
 export const companyInput = z.object({ company: signUpInput.shape.company });
 
 /**
- * New organization on the Free plan, with the sign-up as its owner and the
+ * New organization with no plan yet (it chooses one right after), with the sign-up as its owner and the
  * default categories. `clerkUserId` links the owner to their Clerk account;
  * demo sign-ups get a placeholder.
  */

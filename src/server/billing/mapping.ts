@@ -1,18 +1,21 @@
 // Stripe ⇄ SpendPilot plan mapping. Pure, so the rules are testable without Stripe.
+import { SELF_SERVE_PLANS, type SelfServePlan } from "@/lib/plans";
 import type { Plan } from "@/types";
 
 export type Interval = "month" | "year";
-export type PaidPlan = Exclude<Plan, "FREE">;
+/** Plans sold through Stripe (Ultra is set by hand, never by a webhook). */
+export type PaidPlan = SelfServePlan;
 
 /** Prices are found by lookup key, so code never hard-codes price IDs (scripts/stripe-setup.mjs creates them). */
 export const LOOKUP_KEYS: Record<PaidPlan, Record<Interval, string>> = {
+  SOLO: { month: "spendpilot_solo_monthly", year: "spendpilot_solo_annual" },
   STARTER: { month: "spendpilot_starter_monthly", year: "spendpilot_starter_annual" },
   PRO: { month: "spendpilot_pro_monthly", year: "spendpilot_pro_annual" },
 };
 
 export function planFromLookupKey(key: string | null | undefined): { plan: PaidPlan; interval: Interval } | null {
   if (!key) return null;
-  for (const plan of ["STARTER", "PRO"] as const) {
+  for (const plan of SELF_SERVE_PLANS) {
     for (const interval of ["month", "year"] as const) {
       if (LOOKUP_KEYS[plan][interval] === key) return { plan, interval };
     }

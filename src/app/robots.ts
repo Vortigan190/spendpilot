@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { env } from "@/server/lib/env";
 
 const APP_ROUTES = [
   "/dashboard",
@@ -9,12 +10,13 @@ const APP_ROUTES = [
   "/alerts",
   "/settings",
   "/onboarding",
+  "/choose-plan",
   "/invite/",
   "/api/",
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const base = env.NEXT_PUBLIC_APP_URL;
   return {
     rules: { userAgent: "*", allow: "/", disallow: APP_ROUTES },
     sitemap: `${base}/sitemap.xml`,

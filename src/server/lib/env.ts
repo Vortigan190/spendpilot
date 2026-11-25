@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resolveAppUrl } from "./app-url";
 
 /** Local PGlite server started by `npm run db`. */
 export const LOCAL_DATABASE_URL =
@@ -11,7 +12,8 @@ const schema = z.object({
   AUTH_SECRET: z.string().optional(),
   // Demo login lets anyone sign in as anyone: only for a public demo with fake data.
   ALLOW_DEMO_IN_PRODUCTION: z.enum(["true", "false"]).default("false"),
-  NEXT_PUBLIC_APP_URL: z.string().default("http://localhost:3000"),
+  // Explicit address, or derived from Vercel's system variables (see app-url.ts).
+  NEXT_PUBLIC_APP_URL: z.string().default(resolveAppUrl(process.env)),
 
   // Clerk (AUTH_MODE=clerk). Read by the Clerk SDK itself; listed here to fail early.
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().optional(),
@@ -23,7 +25,7 @@ const schema = z.object({
   SCANNER_MODEL: z.string().default("claude-opus-5-5"),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
-  GOOGLE_REDIRECT_URI: z.string().default("http://localhost:3000/api/scanner/callback"),
+  GOOGLE_REDIRECT_URI: z.string().default(`${resolveAppUrl(process.env)}/api/scanner/callback`),
   TOKEN_ENCRYPTION_KEY: z
     .string()
     .regex(/^[0-9a-f]{64}$/i, "TOKEN_ENCRYPTION_KEY must be 32 bytes as 64 hex characters")
@@ -47,6 +49,12 @@ const schema = z.object({
 export const env = schema.parse(process.env);
 
 export const clerkEnabled = () => env.AUTH_MODE === "clerk";
+
+/**
+ * Demo-only conveniences (switching plans without paying, the sample inbox): never with
+ * real accounts, where they would hand out paid plans and fake data.
+ */
+export const demoMode = () => env.AUTH_MODE === "demo";
 
 /** AUTH_MODE=clerk without its keys would fail on the first request with a vaguer error. */
 export function assertClerkConfigured() {
