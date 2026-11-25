@@ -1,23 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
-import { requireMember } from "@/server/auth/session";
+import { CreateWorkspaceForm } from "@/components/onboarding/create-workspace-form";
+import { getCurrentMember, getIdentity } from "@/server/auth/session";
+import { clerkEnabled } from "@/server/lib/env";
 import { TRPCReactProvider } from "@/trpc/client";
 
 export const metadata: Metadata = { title: "Set up your workspace", robots: { index: false } };
 
 export default async function OnboardingLayout({ children }: LayoutProps<"/onboarding">) {
-  await requireMember();
+  const member = await getCurrentMember();
+
+  // CLERK: signed in, but no workspace yet → step 1 is naming the company.
+  let content: React.ReactNode = children;
+  if (!member) {
+    const identity = clerkEnabled() ? await getIdentity() : null;
+    if (!identity) redirect("/sign-in");
+    content = <CreateWorkspaceForm firstName={identity.name?.split(" ")[0] ?? null} />;
+  }
+
   return (
     <TRPCReactProvider>
       <div className="flex min-h-dvh flex-col">
         <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-5">
           <Logo />
-          <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
-            Skip to dashboard
-          </Link>
+          {member && (
+            <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
+              Skip to dashboard
+            </Link>
+          )}
         </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16">{children}</main>
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16">{content}</main>
       </div>
     </TRPCReactProvider>
   );

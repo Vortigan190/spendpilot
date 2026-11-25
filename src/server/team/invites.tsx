@@ -6,6 +6,7 @@ import { db } from "@/server/lib/db";
 import { env } from "@/server/lib/env";
 import { sendEmail } from "@/server/lib/mailer";
 import { audit } from "@/server/services/subscriptions";
+import { displayName, inviteEmailMatches, type Identity } from "@/server/auth/identity";
 import { canInviteAs, INVITE_TTL_DAYS, seatCheck } from "./rules";
 import { hashInviteToken, newInviteToken } from "./tokens";
 
@@ -122,10 +123,16 @@ export async function findUsableInvite(token: string) {
   return invite;
 }
 
-/** Turns an invite into a membership (or signs in an existing member with that email). */
-export async function acceptInvite(token: string, name: string | null): Promise<string> {
+/**
+ * Turns an invite into a membership (or links an existing member with that email).
+ * With an `identity` (Clerk), the invite's address must be one of its verified emails.
+ */
+export async function acceptInvite(token: string, name: string | null, identity?: Identity): Promise<string> {
   const invite = await findUsableInvite(token);
   if (!invite) throw new Error("This invite link is no longer valid.");
+  if (identity && !inviteEmailMatches(invite.email, identity.verifiedEmails)) {
+    throw new Error(`This invite is for ${invite.email}.`);
+  }
 
   return db.$transaction(async (tx) => {
     // Claim the invite first: a second click on the same link finds it used.
@@ -138,18 +145,20 @@ export async function acceptInvite(token: string, name: string | null): Promise<
     const existing = await tx.member.findFirst({
       where: { organizationId: invite.organizationId, email: { equals: invite.email, mode: "insensitive" } },
     });
-    const member =
-      existing ??
-      (await tx.member.create({
-        data: {
-          organizationId: invite.organizationId,
-          email: invite.email,
-          name: name?.trim() || invite.email.split("@")[0],
-          role: invite.role,
-          // DEMO auth: no external identity yet. Clerk replaces this with its user id.
-          clerkUserId: `invite_${invite.id}`,
-        },
-      }));
+    const member = existing
+      ? identity && existing.clerkUserId !== identity.userId
+        ? await tx.member.update({ where: { id: existing.id }, data: { clerkUserId: identity.userId } })
+        : existing
+      : await tx.member.create({
+          data: {
+            organizationId: invite.organizationId,
+            email: invite.email,
+            name: name?.trim() || (identity ? displayName(identity) : invite.email.split("@")[0]),
+            role: invite.role,
+            // DEMO: no external identity, so a placeholder.
+            clerkUserId: identity?.userId ?? `invite_${invite.id}`,
+          },
+        });
     await tx.auditLog.create({
       data: {
         organizationId: invite.organizationId,

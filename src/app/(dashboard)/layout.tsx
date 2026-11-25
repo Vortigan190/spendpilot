@@ -4,6 +4,7 @@ import { hasFeature } from "@/lib/plans";
 import { syncAlerts } from "@/server/alerts/sync";
 import { requireMember } from "@/server/auth/session";
 import { db } from "@/server/lib/db";
+import { clerkEnabled } from "@/server/lib/env";
 import { TRPCReactProvider } from "@/trpc/client";
 import type { Metadata } from "next";
 
@@ -35,6 +36,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
             plan={member.organization.plan}
             user={{ id: member.id, name: member.name, email: member.email, role: member.role }}
             openAlerts={openAlerts}
+            clerk={clerkEnabled()}
           />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10">
             {children}

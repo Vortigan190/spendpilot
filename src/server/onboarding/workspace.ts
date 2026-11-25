@@ -10,8 +10,14 @@ export const signUpInput = z.object({
   company: z.string().trim().min(1, "Your company's name").max(80),
 });
 
-/** New organization on the Free plan, with the sign-up as its owner and the default categories. */
-export async function createWorkspace(input: z.infer<typeof signUpInput>) {
+export const companyInput = z.object({ company: signUpInput.shape.company });
+
+/**
+ * New organization on the Free plan, with the sign-up as its owner and the
+ * default categories. `clerkUserId` links the owner to their Clerk account;
+ * demo sign-ups get a placeholder.
+ */
+export async function createWorkspace(input: z.infer<typeof signUpInput>, clerkUserId?: string) {
   const base = slugify(input.company);
   const taken = await db.organization.findMany({
     where: { slug: { startsWith: base } },
@@ -27,8 +33,7 @@ export async function createWorkspace(input: z.infer<typeof signUpInput>) {
         name: input.name,
         email: input.email,
         role: "OWNER",
-        // DEMO auth: Clerk replaces this with its user id.
-        clerkUserId: `signup_${org.id}`,
+        clerkUserId: clerkUserId ?? `signup_${org.id}`,
       },
     });
     await tx.category.createMany({

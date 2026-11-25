@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SignUp } from "@clerk/nextjs";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { Logo } from "@/components/layout/logo";
+import { clerkEnabled } from "@/server/lib/env";
 
 export const metadata: Metadata = {
   title: "Start free",
@@ -9,6 +12,16 @@ export const metadata: Metadata = {
 };
 
 export default function SignUpPage() {
+  // Real sign-up: Clerk creates the account (verified email), then /onboarding
+  // asks for the company name. An invite's ?redirect_url wins over that.
+  if (clerkEnabled()) {
+    return (
+      <AuthShell>
+        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl="/onboarding" />
+      </AuthShell>
+    );
+  }
+
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">

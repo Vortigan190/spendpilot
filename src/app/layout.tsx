@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
+  const page = (
     <html
       lang="en"
       suppressHydrationWarning
@@ -42,5 +43,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Analytics />
       </body>
     </html>
+  );
+  // Clerk wraps the app only in Clerk mode: in demo mode there are no keys for it.
+  return process.env.AUTH_MODE === "clerk" ? (
+    <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/">
+      {page}
+    </ClerkProvider>
+  ) : (
+    page
   );
 }

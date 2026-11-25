@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { Bell, LogOut, Moon, Sun, Wrench } from "lucide-react";
-import { signOut } from "@/app/(auth)/actions";
+import { Bell, Moon, Sun, Wrench } from "lucide-react";
+import { SignOutItem } from "@/components/auth/sign-out";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,9 +21,11 @@ interface HeaderProps {
   plan: string;
   user: { id: string; name: string | null; email: string; role: string };
   openAlerts: number;
+  /** Real sign-in (Clerk) instead of the demo cookie. */
+  clerk: boolean;
 }
 
-export function Header({ orgName, plan, user, openAlerts }: HeaderProps) {
+export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
@@ -77,9 +79,7 @@ export function Header({ orgName, plan, user, openAlerts }: HeaderProps) {
           <DropdownMenuItem onClick={() => router.push(`/team/${user.id}`)}>
             <Wrench /> My tools
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => signOut()}>
-            <LogOut /> Sign out
-          </DropdownMenuItem>
+          <SignOutItem clerk={clerk} />
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

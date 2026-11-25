@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SignIn } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { Logo } from "@/components/layout/logo";
 import { initials } from "@/lib/formatters";
 import { db } from "@/server/lib/db";
+import { clerkEnabled } from "@/server/lib/env";
 import { signInAsDemo } from "../../actions";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -16,6 +19,15 @@ const ROLE_HINT: Record<string, string> = {
 };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[[...sign-in]]">) {
+  // Real sign-in: Clerk's form. A ?redirect_url (e.g. an invite link) wins over the fallback.
+  if (clerkEnabled()) {
+    return (
+      <AuthShell>
+        <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" fallbackRedirectUrl="/dashboard" />
+      </AuthShell>
+    );
+  }
+
   const { next } = await searchParams;
   const members = await db.member.findMany({
     where: { organization: { slug: "acme" } },

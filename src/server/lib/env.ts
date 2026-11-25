@@ -13,6 +13,11 @@ const schema = z.object({
   ALLOW_DEMO_IN_PRODUCTION: z.enum(["true", "false"]).default("false"),
   NEXT_PUBLIC_APP_URL: z.string().default("http://localhost:3000"),
 
+  // Clerk (AUTH_MODE=clerk). Read by the Clerk SDK itself; listed here to fail early.
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().optional(),
+  CLERK_SECRET_KEY: z.string().optional(),
+  CLERK_WEBHOOK_SIGNING_SECRET: z.string().optional(),
+
   // Email scanner. Each piece switches on when its variables are present.
   ANTHROPIC_API_KEY: z.string().optional(),
   SCANNER_MODEL: z.string().default("claude-opus-5-5"),
@@ -40,6 +45,15 @@ const schema = z.object({
 });
 
 export const env = schema.parse(process.env);
+
+export const clerkEnabled = () => env.AUTH_MODE === "clerk";
+
+/** AUTH_MODE=clerk without its keys would fail on the first request with a vaguer error. */
+export function assertClerkConfigured() {
+  if (!env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !env.CLERK_SECRET_KEY) {
+    throw new Error("AUTH_MODE=clerk needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY in .env");
+  }
+}
 
 const DEV_SECRET = "spendpilot-dev-secret-not-for-production";
 

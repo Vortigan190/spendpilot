@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ClerkSignOutButton } from "@/components/auth/sign-out";
 import { Logo } from "@/components/layout/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { inviteEmailMatches } from "@/server/auth/identity";
+import { getIdentity } from "@/server/auth/session";
+import { clerkEnabled } from "@/server/lib/env";
 import { findUsableInvite } from "@/server/team/invites";
 import { acceptInviteAction } from "./actions";
 
@@ -20,6 +24,17 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
   const { token } = await params;
   const { error } = await searchParams;
   const invite = await findUsableInvite(token);
+  const clerk = clerkEnabled();
+  const identity = clerk && invite ? await getIdentity() : null;
+  const here = encodeURIComponent(`/invite/${token}`);
+  // CLERK: signed out → sign in first; signed in with another address → switch account.
+  const step = !clerk
+    ? "join"
+    : !identity
+      ? "sign-in"
+      : inviteEmailMatches(invite?.email ?? "", identity.verifiedEmails)
+        ? "join"
+        : "wrong-account";
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
@@ -50,19 +65,57 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
                 <strong>{invite.email}</strong> as {invite.role === "VIEWER" ? "a" : "an"} {invite.role.toLowerCase()}, so
                 you can {ROLE_COPY[invite.role]}.
               </p>
-              <form action={acceptInviteAction} className="mt-6 space-y-4">
-                <input type="hidden" name="token" value={token} />
-                <div className="space-y-1.5">
-                  <Label htmlFor="name">Your name</Label>
-                  <Input id="name" name="name" autoComplete="name" placeholder={invite.email.split("@")[0]} maxLength={80} />
+              {step === "sign-in" && (
+                <div className="mt-6 space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Sign in, or create your account, with <strong className="text-foreground">{invite.email}</strong>.
+                    You&apos;ll come straight back here.
+                  </p>
+                  <Link href={`/sign-up?redirect_url=${here}`} className={buttonVariants({ className: "h-10 w-full" })}>
+                    Create your account
+                  </Link>
+                  <Link
+                    href={`/sign-in?redirect_url=${here}`}
+                    className={buttonVariants({ variant: "outline", className: "h-10 w-full" })}
+                  >
+                    I already have an account
+                  </Link>
                 </div>
-                <button type="submit" className={buttonVariants({ className: "h-10 w-full" })}>
-                  Join {invite.organization.name}
-                </button>
-              </form>
+              )}
+              {step === "wrong-account" && (
+                <div className="mt-6 space-y-3">
+                  <p className="rounded-lg bg-warning/10 p-3 text-sm" role="alert">
+                    You&apos;re signed in as <strong>{identity?.email ?? "another account"}</strong>, but this invite is for{" "}
+                    <strong>{invite.email}</strong>. Switch accounts, or add and verify {invite.email} in your account
+                    settings.
+                  </p>
+                  <ClerkSignOutButton redirectUrl={`/sign-in?redirect_url=${here}`}>
+                    Sign out and switch account
+                  </ClerkSignOutButton>
+                </div>
+              )}
+              {step === "join" && (
+                <form action={acceptInviteAction} className="mt-6 space-y-4">
+                  <input type="hidden" name="token" value={token} />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name">Your name</Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      autoComplete="name"
+                      defaultValue={identity?.name ?? undefined}
+                      placeholder={invite.email.split("@")[0]}
+                      maxLength={80}
+                    />
+                  </div>
+                  <button type="submit" className={buttonVariants({ className: "h-10 w-full" })}>
+                    Join {invite.organization.name}
+                  </button>
+                </form>
+              )}
               <p className="mt-4 text-xs text-muted-foreground">
-                Expires {invite.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}. Demo mode:
-                joining signs you in right away; with real sign-in you&apos;ll confirm your email first.
+                Expires {invite.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
+                {clerk ? "" : " Demo mode: joining signs you in right away."}
               </p>
             </>
           )}
