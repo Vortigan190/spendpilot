@@ -11,7 +11,7 @@ import { listOrgSubscriptions } from "@/server/services/subscriptions";
 import { buildWeeklyDigest, groupForRecipients, type Recipient } from "./digest";
 
 /** Alert types that go out in the daily email. The rest stay in the app and the digest. */
-export const EMAIL_TYPES = ["RENEWAL_7_DAYS", "RENEWAL_1_DAY", "NEW_SUBSCRIPTION_FOUND"] as const;
+export const EMAIL_TYPES = ["RENEWAL_7_DAYS", "RENEWAL_1_DAY", "NEW_SUBSCRIPTION_FOUND", "PRICE_INCREASE"] as const;
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 

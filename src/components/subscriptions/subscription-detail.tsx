@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
 import { CYCLE_LABEL, CYCLE_SHORT, formatDate, formatMoney, relativeDays } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { SubscriptionInvoices } from "@/components/invoices/subscription-invoices";
 import { useTRPC } from "@/trpc/client";
 import { StatusBadge } from "./status-badge";
@@ -90,6 +91,12 @@ export function SubscriptionDetail({ id }: { id: string }) {
   const { subscription: s, priceHistory, activity, reviewedRecently } = detail.data;
   const first = priceHistory[0];
   const priceChange = first && first.amount > 0 && first.amount !== s.amount ? (s.amount - first.amount) / first.amount : null;
+  // The most recent move, which is what people ask about ("did it go up?").
+  const [prev, last] = priceHistory.slice(-2);
+  const lastChange =
+    prev && last && prev.amount > 0 && last.amount !== prev.amount
+      ? { from: prev.amount, to: last.amount, at: last.detectedAt, ratio: (last.amount - prev.amount) / prev.amount }
+      : null;
 
   return (
     <div className="space-y-6">
@@ -240,15 +247,29 @@ export function SubscriptionDetail({ id }: { id: string }) {
                 <CardTitle>Price history</CardTitle>
               </CardHeader>
               <CardContent className="text-sm">
+                {lastChange && (
+                  <p className={cn("mb-3", lastChange.ratio > 0 ? "text-danger" : "text-success")}>
+                    {lastChange.ratio > 0 ? "Went up" : "Went down"}{" "}
+                    <span className="num">{Math.abs(Math.round(lastChange.ratio * 100))}%</span> {relativeDays(lastChange.at)}:{" "}
+                    <span className="num">
+                      {formatMoney(lastChange.from, s.currency, { cents: true })} →{" "}
+                      {formatMoney(lastChange.to, s.currency, { cents: true })}
+                    </span>
+                  </p>
+                )}
                 {priceChange !== null && (
-                  <p className={priceChange > 0 ? "mb-3 text-danger" : "mb-3 text-success"}>
-                    {priceChange > 0 ? "Up" : "Down"} <span className="num">{Math.abs(Math.round(priceChange * 100))}%</span> since first tracked
+                  <p className={cn("mb-3 text-xs", priceChange > 0 ? "text-danger" : "text-success")}>
+                    {priceChange > 0 ? "Up" : "Down"} <span className="num">{Math.abs(Math.round(priceChange * 100))}%</span> since
+                    first tracked
                   </p>
                 )}
                 <ul className="space-y-1.5">
                   {priceHistory.map((p) => (
-                    <li key={p.id} className="flex justify-between">
-                      <span className="text-muted-foreground">{formatDate(p.detectedAt, true)}</span>
+                    <li key={p.id} className="flex justify-between gap-2">
+                      <span className="truncate text-muted-foreground">
+                        {formatDate(p.detectedAt, true)}
+                        {p.source === "email" && " · from a receipt"}
+                      </span>
                       <span className="num">{formatMoney(p.amount, p.currency, { cents: true })}{CYCLE_SHORT[p.billingCycle]}</span>
                     </li>
                   ))}

@@ -4,6 +4,8 @@ import { db } from "@/server/lib/db";
 import { claudeConfigured } from "@/server/lib/env";
 import { logoUrlFor, lookupVendor } from "@/server/lib/constants";
 import { decryptToken, encryptToken } from "@/server/lib/token-crypto";
+import { normalizeToolName } from "@/server/services/duplicate-detector";
+import { checkReceiptPrice } from "@/server/services/price-watch";
 import { audit } from "@/server/services/subscriptions";
 import { claudeDetector } from "./claude-detector";
 import { demoSource } from "./demo-inbox";
@@ -27,6 +29,8 @@ export interface ScanSummary {
   detected: number;
   imported: { id: string; name: string }[];
   alreadyTracked: string[];
+  /** Tracked subscriptions whose receipt showed a different price. */
+  priceChanges: { name: string; direction: "up" | "down" }[];
   detector: "claude" | "rules";
   ruleFallbacks: number;
 }
@@ -146,13 +150,47 @@ export async function runScan(connectionId: string, orgId: string, actorId: stri
         organizationId: orgId,
         OR: [{ archivedAt: null }, { source: "EMAIL_SCAN", status: "CANCELLED" }],
       },
-      select: { name: true },
+      select: {
+        id: true,
+        name: true,
+        amount: true,
+        currency: true,
+        billingCycle: true,
+        archivedAt: true,
+        status: true,
+      },
     });
     const fresh = filterKnown(grouped, existing.map((s) => s.name));
     const freshNames = new Set(fresh.map((d) => d.serviceName));
 
     const imported = [];
     for (const d of fresh) imported.push(await importDetection(orgId, d));
+
+    // Receipts for subscriptions we already track: the price may have moved.
+    const plan = (await db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { plan: true } })).plan;
+    const tracked = new Map(
+      existing
+        .filter((s) => !s.archivedAt && s.status !== "CANCELLED")
+        .map((s) => [normalizeToolName(s.name), s]),
+    );
+    const priceChanges: ScanSummary["priceChanges"] = [];
+    for (const d of grouped) {
+      const sub = tracked.get(normalizeToolName(d.serviceName));
+      if (!sub) continue;
+      const result = await checkReceiptPrice(
+        orgId,
+        plan,
+        { id: sub.id, name: sub.name, amount: Number(sub.amount), currency: sub.currency, billingCycle: sub.billingCycle },
+        {
+          amount: d.amount,
+          currency: d.currency,
+          billingCycle: d.billingCycle,
+          detectedAt: d.emailDate,
+          confidence: d.confidence,
+        },
+      );
+      if (result.direction) priceChanges.push({ name: sub.name, direction: result.direction });
+    }
 
     await db.emailConnection.update({
       where: { id: conn.id },
@@ -167,6 +205,7 @@ export async function runScan(connectionId: string, orgId: string, actorId: stri
       detected: grouped.length,
       imported,
       alreadyTracked: grouped.filter((d) => !freshNames.has(d.serviceName)).map((d) => d.serviceName),
+      priceChanges,
       detector,
       ruleFallbacks,
     };

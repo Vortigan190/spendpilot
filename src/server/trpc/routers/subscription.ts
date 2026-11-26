@@ -6,6 +6,7 @@ import { PLAN_LIMITS } from "@/server/auth/permissions";
 import { assertFeature } from "@/server/billing/entitlements";
 import { domainFromUrl, logoUrlFor, lookupVendor } from "@/server/lib/constants";
 import { isReviewed } from "@/server/services/health-scorer";
+import { recordManualPriceChange } from "@/server/services/price-watch";
 import { audit, subscriptionInclude, toDTO } from "@/server/services/subscriptions";
 import { bulkAction, subscriptionFilters, subscriptionInput, subscriptionUpdate } from "@/lib/validators";
 import { editorProcedure, protectedProcedure, router, type Context } from "../trpc";
@@ -70,6 +71,7 @@ export const subscriptionRouter = router({
         currency: p.currency,
         billingCycle: p.billingCycle,
         detectedAt: p.detectedAt,
+        source: p.source,
       })),
       activity: activity.map((a) => ({
         id: a.id,
@@ -158,22 +160,23 @@ export const subscriptionRouter = router({
       data: {
         ...data,
         ...extra,
-        ...(priceChanged && {
-          priceHistory: {
-            create: {
-              amount: data.amount ?? before.amount,
-              currency: data.currency ?? before.currency,
-              billingCycle: data.billingCycle ?? before.billingCycle,
-              source: "manual",
-            },
-          },
-        }),
       },
       include: subscriptionInclude,
     });
     await audit(ctx.orgId, ctx.member.id, "subscription.updated", "subscription", sub.id, {
       fields: Object.keys(data),
     });
+    if (priceChanged) {
+      // Records the new price and raises the alert when it went up.
+      await recordManualPriceChange(
+        ctx.orgId,
+        ctx.member.organization.plan,
+        ctx.member.id,
+        { id: sub.id, name: sub.name, amount: Number(sub.amount), currency: sub.currency, billingCycle: sub.billingCycle },
+        { amount: Number(before.amount), currency: before.currency, billingCycle: before.billingCycle },
+        { amount: Number(sub.amount), currency: sub.currency, billingCycle: sub.billingCycle },
+      );
+    }
     return toDTO(sub);
   }),
 

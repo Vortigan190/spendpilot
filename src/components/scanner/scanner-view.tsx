@@ -40,6 +40,14 @@ export function ScannerView({ error }: { error?: string }) {
           `Scanned ${s.scanned} emails: ${s.imported.length} new subscription${s.imported.length === 1 ? "" : "s"}` +
             (tracked ? `, ${tracked} already tracked` : ""),
         );
+        const up = s.priceChanges.filter((p) => p.direction === "up");
+        if (up.length) {
+          toast.warning(
+            up.length === 1
+              ? `${up[0].name} costs more than the price you had. See Alerts.`
+              : `${up.length} subscriptions cost more than the prices you had. See Alerts.`,
+          );
+        }
         if (s.ruleFallbacks) toast.warning(`${s.ruleFallbacks} emails were read with the built-in rules because Claude didn't answer.`);
         refresh();
       },

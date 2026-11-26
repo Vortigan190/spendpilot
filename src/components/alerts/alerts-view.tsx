@@ -35,6 +35,7 @@ const ICON: Record<string, LucideIcon> = {
   DUPLICATE_DETECTED: Copy,
   NO_OWNER_ASSIGNED: UserX,
   SPEND_SPIKE: TrendingUp,
+  PRICE_INCREASE: TrendingUp,
   NEW_SUBSCRIPTION_FOUND: Inbox,
   WEEKLY_DIGEST: Mail,
 };
