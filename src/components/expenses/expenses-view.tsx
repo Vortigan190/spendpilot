@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Plus, Receipt, Search } from "lucide-react";
+import { Plus, Receipt, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,16 +60,28 @@ export function ExpensesView() {
   const { org, canEdit } = useOrganization();
   const canDelete = org?.me.role === "OWNER" || org?.me.role === "ADMIN";
 
-  const [period, setPeriod] = useState<Period>("3m");
+  // ?supplier= and ?department= come from the suppliers and departments pages.
+  const params = useSearchParams();
+  const [supplierId, setSupplierId] = useState(params.get("supplier") ?? "");
+  const [departmentId, setDepartmentId] = useState(params.get("department") ?? "");
+  const [period, setPeriod] = useState<Period>(params.get("supplier") || params.get("department") ? "all" : "3m");
   const [category, setCategory] = useState<ExpenseCategory | "">("");
   const [status, setStatus] = useState<ShownStatus | "">("");
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<ExpenseDTO | "new" | null>(null);
 
   const input = useMemo(
-    () => ({ ...rangeOf(period), category: category || undefined, status: status || undefined, q: q.trim() || undefined }),
-    [period, category, status, q],
+    () => ({
+      ...rangeOf(period),
+      category: category || undefined,
+      status: status || undefined,
+      supplierId: supplierId || undefined,
+      departmentId: departmentId || undefined,
+      q: q.trim() || undefined,
+    }),
+    [period, category, status, supplierId, departmentId, q],
   );
+  const departments = useQuery(trpc.department.list.queryOptions()).data ?? [];
   const list = useQuery(trpc.expense.list.queryOptions(input));
   const summary = useQuery(trpc.expense.summary.queryOptions());
   const refresh = () => queryClient.invalidateQueries(trpc.expense.pathFilter());
@@ -118,7 +131,8 @@ export function ExpensesView() {
   const s = summary.data;
   const items = list.data ?? [];
   const limitReached = !!s?.usage.limit && s.usage.added >= s.usage.limit;
-  const filtered = !!(category || status || q.trim()) || period !== "3m";
+  const filtered = !!(category || status || supplierId || departmentId || q.trim()) || period !== "3m";
+  const supplierLabel = supplierId ? (items.find((e) => e.supplierId === supplierId)?.supplierName ?? "…") : null;
   // Period total in the main currency only: currencies are never added together.
   const mainCurrency = s?.currency ?? "EUR";
   const periodTotal = items
@@ -250,7 +264,31 @@ export function ExpensesView() {
             </option>
           ))}
         </NativeSelect>
+        {departments.length > 0 && (
+          <NativeSelect
+            aria-label={t("fDepartment")}
+            value={departmentId}
+            onChange={(e) => setDepartmentId(e.target.value)}
+            className="w-auto"
+          >
+            <option value="">{t("allDepartments")}</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </NativeSelect>
+        )}
       </div>
+      {supplierLabel && (
+        <div>
+          <FilterChip
+            label={t("filterSupplier", { name: supplierLabel })}
+            clearLabel={t("clearFilter", { name: supplierLabel })}
+            onClear={() => setSupplierId("")}
+          />
+        </div>
+      )}
 
       {/* List */}
       {list.isPending ? (
@@ -298,6 +336,7 @@ export function ExpensesView() {
             {editing !== null && (
               <ExpenseForm
                 key={editing === "new" ? "new" : editing.id}
+                canManageDepartments={canDelete}
                 initial={editing === "new" ? undefined : editing}
                 pending={create.isPending || update.isPending}
                 onSubmit={submit}
@@ -308,6 +347,22 @@ export function ExpensesView() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+function FilterChip({ label, clearLabel, onClear }: { label: string; clearLabel: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border bg-card py-0.5 pr-1 pl-3 text-sm">
+      {label}
+      <button
+        type="button"
+        onClick={onClear}
+        aria-label={clearLabel}
+        className="rounded-full p-1 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <X className="size-3.5" />
+      </button>
+    </span>
   );
 }
 

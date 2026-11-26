@@ -42,6 +42,8 @@ model Organization {
   reports          Report[]
   invitations      Invitation[]
   expenses         Expense[]
+  suppliers        Supplier[]
+  departments      Department[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -401,8 +403,8 @@ model Expense {
   id             String               @id @default(cuid())
   organizationId String
   description    String
-  /// Free text until suppliers get their own table.
-  supplierName   String?
+  supplierId     String?
+  departmentId   String?
   category       ExpenseCategory      @default(OTHER)
   type           ExpenseType          @default(ONE_TIME)
   /// Gross amount, VAT included.
@@ -427,8 +429,12 @@ model Expense {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdBy    Member?      @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, expenseDate])
+  @@index([organizationId, supplierId])
+  @@index([organizationId, departmentId])
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
 }
@@ -472,4 +478,47 @@ enum ExpensePaymentMethod {
   CHECK
   PAYPAL
   OTHER
+}
+
+// Who the business pays. Expenses point here; typing a new name on an expense
+// creates the supplier (see src/server/suppliers/resolve.ts).
+model Supplier {
+  id              String           @id @default(cuid())
+  organizationId  String
+  name            String
+  legalName       String?
+  /// Normalized with its country prefix ("IT01234567897"); checked in src/lib/vat.ts.
+  vatNumber       String?
+  email           String?
+  phone           String?
+  website         String?
+  address         String?
+  /// ISO 3166-1 alpha-2.
+  country         String?
+  /// Suggested when this supplier is picked on a new expense.
+  defaultCategory ExpenseCategory?
+  notes           String?
+  /// Archived suppliers stay linked to their expenses but leave the pickers.
+  archivedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expenses     Expense[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, vatNumber])
+}
+
+// A part of the business expenses are booked to (Sales, Operations…).
+model Department {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expenses     Expense[]
+
+  @@unique([organizationId, name])
 }

@@ -26,12 +26,13 @@ export const PLAN_FEATURES: Record<Plan, readonly Feature[]> = {
 };
 
 /** `expensesPerMonth` counts expenses added in a calendar month (not their date). */
-export const PLAN_LIMITS: Record<Plan, { subscriptions: number; users: number; expensesPerMonth: number }> = {
-  FREE: { subscriptions: 0, users: 1, expensesPerMonth: 0 }, // no plan: nothing until one is chosen
-  SOLO: { subscriptions: 5, users: 1, expensesPerMonth: 100 },
-  STARTER: { subscriptions: Infinity, users: 30, expensesPerMonth: 500 },
-  PRO: { subscriptions: Infinity, users: 150, expensesPerMonth: Infinity },
-  ULTRA: { subscriptions: Infinity, users: Infinity, expensesPerMonth: Infinity },
+/** `suppliers` counts suppliers that aren't archived. */
+export const PLAN_LIMITS: Record<Plan, { subscriptions: number; users: number; expensesPerMonth: number; suppliers: number }> = {
+  FREE: { subscriptions: 0, users: 1, expensesPerMonth: 0, suppliers: 0 }, // no plan: nothing until one is chosen
+  SOLO: { subscriptions: 5, users: 1, expensesPerMonth: 100, suppliers: 25 },
+  STARTER: { subscriptions: Infinity, users: 30, expensesPerMonth: 500, suppliers: 100 },
+  PRO: { subscriptions: Infinity, users: 150, expensesPerMonth: Infinity, suppliers: Infinity },
+  ULTRA: { subscriptions: Infinity, users: Infinity, expensesPerMonth: Infinity, suppliers: Infinity },
 };
 
 /** Plans bought through Stripe checkout. ULTRA goes through sales. */

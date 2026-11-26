@@ -1,5 +1,6 @@
 // Demo expenses for Acme Corp: a realistic mix of rent, bills, travel and
 // invoices over the last three months, some still to pay and one overdue.
+// Creates their suppliers and three departments too.
 // Used by seed.ts, and by scripts/seed-demo-expenses.ts for an existing demo DB.
 import type { PrismaClient } from "../src/generated/prisma/client";
 
@@ -44,13 +45,48 @@ const asDay = (offset: number) => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
 };
 
+/** Fictional suppliers get made-up (but well-formed) VAT numbers; real companies none. */
+const SUPPLIER_DETAILS: Record<string, { vatNumber?: string; legalName?: string; email?: string; defaultCategory?: Demo["category"] }> = {
+  "Immobiliare Navigli": { legalName: "Immobiliare Navigli S.r.l.", vatNumber: "IT12345678903", email: "amministrazione@navigli.example", defaultCategory: "RENT" },
+  "Studio Bianchi": { legalName: "Studio Bianchi Commercialisti Associati", vatNumber: "IT02112345679", defaultCategory: "SERVICES" },
+  "Enel Energia": { defaultCategory: "UTILITIES" },
+  Fastweb: { defaultCategory: "UTILITIES" },
+};
+
+/** Expense category → department, for the demo. */
+const DEPARTMENT_OF: Partial<Record<Demo["category"], string>> = {
+  RENT: "Amministrazione",
+  UTILITIES: "Amministrazione",
+  SERVICES: "Amministrazione",
+  INSURANCE: "Amministrazione",
+  TAXES: "Amministrazione",
+  TRAVEL: "Commerciale",
+  MARKETING: "Commerciale",
+  MEALS: "Commerciale",
+  EQUIPMENT: "Operazioni",
+  SUPPLIES: "Operazioni",
+};
+
 export async function seedDemoExpenses(db: PrismaClient, organizationId: string, createdById: string | null) {
+  const names = [...new Set(DEMO.map((x) => x.supplierName).filter((n): n is string => !!n))];
+  const supplierId = new Map<string, string>();
+  for (const name of names) {
+    const s = await db.supplier.create({ data: { organizationId, name, ...SUPPLIER_DETAILS[name] }, select: { id: true } });
+    supplierId.set(name, s.id);
+  }
+  const departmentId = new Map<string, string>();
+  for (const name of new Set(Object.values(DEPARTMENT_OF))) {
+    const d = await db.department.create({ data: { organizationId, name: name! }, select: { id: true } });
+    departmentId.set(name!, d.id);
+  }
+
   await db.expense.createMany({
     data: DEMO.map((x) => ({
       organizationId,
       createdById,
       description: x.description,
-      supplierName: x.supplierName ?? null,
+      supplierId: x.supplierName ? supplierId.get(x.supplierName)! : null,
+      departmentId: DEPARTMENT_OF[x.category] ? departmentId.get(DEPARTMENT_OF[x.category]!)! : null,
       category: x.category,
       type: x.type ?? "ONE_TIME",
       amount: x.amount,

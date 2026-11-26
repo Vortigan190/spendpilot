@@ -14,6 +14,7 @@ import {
 } from "@/server/expenses/rules";
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
+import { resolveSupplier } from "@/server/suppliers/resolve";
 import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 /** A calendar day from <input type="date">, kept as UTC midnight. */
@@ -34,7 +35,9 @@ const optionalText = (max: number) =>
 
 const fields = z.object({
   description: z.string().trim().min(1).max(200),
+  /** Typed name: an existing supplier, or a new one created on save. */
   supplierName: optionalText(120),
+  departmentId: z.string().cuid().nullable().optional(),
   category: z.enum(EXPENSE_CATEGORIES),
   type: z.enum(EXPENSE_TYPES),
   amount: z.number().positive().max(100_000_000),
@@ -53,9 +56,13 @@ const fields = z.object({
 type Fields = z.infer<typeof fields>;
 
 /** VAT can't exceed the gross amount; a payment date only means something once paid. */
-function toData(f: Fields) {
+function toData(input: Fields, supplierId: string | null) {
+  // The typed supplier name has become supplierId by now.
+  const f = Object.fromEntries(Object.entries(input).filter(([k]) => k !== "supplierName")) as Omit<Fields, "supplierName">;
   return {
     ...f,
+    supplierId,
+    departmentId: f.departmentId ?? null,
     vatAmount: f.vatAmount ?? null,
     dueDate: f.dueDate ?? null,
     paymentMethod: f.paymentMethod ?? null,
@@ -66,13 +73,22 @@ function toData(f: Fields) {
 
 const vatFits = (f: { amount: number; vatAmount?: number | null }) => f.vatAmount == null || f.vatAmount <= f.amount;
 
-type Row = Prisma.ExpenseGetPayload<{ include: { createdBy: { select: { name: true } } } }>;
+const include = {
+  createdBy: { select: { name: true } },
+  supplier: { select: { id: true, name: true } },
+  department: { select: { id: true, name: true } },
+} as const;
+
+type Row = Prisma.ExpenseGetPayload<{ include: typeof include }>;
 
 function toDTO(r: Row, now = new Date()) {
   return {
     id: r.id,
     description: r.description,
-    supplierName: r.supplierName,
+    supplierId: r.supplierId,
+    supplierName: r.supplier?.name ?? null,
+    departmentId: r.departmentId,
+    departmentName: r.department?.name ?? null,
     category: r.category,
     type: r.type,
     amount: Number(r.amount),
@@ -110,7 +126,18 @@ async function findOwn(ctx: Context & { orgId: string }, id: string, deleted = f
   return row;
 }
 
-const include = { createdBy: { select: { name: true } } } as const;
+/** The department must be one of this workspace's. */
+async function assertDepartment(ctx: Context & { orgId: string }, id: string | null | undefined) {
+  if (!id) return;
+  const found = await ctx.db.department.findFirst({ where: { id, organizationId: ctx.orgId }, select: { id: true } });
+  if (!found) throw new TRPCError({ code: "BAD_REQUEST", message: msgIn(ctx.locale, "departmentNotFound") });
+}
+
+const supplierCtx = (ctx: Context & { orgId: string; member: NonNullable<Context["member"]> }) => ({
+  orgId: ctx.orgId,
+  locale: ctx.locale,
+  plan: ctx.member.organization.plan,
+});
 
 export const expenseRouter = router({
   list: protectedProcedure
@@ -121,6 +148,8 @@ export const expenseRouter = router({
           to: day.optional(),
           category: z.enum(EXPENSE_CATEGORIES).optional(),
           status: z.enum([...EXPENSE_STATUSES, "OVERDUE"]).optional(),
+          supplierId: z.string().cuid().optional(),
+          departmentId: z.string().cuid().optional(),
           q: z.string().trim().max(100).optional(),
         })
         .optional(),
@@ -129,6 +158,8 @@ export const expenseRouter = router({
       const where: Prisma.ExpenseWhereInput = { organizationId: ctx.orgId, deletedAt: null };
       if (input?.from || input?.to) where.expenseDate = { gte: input.from, lte: input.to };
       if (input?.category) where.category = input.category;
+      if (input?.supplierId) where.supplierId = input.supplierId;
+      if (input?.departmentId) where.departmentId = input.departmentId;
       if (input?.status === "OVERDUE") {
         where.status = { in: ["PLANNED", "INVOICED", "PARTIALLY_PAID"] };
         where.dueDate = { lt: todayUtc() };
@@ -138,7 +169,7 @@ export const expenseRouter = router({
       if (input?.q) {
         where.OR = [
           { description: { contains: input.q, mode: "insensitive" } },
-          { supplierName: { contains: input.q, mode: "insensitive" } },
+          { supplier: { name: { contains: input.q, mode: "insensitive" } } },
           { invoiceNumber: { contains: input.q, mode: "insensitive" } },
         ];
       }
@@ -175,8 +206,10 @@ export const expenseRouter = router({
     if (!canAddExpense(await addedThisMonth(ctx), limit)) {
       throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "expenseLimit", { limit }) });
     }
+    await assertDepartment(ctx, input.departmentId);
+    const supplierId = await resolveSupplier(supplierCtx(ctx), input.supplierName);
     const row = await ctx.db.expense.create({
-      data: { ...toData(input), organizationId: ctx.orgId, createdById: ctx.member.id },
+      data: { ...toData(input, supplierId), organizationId: ctx.orgId, createdById: ctx.member.id },
       include,
     });
     await audit(ctx.orgId, ctx.member.id, "expense.created", "expense", row.id, {
@@ -192,7 +225,8 @@ export const expenseRouter = router({
     .mutation(async ({ ctx, input }) => {
       const { id, ...rest } = input;
       const before = await findOwn(ctx, id);
-      const data = toData(rest);
+      await assertDepartment(ctx, rest.departmentId);
+      const data = toData(rest, await resolveSupplier(supplierCtx(ctx), rest.supplierName));
       const row = await ctx.db.expense.update({ where: { id: before.id }, data, include });
       const changed = (Object.keys(data) as (keyof typeof data)[]).filter(
         (k) => String(data[k] ?? "") !== String((before as Record<string, unknown>)[k] ?? ""),

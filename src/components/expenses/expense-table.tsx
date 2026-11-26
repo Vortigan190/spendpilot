@@ -83,7 +83,7 @@ export function ExpenseTable({ items, canEdit, canDelete, onEdit, onMarkPaid, on
                 <td className="num hidden px-4 py-3 whitespace-nowrap text-muted-foreground sm:table-cell">
                   {f.day(e.expenseDate)}
                 </td>
-                <td className="min-w-0 px-4 py-3">
+                <td className="w-full max-w-0 px-4 py-3 break-words">
                   {canEdit ? (
                     <button
                       type="button"
@@ -98,6 +98,7 @@ export function ExpenseTable({ items, canEdit, canDelete, onEdit, onMarkPaid, on
                   {(() => {
                     const meta = [
                       e.supplierName,
+                      e.departmentName,
                       open && e.dueDate ? t("due", { date: f.day(e.dueDate) }) : null,
                       e.status === "PAID" && e.paidAt ? t("paidOn", { date: f.day(e.paidAt) }) : null,
                     ].filter(Boolean);

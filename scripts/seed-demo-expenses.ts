@@ -1,5 +1,5 @@
 // Adds the demo expenses to an existing Acme Corp without re-seeding the rest.
-// Run: npx tsx scripts/seed-demo-expenses.ts   (does nothing if Acme already has expenses)
+// Run: npx tsx scripts/seed-demo-expenses.ts [--reset]   (without --reset, does nothing if Acme has expenses)
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { LOCAL_DATABASE_URL } from "../src/server/lib/env";
@@ -12,7 +12,14 @@ const db = new PrismaClient({
 async function main() {
   const org = await db.organization.findUnique({ where: { slug: "acme" }, select: { id: true } });
   if (!org) return console.log("No Acme Corp: run npm run db:seed instead.");
-  if (await db.expense.count({ where: { organizationId: org.id } })) return console.log("Acme already has expenses.");
+  if (process.argv.includes("--reset")) {
+    // Demo only: start the expenses part over (suppliers and departments too).
+    await db.expense.deleteMany({ where: { organizationId: org.id } });
+    await db.supplier.deleteMany({ where: { organizationId: org.id } });
+    await db.department.deleteMany({ where: { organizationId: org.id } });
+  } else if (await db.expense.count({ where: { organizationId: org.id } })) {
+    return console.log("Acme already has expenses (use --reset to start them over).");
+  }
   const n = await seedDemoExpenses(db, org.id, null);
   console.log(`Added ${n} demo expenses to Acme Corp.`);
 }

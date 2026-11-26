@@ -1,23 +1,27 @@
 import { createCallerFactory, router } from "./trpc";
 import { alertRouter } from "./routers/alert";
 import { billingRouter } from "./routers/billing";
+import { departmentRouter } from "./routers/department";
 import { expenseRouter } from "./routers/expense";
 import { invoiceRouter } from "./routers/invoice";
 import { organizationRouter } from "./routers/organization";
 import { scannerRouter } from "./routers/scanner";
 import { statementRouter } from "./routers/statement";
 import { subscriptionRouter } from "./routers/subscription";
+import { supplierRouter } from "./routers/supplier";
 import { teamRouter } from "./routers/team";
 
 export const appRouter = router({
   alert: alertRouter,
   billing: billingRouter,
+  department: departmentRouter,
   expense: expenseRouter,
   invoice: invoiceRouter,
   organization: organizationRouter,
   scanner: scannerRouter,
   statement: statementRouter,
   subscription: subscriptionRouter,
+  supplier: supplierRouter,
   team: teamRouter,
 });
 

@@ -1,5 +1,6 @@
 import {
   Bell,
+  Building2,
   CreditCard,
   FileText,
   HeartPulse,
@@ -27,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard, mobile: true },
   { href: "/subscriptions", key: "subscriptions", icon: CreditCard, mobile: true },
   { href: "/expenses", key: "expenses", icon: Receipt, mobile: true },
+  { href: "/suppliers", key: "suppliers", icon: Building2 },
   { href: "/scanner", key: "scanner", icon: ScanSearch, mobile: true },
   { href: "/team", key: "team", icon: Users },
   { href: "/health", key: "health", icon: HeartPulse },

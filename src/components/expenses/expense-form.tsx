@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,12 +19,15 @@ import {
   type ExpenseType,
   type PaymentMethod,
 } from "@/server/expenses/rules";
+import { findByName } from "@/server/suppliers/rules";
 import type { ExpenseDTO } from "@/server/trpc/routers/expense";
+import { useTRPC } from "@/trpc/client";
 
 /** Exactly what expense.create / expense.update take (dates as YYYY-MM-DD). */
 export interface ExpenseFormValues {
   description: string;
   supplierName: string | null;
+  departmentId: string | null;
   category: ExpenseCategory;
   type: ExpenseType;
   amount: number;
@@ -57,12 +62,17 @@ type Errors = Partial<Record<"description" | "amount" | "vatAmount" | "expenseDa
 
 interface Props {
   initial?: ExpenseDTO;
+  /** Admins get a link to set departments up. */
+  canManageDepartments?: boolean;
   pending: boolean;
   onSubmit: (values: ExpenseFormValues) => void;
   onCancel: () => void;
 }
 
-export function ExpenseForm({ initial, pending, onSubmit, onCancel }: Props) {
+export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, onCancel }: Props) {
+  const trpc = useTRPC();
+  const suppliers = useQuery(trpc.supplier.options.queryOptions()).data ?? [];
+  const departments = useQuery(trpc.department.list.queryOptions()).data ?? [];
   const t = useTranslations("expenses");
   const tcat = useTranslations("expenseCategory");
   const ttype = useTranslations("expenseType");
@@ -71,6 +81,15 @@ export function ExpenseForm({ initial, pending, onSubmit, onCancel }: Props) {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<ExpenseStatus>(initial?.status ?? "PAID");
   const [type, setType] = useState<ExpenseType>(initial?.type ?? "ONE_TIME");
+  const [category, setCategory] = useState<ExpenseCategory>(initial?.category ?? "OTHER");
+  // A known supplier's usual category fills in, until the category is picked by hand.
+  const [categoryTouched, setCategoryTouched] = useState(!!initial);
+
+  function onSupplier(typed: string) {
+    if (categoryTouched) return;
+    const known = findByName(suppliers, typed);
+    if (known?.defaultCategory) setCategory(known.defaultCategory);
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -88,7 +107,8 @@ export function ExpenseForm({ initial, pending, onSubmit, onCancel }: Props) {
     onSubmit({
       description: raw.description.trim(),
       supplierName: raw.supplierName?.trim() || null,
-      category: raw.category as ExpenseCategory,
+      departmentId: raw.departmentId || null,
+      category,
       type,
       amount: amount!,
       vatAmount: vat,
@@ -175,14 +195,39 @@ export function ExpenseForm({ initial, pending, onSubmit, onCancel }: Props) {
             {t("fSupplier")}
             {opt}
           </Label>
-          <Input id="supplierName" name="supplierName" defaultValue={initial?.supplierName ?? ""} maxLength={120} />
+          <Input
+            id="supplierName"
+            name="supplierName"
+            list="supplier-options"
+            autoComplete="off"
+            defaultValue={initial?.supplierName ?? ""}
+            maxLength={120}
+            onChange={(e) => onSupplier(e.target.value)}
+            aria-describedby="supplier-hint"
+          />
+          <datalist id="supplier-options">
+            {suppliers.map((s) => (
+              <option key={s.id} value={s.name} />
+            ))}
+          </datalist>
+          <p id="supplier-hint" className="text-xs text-muted-foreground">
+            {t("fSupplierHint")}
+          </p>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="category">{t("fCategory")}</Label>
-          <NativeSelect id="category" name="category" defaultValue={initial?.category ?? "OTHER"}>
+          <NativeSelect
+            id="category"
+            name="category"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value as ExpenseCategory);
+              setCategoryTouched(true);
+            }}
+          >
             {EXPENSE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {tcat(c)}
@@ -201,6 +246,31 @@ export function ExpenseForm({ initial, pending, onSubmit, onCancel }: Props) {
           </NativeSelect>
         </div>
       </div>
+
+      {departments.length > 0 ? (
+        <div className="space-y-1.5">
+          <Label htmlFor="departmentId">
+            {t("fDepartment")}
+            {opt}
+          </Label>
+          <NativeSelect id="departmentId" name="departmentId" defaultValue={initial?.departmentId ?? ""}>
+            <option value="">{t("fNone")}</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      ) : (
+        canManageDepartments && (
+          <p className="text-xs text-muted-foreground">
+            <Link href="/settings/departments" className="underline-offset-4 hover:text-foreground hover:underline">
+              {t("manageDepartments")}
+            </Link>
+          </p>
+        )
+      )}
 
       {type === "REIMBURSEMENT" && (
         <div className="space-y-1.5">
