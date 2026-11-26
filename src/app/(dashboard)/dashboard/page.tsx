@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, CalendarClock, CreditCard, Inbox, Lock, Receipt } from "lucide-react";
+import { ArrowRight, CalendarClock, CreditCard, Gauge, Inbox, Lock, Receipt } from "lucide-react";
+import { BudgetBadge, BudgetBar } from "@/components/budgets/budget-bar";
 import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { WelcomeBanner } from "@/components/dashboard/welcome";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,10 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const { welcome } = await searchParams;
   const caller = await api();
-  const [o, org, expenses, t, f] = await Promise.all([
+  const [o, org, expenses, budgets, t, f] = await Promise.all([
     caller.organization.overview(),
     caller.organization.current(),
     caller.expense.summary(),
+    caller.budget.list(),
     getTranslations("dashboard"),
     getFormat(),
   ]);
@@ -150,6 +152,51 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </CardContent>
         </Card>
       </Link>
+
+      {/* The budgets closest to their limit. */}
+      {(budgets.budgets.length > 0 || isAdmin) && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
+            <CardTitle className="flex items-center gap-2">
+              <Gauge className="size-4 text-muted-foreground" /> {t("budgets")}
+            </CardTitle>
+            <Link href="/budgets" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+              {budgets.budgets.length ? t("budgetsAll") : t("budgetsSetUp")} <ArrowRight className="size-4" />
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {budgets.budgets.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("budgetsEmpty")}</p>
+            ) : (
+              <ul className="space-y-4">
+                {[...budgets.budgets]
+                  .sort((a, b) => b.progress.ratio - a.progress.ratio)
+                  .slice(0, 3)
+                  .map((b) => (
+                    <li key={b.id}>
+                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate font-medium">{b.name}</span>
+                          <BudgetBadge level={b.progress.level} willExceed={b.progress.willExceed} />
+                        </span>
+                        <span className="num text-muted-foreground">
+                          {f.money(b.progress.spent, b.currency)} / {f.money(b.amount, b.currency)}
+                        </span>
+                      </div>
+                      <BudgetBar
+                        thin
+                        ratio={b.progress.ratio}
+                        committedRatio={b.amount > 0 ? b.progress.committed / b.amount : 0}
+                        warnAt={b.warnAt}
+                        level={b.progress.level}
+                      />
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

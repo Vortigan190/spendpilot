@@ -1,6 +1,6 @@
 // Demo expenses for Acme Corp: a realistic mix of rent, bills, travel and
 // invoices over the last three months, some still to pay and one overdue.
-// Creates their suppliers and three departments too.
+// Creates their suppliers, three departments and three budgets too.
 // Used by seed.ts, and by scripts/seed-demo-expenses.ts for an existing demo DB.
 import type { PrismaClient } from "../src/generated/prisma/client";
 
@@ -100,6 +100,23 @@ export async function seedDemoExpenses(db: PrismaClient, organizationId: string,
       invoiceNumber: x.invoice ?? null,
       employeeName: x.employee ?? null,
     })),
+  });
+  // Three budgets showing the three states: on track, near the limit, heading over.
+  await db.budget.createMany({
+    data: [
+      { organizationId, name: "Spesa totale", scope: "ALL", period: "MONTHLY", amount: 12000, currency: "EUR", warnAt: 80 },
+      { organizationId, name: "Marketing", scope: "CATEGORY", category: "MARKETING", period: "QUARTERLY", amount: 3000, currency: "EUR", warnAt: 80 },
+      {
+        organizationId,
+        name: "Reparto Commerciale",
+        scope: "DEPARTMENT",
+        departmentId: departmentId.get("Commerciale")!,
+        period: "MONTHLY",
+        amount: 600,
+        currency: "EUR",
+        warnAt: 75,
+      },
+    ],
   });
   return DEMO.length;
 }

@@ -44,7 +44,9 @@
     "expenses": "Spese",
     "expensesShort": "Spese",
     "suppliers": "Fornitori",
-    "suppliersShort": "Fornitori"
+    "suppliersShort": "Fornitori",
+    "budgets": "Budget",
+    "budgetsShort": "Budget"
   },
   "header": {
     "plan": "Piano {plan}",
@@ -96,7 +98,11 @@
     "otherExpensesToPay": "{amount} ancora da pagare",
     "otherExpensesOverdue": "{count, plural, =1 {1 scaduta} other {# scadute}}",
     "otherExpensesEmpty": "Affitto, bollette, viaggi: aggiungi quello che non è un abbonamento.",
-    "otherExpensesLink": "Vedi le spese"
+    "otherExpensesLink": "Vedi le spese",
+    "budgets": "Budget",
+    "budgetsAll": "Tutti i budget",
+    "budgetsSetUp": "Imposta un budget",
+    "budgetsEmpty": "Un limite al mese o all'anno, con un avviso prima di raggiungerlo."
   },
   "cycle": {
     "MONTHLY": "Mensile",
@@ -912,7 +918,9 @@
     "vatFormat": "Non sembra una partita IVA. Quella italiana ha 11 cifre.",
     "vatChecksum": "Quella partita IVA non è valida: controlla di averla scritta bene.",
     "departmentExists": "Esiste già un reparto che si chiama {name}.",
-    "departmentNotFound": "Reparto non trovato."
+    "departmentNotFound": "Reparto non trovato.",
+    "budgetNotFound": "Budget non trovato.",
+    "budgetLimit": "Il tuo piano consente {limit} budget. Eliminane uno, o cambia piano da Impostazioni → Pagamenti."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -941,7 +949,11 @@
     "statementFound_title": "{count, plural, =1 {1 abbonamento dal tuo estratto conto} other {# abbonamenti dal tuo estratto conto}}",
     "statementFound_body": "{names}. Conferma quelli che sono vostri.",
     "digestSent_title": "Riepilogo settimanale inviato",
-    "digestSent_body": "Inviato a {count, plural, =1 {1 tra proprietari e amministratori} other {# tra proprietari e amministratori}}."
+    "digestSent_body": "Inviato a {count, plural, =1 {1 tra proprietari e amministratori} other {# tra proprietari e amministratori}}.",
+    "budgetWarning_title": "{name}: superata la soglia di avviso ({warnAt}%)",
+    "budgetWarning_body": "Spesi {spent} su {amount} {period, select, MONTHLY {questo mese} QUARTERLY {in questo trimestre} other {quest'anno}}.",
+    "budgetExceeded_title": "{name} ha superato il budget",
+    "budgetExceeded_body": "Spesi {spent} contro {amount} {period, select, MONTHLY {questo mese} QUARTERLY {in questo trimestre} other {quest'anno}}: {over} oltre il budget."
   },
   "dupGroups": {
     "chat": "la chat del team",
@@ -1040,7 +1052,8 @@
     "filterSupplier": "Fornitore: {name}",
     "filterDepartment": "Reparto: {name}",
     "clearFilter": "Togli il filtro {name}",
-    "manageDepartments": "Gestisci i reparti"
+    "manageDepartments": "Gestisci i reparti",
+    "periodQuarter": "Questo trimestre"
   },
   "expenseCategory": {
     "RENT": "Affitto",
@@ -1178,6 +1191,74 @@
     "deleteOne": "Elimina {name}",
     "confirmDelete": "Eliminare {name}? {count, plural, =0 {} =1 {La sua spesa resta, senza reparto.} other {Le sue # spese restano, senza reparto.}}",
     "seeExpenses": "Vedi le spese",
-    "adminOnly": "Solo proprietari e amministratori possono modificare i reparti."
+    "adminOnly": "Solo proprietari e amministratori possono modificare i reparti.",
+    "confirmDeleteBudgets": "{count, plural, =1 {Anche il suo budget viene eliminato.} other {Anche i suoi # budget vengono eliminati.}}"
+  },
+  "budgets": {
+    "title": "Budget",
+    "subtitle": "Un limite per mese, trimestre o anno, con un avviso alla soglia e quando viene superato.",
+    "add": "Nuovo budget",
+    "loadError": "Non è stato possibile caricare i budget. Ricarica la pagina.",
+    "usage": "{count} budget su {limit} del tuo piano",
+    "limitReached": "Hai usato i {limit} budget del tuo piano.",
+    "seePlans": "Vedi i piani",
+    "viewerNote": "Solo proprietari e amministratori impostano i budget.",
+    "empty": "Ancora nessun budget",
+    "emptyBody": "Un limite mensile per il marketing, uno annuale per tutta l'azienda: ricevi un avviso alla soglia e quando viene superato.",
+    "whatALL": "Spese e abbonamenti",
+    "whatEXPENSES": "Tutte le spese",
+    "whatSUBSCRIPTIONS": "Abbonamenti",
+    "whatDEPARTMENT": "Reparto {name}",
+    "scopeALL": "Tutto: spese e abbonamenti",
+    "scopeEXPENSES": "Tutte le spese",
+    "scopeSUBSCRIPTIONS": "Solo abbonamenti",
+    "scopeCATEGORY": "Una categoria di spesa",
+    "scopeDEPARTMENT": "Un reparto",
+    "periodMONTHLY": "Mensile",
+    "periodQUARTERLY": "Trimestrale",
+    "periodYEARLY": "Annuale",
+    "quarterLabel": "{q}° trimestre {year}",
+    "spentOf": "su {amount}",
+    "left": "Restano {amount}",
+    "overBy": "Oltre di {amount}",
+    "daysLeft": "{count, plural, =1 {manca 1 giorno} other {mancano # giorni}}",
+    "committed": "{amount} a fine periodo, contando quello che è già previsto",
+    "split": "Spese {expenses} · Abbonamenti {subscriptions}",
+    "levelok": "In linea",
+    "levelwarning": "Vicino al limite",
+    "levelover": "Superato",
+    "willExceed": "Andrà oltre",
+    "warnMark": "Soglia di avviso: {pct}%",
+    "otherCurrencies": "{count, plural, =1 {1 spesa in un'altra valuta è esclusa} other {# spese in altre valute sono escluse}}.",
+    "seeExpenses": "Vedi le spese",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "actionsFor": "Azioni per {name}",
+    "created": "Budget aggiunto",
+    "saved": "Budget salvato",
+    "deleted": "Budget eliminato",
+    "confirmDelete": "Eliminare il budget {name}?",
+    "newTitle": "Nuovo budget",
+    "editTitle": "Modifica budget",
+    "fName": "Nome",
+    "fNamePh": "es. Marketing",
+    "fScope": "Cosa conta",
+    "fCategory": "Categoria",
+    "fDepartment": "Reparto",
+    "noDepartments": "Prima aggiungi i reparti nelle Impostazioni.",
+    "fPeriod": "Si ripete",
+    "fAmount": "Limite per periodo",
+    "fCurrency": "Valuta",
+    "fWarnAt": "Soglia del primo avviso",
+    "fWarnAtHint": "Un secondo avviso arriva quando supera il 100%.",
+    "subsNote": "Gli abbonamenti contano per il loro costo mensile, per ogni mese del periodo già iniziato.",
+    "fNotes": "Note",
+    "optional": "facoltativo",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "cancel": "Annulla",
+    "needName": "Dai un nome al budget.",
+    "needAmount": "Inserisci un limite maggiore di zero.",
+    "needDepartment": "Scegli il reparto."
   }
 }

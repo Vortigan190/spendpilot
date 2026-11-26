@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { parseAmount } from "@/lib/amount";
 import {
   EXPENSE_CATEGORIES,
   EXPENSE_STATUSES,
@@ -48,14 +49,6 @@ const toInput = (d: Date | string | null | undefined) => (d ? new Date(d).toISOS
 const today = () => {
   const n = new Date();
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-};
-/** "12,50" and "12.50" both mean twelve fifty. */
-const parseAmount = (s: string) => {
-  const clean = s.trim().replace(/\s/g, "");
-  if (!clean) return null;
-  const normalized = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
-  const n = Number(normalized);
-  return Number.isFinite(n) ? n : NaN;
 };
 
 type Errors = Partial<Record<"description" | "amount" | "vatAmount" | "expenseDate", string>>;

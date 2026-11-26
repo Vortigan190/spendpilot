@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import "server-only";
+import { syncBudgetAlerts } from "@/server/budgets/status";
 import { db } from "@/server/lib/db";
 import { startOfDay } from "@/server/services/spend";
 import { audit, listOrgSubscriptions } from "@/server/services/subscriptions";
@@ -104,7 +105,8 @@ async function runSync(orgId: string, now: Date) {
     });
   }
 
-  return { rolled, created: fresh.length, reopened: reopen.length, resolved: stale.length };
+  const budgets = await syncBudgetAlerts(orgId, now);
+  return { rolled, created: fresh.length, reopened: reopen.length, resolved: stale.length, budgets };
 }
 
 // Concurrent requests for the same org (layout + page on one navigation)

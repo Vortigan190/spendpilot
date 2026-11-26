@@ -44,6 +44,7 @@ model Organization {
   expenses         Expense[]
   suppliers        Supplier[]
   departments      Department[]
+  budgets          Budget[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -336,6 +337,8 @@ enum AlertType {
   SPEND_SPIKE
   WEEKLY_DIGEST
   MONTHLY_REPORT
+  BUDGET_WARNING
+  BUDGET_EXCEEDED
 }
 
 enum AlertSeverity {
@@ -519,6 +522,49 @@ model Department {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   expenses     Expense[]
+  budgets      Budget[]
 
   @@unique([organizationId, name])
+}
+
+// A spending limit that repeats every month, quarter or year. What it counts
+// is set by `scope`; progress is computed, never stored (src/server/budgets/rules.ts).
+model Budget {
+  id             String          @id @default(cuid())
+  organizationId String
+  name           String
+  scope          BudgetScope     @default(ALL)
+  /// For scope CATEGORY.
+  category       ExpenseCategory?
+  /// For scope DEPARTMENT.
+  departmentId   String?
+  period         BudgetPeriod    @default(MONTHLY)
+  amount         Decimal         @db.Decimal(12, 2)
+  currency       String          @default("EUR")
+  /// Percent of the budget that raises the first alert; 100% always raises the second.
+  warnAt         Int             @default(80)
+  notes          String?
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+enum BudgetScope {
+  /// Expenses and subscriptions together.
+  ALL
+  EXPENSES
+  SUBSCRIPTIONS
+  CATEGORY
+  DEPARTMENT
+}
+
+enum BudgetPeriod {
+  MONTHLY
+  QUARTERLY
+  YEARLY
 }

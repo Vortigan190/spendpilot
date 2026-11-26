@@ -1,6 +1,7 @@
 import { createCallerFactory, router } from "./trpc";
 import { alertRouter } from "./routers/alert";
 import { billingRouter } from "./routers/billing";
+import { budgetRouter } from "./routers/budget";
 import { departmentRouter } from "./routers/department";
 import { expenseRouter } from "./routers/expense";
 import { invoiceRouter } from "./routers/invoice";
@@ -14,6 +15,7 @@ import { teamRouter } from "./routers/team";
 export const appRouter = router({
   alert: alertRouter,
   billing: billingRouter,
+  budget: budgetRouter,
   department: departmentRouter,
   expense: expenseRouter,
   invoice: invoiceRouter,

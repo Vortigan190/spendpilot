@@ -44,7 +44,9 @@
     "expenses": "Expenses",
     "expensesShort": "Expenses",
     "suppliers": "Suppliers",
-    "suppliersShort": "Suppliers"
+    "suppliersShort": "Suppliers",
+    "budgets": "Budgets",
+    "budgetsShort": "Budgets"
   },
   "header": {
     "plan": "{plan} plan",
@@ -96,7 +98,11 @@
     "otherExpensesToPay": "{amount} still to pay",
     "otherExpensesOverdue": "{count, plural, =1 {1 overdue} other {# overdue}}",
     "otherExpensesEmpty": "Rent, bills, travel: add what isn't a subscription.",
-    "otherExpensesLink": "See expenses"
+    "otherExpensesLink": "See expenses",
+    "budgets": "Budgets",
+    "budgetsAll": "All budgets",
+    "budgetsSetUp": "Set a budget",
+    "budgetsEmpty": "A limit per month or year, with an alert before it's reached."
   },
   "cycle": {
     "MONTHLY": "Monthly",
@@ -912,7 +918,9 @@
     "vatFormat": "That doesn't look like a VAT number. An Italian one has 11 digits.",
     "vatChecksum": "That VAT number isn't valid: check for a typo.",
     "departmentExists": "There's already a department called {name}.",
-    "departmentNotFound": "Department not found."
+    "departmentNotFound": "Department not found.",
+    "budgetNotFound": "Budget not found.",
+    "budgetLimit": "Your plan allows {limit} budgets. Delete one, or upgrade in Settings → Billing."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -941,7 +949,11 @@
     "statementFound_title": "{count, plural, =1 {1 subscription from your statement} other {# subscriptions from your statement}}",
     "statementFound_body": "{names}. Confirm the ones that are yours.",
     "digestSent_title": "Weekly digest sent",
-    "digestSent_body": "Sent to {count, plural, =1 {1 owner or admin} other {# owners and admins}}."
+    "digestSent_body": "Sent to {count, plural, =1 {1 owner or admin} other {# owners and admins}}.",
+    "budgetWarning_title": "{name}: past its alert threshold ({warnAt}%)",
+    "budgetWarning_body": "{spent} spent of {amount} {period, select, MONTHLY {this month} QUARTERLY {this quarter} other {this year}}.",
+    "budgetExceeded_title": "{name} is over budget",
+    "budgetExceeded_body": "{spent} spent against {amount} {period, select, MONTHLY {this month} QUARTERLY {this quarter} other {this year}}: {over} over."
   },
   "dupGroups": {
     "chat": "team chat",
@@ -1040,7 +1052,8 @@
     "filterSupplier": "Supplier: {name}",
     "filterDepartment": "Department: {name}",
     "clearFilter": "Remove filter {name}",
-    "manageDepartments": "Manage departments"
+    "manageDepartments": "Manage departments",
+    "periodQuarter": "This quarter"
   },
   "expenseCategory": {
     "RENT": "Rent",
@@ -1178,6 +1191,74 @@
     "deleteOne": "Delete {name}",
     "confirmDelete": "Delete {name}? {count, plural, =0 {} =1 {Its expense stays, without a department.} other {Its # expenses stay, without a department.}}",
     "seeExpenses": "See expenses",
-    "adminOnly": "Only owners and admins can change departments."
+    "adminOnly": "Only owners and admins can change departments.",
+    "confirmDeleteBudgets": "{count, plural, =1 {Its budget is deleted too.} other {Its # budgets are deleted too.}}"
+  },
+  "budgets": {
+    "title": "Budgets",
+    "subtitle": "A limit per month, quarter or year, with an alert at the threshold and when it's passed.",
+    "add": "New budget",
+    "loadError": "Couldn't load budgets. Reload the page.",
+    "usage": "{count} of {limit} budgets on your plan",
+    "limitReached": "You've used your plan's {limit} budgets.",
+    "seePlans": "See plans",
+    "viewerNote": "Only owners and admins set budgets.",
+    "empty": "No budgets yet",
+    "emptyBody": "A monthly limit for marketing, a yearly one for the whole company: you get an alert at the threshold and when it's passed.",
+    "whatALL": "Expenses and subscriptions",
+    "whatEXPENSES": "All expenses",
+    "whatSUBSCRIPTIONS": "Subscriptions",
+    "whatDEPARTMENT": "Department {name}",
+    "scopeALL": "Everything: expenses and subscriptions",
+    "scopeEXPENSES": "All expenses",
+    "scopeSUBSCRIPTIONS": "Subscriptions only",
+    "scopeCATEGORY": "One expense category",
+    "scopeDEPARTMENT": "One department",
+    "periodMONTHLY": "Monthly",
+    "periodQUARTERLY": "Quarterly",
+    "periodYEARLY": "Yearly",
+    "quarterLabel": "Q{q} {year}",
+    "spentOf": "of {amount}",
+    "left": "{amount} left",
+    "overBy": "{amount} over",
+    "daysLeft": "{count, plural, =1 {1 day left} other {# days left}}",
+    "committed": "{amount} by the end of the period, counting what's already planned",
+    "split": "Expenses {expenses} · Subscriptions {subscriptions}",
+    "levelok": "On track",
+    "levelwarning": "Near the limit",
+    "levelover": "Over budget",
+    "willExceed": "Heading over",
+    "warnMark": "Alert threshold: {pct}%",
+    "otherCurrencies": "{count, plural, =1 {1 expense in another currency is} other {# expenses in other currencies are}} left out.",
+    "seeExpenses": "See expenses",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actionsFor": "Actions for {name}",
+    "created": "Budget added",
+    "saved": "Budget saved",
+    "deleted": "Budget deleted",
+    "confirmDelete": "Delete the budget {name}?",
+    "newTitle": "New budget",
+    "editTitle": "Edit budget",
+    "fName": "Name",
+    "fNamePh": "e.g. Marketing",
+    "fScope": "What it counts",
+    "fCategory": "Category",
+    "fDepartment": "Department",
+    "noDepartments": "Add departments in Settings first.",
+    "fPeriod": "Repeats",
+    "fAmount": "Limit per period",
+    "fCurrency": "Currency",
+    "fWarnAt": "First alert threshold",
+    "fWarnAtHint": "A second alert comes when it goes over 100%.",
+    "subsNote": "Subscriptions count at their monthly cost, for each month of the period that has started.",
+    "fNotes": "Notes",
+    "optional": "optional",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "needName": "Give the budget a name.",
+    "needAmount": "Enter a limit above zero.",
+    "needDepartment": "Pick the department."
   }
 }

@@ -15,6 +15,7 @@ import {
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { resolveSupplier } from "@/server/suppliers/resolve";
+import { syncBudgetAlerts } from "@/server/budgets/status";
 import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 /** A calendar day from <input type="date">, kept as UTC midnight. */
@@ -217,6 +218,7 @@ export const expenseRouter = router({
       amount: Number(row.amount),
       currency: row.currency,
     });
+    await syncBudgetAlerts(ctx.orgId);
     return toDTO(row);
   }),
 
@@ -232,6 +234,7 @@ export const expenseRouter = router({
         (k) => String(data[k] ?? "") !== String((before as Record<string, unknown>)[k] ?? ""),
       );
       if (changed.length) await audit(ctx.orgId, ctx.member.id, "expense.updated", "expense", row.id, { changed });
+      await syncBudgetAlerts(ctx.orgId);
       return toDTO(row);
     }),
 
@@ -247,6 +250,7 @@ export const expenseRouter = router({
     const before = await findOwn(ctx, input.id);
     await ctx.db.expense.update({ where: { id: before.id }, data: { deletedAt: new Date() } });
     await audit(ctx.orgId, ctx.member.id, "expense.deleted", "expense", before.id, { description: before.description });
+    await syncBudgetAlerts(ctx.orgId);
     return { id: before.id };
   }),
 
@@ -254,6 +258,7 @@ export const expenseRouter = router({
     const before = await findOwn(ctx, input.id, true);
     await ctx.db.expense.update({ where: { id: before.id }, data: { deletedAt: null } });
     await audit(ctx.orgId, ctx.member.id, "expense.restored", "expense", before.id);
+    await syncBudgetAlerts(ctx.orgId);
     return { id: before.id };
   }),
 });

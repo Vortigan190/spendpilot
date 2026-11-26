@@ -13,7 +13,9 @@ async function main() {
   const org = await db.organization.findUnique({ where: { slug: "acme" }, select: { id: true } });
   if (!org) return console.log("No Acme Corp: run npm run db:seed instead.");
   if (process.argv.includes("--reset")) {
-    // Demo only: start the expenses part over (suppliers and departments too).
+    // Demo only: start the expenses part over (suppliers, departments, budgets too).
+    await db.budget.deleteMany({ where: { organizationId: org.id } });
+    await db.alert.deleteMany({ where: { organizationId: org.id, type: { in: ["BUDGET_WARNING", "BUDGET_EXCEEDED"] } } });
     await db.expense.deleteMany({ where: { organizationId: org.id } });
     await db.supplier.deleteMany({ where: { organizationId: org.id } });
     await db.department.deleteMany({ where: { organizationId: org.id } });

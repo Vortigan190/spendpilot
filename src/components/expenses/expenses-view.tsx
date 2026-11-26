@@ -21,10 +21,11 @@ import { useTRPC } from "@/trpc/client";
 import { ExpenseForm, type ExpenseFormValues } from "./expense-form";
 import { ExpenseTable } from "./expense-table";
 
-type Period = "thisMonth" | "lastMonth" | "3m" | "year" | "all";
+type Period = "thisMonth" | "lastMonth" | "quarter" | "3m" | "year" | "all";
 const PERIODS: { key: Period; label: string }[] = [
   { key: "thisMonth", label: "periodThisMonth" },
   { key: "lastMonth", label: "periodLastMonth" },
+  { key: "quarter", label: "periodQuarter" },
   { key: "3m", label: "period3m" },
   { key: "year", label: "periodYear" },
   { key: "all", label: "periodAll" },
@@ -41,6 +42,10 @@ function rangeOf(period: Period, now = new Date()): { from?: string; to?: string
       return { from: ymd(new Date(y, m, 1)), to: ymd(new Date(y, m + 1, 0)) };
     case "lastMonth":
       return { from: ymd(new Date(y, m - 1, 1)), to: ymd(new Date(y, m, 0)) };
+    case "quarter": {
+      const q = m - (m % 3);
+      return { from: ymd(new Date(y, q, 1)), to: ymd(new Date(y, q + 3, 0)) };
+    }
     case "3m":
       return { from: ymd(new Date(y, m - 2, 1)), to: ymd(new Date(y, m + 1, 0)) };
     case "year":
@@ -64,8 +69,14 @@ export function ExpensesView() {
   const params = useSearchParams();
   const [supplierId, setSupplierId] = useState(params.get("supplier") ?? "");
   const [departmentId, setDepartmentId] = useState(params.get("department") ?? "");
-  const [period, setPeriod] = useState<Period>(params.get("supplier") || params.get("department") ? "all" : "3m");
-  const [category, setCategory] = useState<ExpenseCategory | "">("");
+  const asPeriod = (p: string | null): Period | null =>
+    PERIODS.some((x) => x.key === p) ? (p as Period) : null;
+  const [period, setPeriod] = useState<Period>(
+    asPeriod(params.get("period")) ?? (params.get("supplier") || params.get("department") ? "all" : "3m"),
+  );
+  const [category, setCategory] = useState<ExpenseCategory | "">(
+    (EXPENSE_CATEGORIES as readonly string[]).includes(params.get("category") ?? "") ? (params.get("category") as ExpenseCategory) : "",
+  );
   const [status, setStatus] = useState<ShownStatus | "">("");
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<ExpenseDTO | "new" | null>(null);

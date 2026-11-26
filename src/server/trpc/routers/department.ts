@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { syncBudgetAlerts } from "@/server/budgets/status";
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { adminProcedure, protectedProcedure, router, type Context } from "../trpc";
@@ -25,7 +26,11 @@ async function findOwn(ctx: Ctx, id: string) {
 export const departmentRouter = router({
   list: protectedProcedure.query(async ({ ctx }) => {
     const [rows, counts] = await Promise.all([
-      ctx.db.department.findMany({ where: { organizationId: ctx.orgId }, orderBy: { name: "asc" } }),
+      ctx.db.department.findMany({
+        where: { organizationId: ctx.orgId },
+        orderBy: { name: "asc" },
+        include: { _count: { select: { budgets: true } } },
+      }),
       ctx.db.expense.groupBy({
         by: ["departmentId"],
         where: { organizationId: ctx.orgId, deletedAt: null, departmentId: { not: null } },
@@ -36,6 +41,7 @@ export const departmentRouter = router({
       id: d.id,
       name: d.name,
       expenses: counts.find((c) => c.departmentId === d.id)?._count._all ?? 0,
+      budgets: d._count.budgets,
     }));
   }),
 
@@ -54,11 +60,12 @@ export const departmentRouter = router({
     return row;
   }),
 
-  /** Its expenses stay, without a department. */
+  /** Its expenses stay, without a department; its budgets go with it. */
   remove: adminProcedure.input(z.object({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
     const before = await findOwn(ctx, input.id);
     await ctx.db.department.delete({ where: { id: before.id } });
     await audit(ctx.orgId, ctx.member.id, "department.deleted", "department", before.id, { name: before.name });
+    await syncBudgetAlerts(ctx.orgId); // its budgets went with it
     return { id: before.id };
   }),
 });

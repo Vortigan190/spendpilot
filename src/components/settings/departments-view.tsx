@@ -111,7 +111,10 @@ export function DepartmentsView() {
                 </form>
               ) : confirming === d.id ? (
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <p className="min-w-0 flex-1 text-sm">{t("confirmDelete", { name: d.name, count: d.expenses })}</p>
+                  <p className="min-w-0 flex-1 text-sm">
+                    {t("confirmDelete", { name: d.name, count: d.expenses })}
+                    {d.budgets > 0 && <> {t("confirmDeleteBudgets", { count: d.budgets })}</>}
+                  </p>
                   <Button size="sm" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate({ id: d.id })}>
                     {t("delete")}
                   </Button>
