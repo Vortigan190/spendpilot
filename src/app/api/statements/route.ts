@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     charges: rows.length,
     skipped,
     readBy,
-    currency: currency ?? "USD",
+    currency: currency ?? "EUR",
     currencyKnown: !!currency,
     found: fresh.map((c) => ({
       key: c.key,

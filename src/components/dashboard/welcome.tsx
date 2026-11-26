@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { PartyPopper, X } from "lucide-react";
 
 const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#0ea5e9"];
@@ -60,6 +61,7 @@ function Confetti() {
 }
 
 export function WelcomeBanner() {
+  const t = useTranslations("dashboard");
   const [open, setOpen] = useState(true);
   // Drop ?welcome=1 so a reload doesn't replay the confetti.
   useEffect(() => {
@@ -72,10 +74,9 @@ export function WelcomeBanner() {
       <div role="status" className="flex items-start gap-3 rounded-xl border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground">
         <PartyPopper className="mt-0.5 size-4 shrink-0" />
         <p className="flex-1">
-          <strong>You&apos;re all set!</strong> Here&apos;s your SaaS spend overview. The health score below tells you what to fix
-          first.
+          <strong>{t("welcomeTitle")}</strong> {t("welcomeBody")}
         </p>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Dismiss" className="text-accent-foreground/70 hover:text-accent-foreground">
+        <button type="button" onClick={() => setOpen(false)} aria-label={t("dismiss")} className="text-accent-foreground/70 hover:text-accent-foreground">
           <X className="size-4" />
         </button>
       </div>

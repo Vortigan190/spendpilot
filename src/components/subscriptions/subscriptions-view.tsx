@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Check, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
-import { formatMoney } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 import { useTRPC } from "@/trpc/client";
 import type { SubscriptionDTO } from "@/types";
 import { SubscriptionFilters, type Filters, type View } from "./subscription-filters";
@@ -18,6 +19,8 @@ import { SubscriptionCards, SubscriptionTable } from "./subscription-table";
 export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["status"] }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const t = useTranslations("subs");
+  const f = useFormat();
   const { categories, members, canEdit, can } = useOrganization();
   const [filters, setFilters] = useState<Filters>({
     search: "",
@@ -81,8 +84,13 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
   const bulk = useMutation(
     trpc.subscription.bulk.mutationOptions({
       onSuccess: (res, vars) => {
-        const verb = { archive: "Archived", categorize: "Recategorized", assignOwner: "Reassigned", markReviewed: "Marked reviewed" }[vars.action.type];
-        toast.success(`${verb} ${res.count} subscription${res.count === 1 ? "" : "s"}`);
+        const key = {
+          archive: "bulkArchived",
+          categorize: "bulkCategorized",
+          assignOwner: "bulkAssigned",
+          markReviewed: "bulkReviewed",
+        }[vars.action.type];
+        toast.success(t(key, { count: res.count }));
         setSelected(new Set());
         invalidate();
       },
@@ -93,7 +101,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
   const resolve = useMutation(
     trpc.subscription.resolvePending.mutationOptions({
       onSuccess: (res, vars) => {
-        toast.success(`${vars.accept ? "Imported" : "Dismissed"} ${res.count} subscription${res.count === 1 ? "" : "s"}`);
+        toast.success(t(vars.accept ? "imported" : "dismissed", { count: res.count }));
         setSelected(new Set());
         invalidate();
       },
@@ -113,22 +121,26 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
 
   const ids = [...selected].filter((id) => rows.some((r) => r.id === id));
   const pendingIds = rows.filter((r) => r.status === "PENDING_REVIEW").map((r) => r.id);
-  const monthly = rows
-    .filter((r) => ["ACTIVE", "TRIAL", "PAST_DUE"].includes(r.status))
-    .reduce((s, r) => s + r.monthlyCost, 0);
+  const active = rows.filter((r) => ["ACTIVE", "TRIAL", "PAST_DUE"].includes(r.status));
+  const monthly = active.reduce((s, r) => s + r.monthlyCost, 0);
+  // Totals are shown in the currency most of these subscriptions use.
+  const currency = active[0]?.currency ?? rows[0]?.currency ?? "EUR";
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Subscriptions</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            {rows.length} shown · <span className="num">{formatMoney(monthly)}</span>/mo active
+            {t("shown", { count: rows.length })} ·{" "}
+            {t.rich("activeMonthly", {
+              amount: () => <span className="num">{f.money(monthly, currency)}</span>,
+            })}
           </p>
         </div>
         {canEdit && (
           <Link href="/subscriptions/new" className={buttonVariants()}>
-            <Plus /> Add subscription
+            <Plus /> {t("add")}
           </Link>
         )}
       </div>
@@ -148,51 +160,51 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       {canEdit && pendingIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           <span className="flex-1">
-            <strong>{pendingIds.length}</strong> found by the email scanner and waiting for review.
+            {t.rich("pendingBanner", { count: pendingIds.length, b: (c) => <strong>{c}</strong> })}
           </span>
           <Button size="sm" variant="outline" disabled={resolve.isPending} onClick={() => resolve.mutate({ ids: pendingIds, accept: false })}>
-            <X /> Dismiss all
+            <X /> {t("dismissAll")}
           </Button>
           <Button size="sm" disabled={resolve.isPending} onClick={() => resolve.mutate({ ids: pendingIds, accept: true })}>
-            <Check /> Import all ({pendingIds.length})
+            <Check /> {t("importAll", { count: pendingIds.length })}
           </Button>
         </div>
       )}
 
       {canEdit && ids.length > 0 && (
         <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2 shadow-md">
-          <span className="mr-auto text-sm font-medium">{ids.length} selected</span>
+          <span className="mr-auto text-sm font-medium">{t("selected", { count: ids.length })}</span>
           {can("teamOwnership") && (
             <NativeSelect
-              aria-label="Assign owner to selected"
+              aria-label={t("assignOwnerTo")}
               value=""
               onChange={(e) => e.target.value && bulk.mutate({ ids, action: { type: "assignOwner", ownerId: e.target.value === "none" ? null : e.target.value } })}
               className="w-40"
             >
-              <option value="">Assign owner…</option>
-              <option value="none">Remove owner</option>
+              <option value="">{t("assignOwnerPlaceholder")}</option>
+              <option value="none">{t("removeOwner")}</option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>{m.name ?? m.email}</option>
               ))}
             </NativeSelect>
           )}
           <NativeSelect
-            aria-label="Set category of selected"
+            aria-label={t("setCategoryOf")}
             value=""
             onChange={(e) => e.target.value && bulk.mutate({ ids, action: { type: "categorize", categoryId: e.target.value === "none" ? null : e.target.value } })}
             className="w-40"
           >
-            <option value="">Set category…</option>
-            <option value="none">Uncategorized</option>
+            <option value="">{t("setCategoryPlaceholder")}</option>
+            <option value="none">{t("uncategorized")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </NativeSelect>
           <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => bulk.mutate({ ids, action: { type: "markReviewed" } })}>
-            <Check /> Mark reviewed
+            <Check /> {t("markReviewed")}
           </Button>
           <Button size="sm" variant="destructive" disabled={bulk.isPending} onClick={() => bulk.mutate({ ids, action: { type: "archive" } })}>
-            <Archive /> Archive
+            <Archive /> {t("archive")}
           </Button>
         </div>
       )}
@@ -232,17 +244,14 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
 }
 
 function EmptyState({ filtered, canEdit }: { filtered: boolean; canEdit: boolean }) {
+  const t = useTranslations("subs");
   return (
     <div className="rounded-xl border border-dashed bg-card px-6 py-16 text-center">
-      <p className="font-medium">{filtered ? "Nothing matches these filters" : "No subscriptions yet"}</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {filtered
-          ? "Try clearing a filter or searching for something else."
-          : "Connect your email to find them automatically, or add the first one by hand."}
-      </p>
+      <p className="font-medium">{filtered ? t("emptyFilteredTitle") : t("noneYet")}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{filtered ? t("emptyFilteredBody") : t("emptyBody")}</p>
       {!filtered && canEdit && (
         <Link href="/subscriptions/new" className={buttonVariants({ className: "mt-5" })}>
-          <Plus /> Add subscription
+          <Plus /> {t("add")}
         </Link>
       )}
     </div>

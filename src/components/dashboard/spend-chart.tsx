@@ -1,19 +1,24 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatMoney } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 
 interface Point {
+  /** "2026-11" — the label is built here, in the reader's language. */
   month: string;
-  label: string;
   total: number;
 }
 
-export function SpendChart({ data }: { data: Point[] }) {
+export function SpendChart({ data, currency }: { data: Point[]; currency: string }) {
+  const t = useTranslations("dashboard");
+  const f = useFormat();
+  const points = data.map((p) => ({ ...p, label: f.month(new Date(`${p.month}-01T12:00:00Z`)) }));
+
   return (
-    <div className="h-56 w-full" role="img" aria-label={`Monthly spend for the last ${data.length} months`}>
+    <div className="h-56 w-full" role="img" aria-label={t("trendAria", { count: data.length })}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.28} />
@@ -32,7 +37,7 @@ export function SpendChart({ data }: { data: Point[] }) {
             tickLine={false}
             axisLine={false}
             tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontFamily: "var(--font-jetbrains)" }}
-            tickFormatter={(v: number) => formatMoney(v, "USD", { compact: true })}
+            tickFormatter={(v: number) => f.money(v, currency, { compact: true })}
           />
           <Tooltip
             cursor={{ stroke: "var(--border)" }}
@@ -43,7 +48,7 @@ export function SpendChart({ data }: { data: Point[] }) {
               fontSize: 13,
             }}
             labelStyle={{ color: "var(--muted-foreground)" }}
-            formatter={(v) => [formatMoney(Number(v)), "Monthly spend"]}
+            formatter={(v) => [f.money(Number(v), currency), t("monthlySpend")]}
           />
           <Area
             type="monotone"

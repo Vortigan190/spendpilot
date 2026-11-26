@@ -88,7 +88,7 @@ export async function detectWithClaude(email: RawEmail): Promise<Detection | nul
   return {
     serviceName: r.service_name.trim(),
     amount: Math.round(r.amount * 100) / 100,
-    currency: (r.currency ?? "USD").toUpperCase().slice(0, 3),
+    currency: (r.currency ?? "EUR").toUpperCase().slice(0, 3),
     billingCycle: r.billing_cycle,
     nextRenewal: toDate(r.next_renewal),
     accountEmail: r.account_email,

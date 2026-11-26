@@ -112,7 +112,7 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
             ) : (
               <p className="text-sm text-muted-foreground lg:w-72 lg:text-right">
                 {inv.subscription?.name ?? "Not linked"} · {inv.invoiceDate ? formatDate(inv.invoiceDate, true) : "no date"}
-                {inv.amount !== null && <> · {formatMoney(inv.amount, inv.currency ?? "USD", { cents: true })}</>}
+                {inv.amount !== null && <> · {formatMoney(inv.amount, inv.currency ?? "EUR", { cents: true })}</>}
               </p>
             )}
 

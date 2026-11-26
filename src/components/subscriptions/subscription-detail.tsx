@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArrowLeft, CheckCircle2, ExternalLink, LogIn, Pencil, Scissors } from "lucide-react";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
-import { CYCLE_LABEL, CYCLE_SHORT, formatDate, formatMoney, relativeDays } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 import { cn } from "@/lib/utils";
 import { SubscriptionInvoices } from "@/components/invoices/subscription-invoices";
 import { useTRPC } from "@/trpc/client";
@@ -18,20 +19,16 @@ import { StatusBadge } from "./status-badge";
 import { SubscriptionForm } from "./subscription-form";
 import { SubscriptionLogo } from "./subscription-logo";
 
-const ACTION_LABEL: Record<string, string> = {
-  "subscription.created": "added it",
-  "subscription.updated": "edited it",
-  "subscription.reviewed": "marked it reviewed",
-  "subscription.confirmed": "confirmed the scanner result",
-  "subscription.bulk.assignOwner": "changed the owner",
-  "subscription.bulk.categorize": "changed the category",
-  "subscription.bulk.markReviewed": "marked it reviewed",
-};
-
 export function SubscriptionDetail({ id }: { id: string }) {
   const trpc = useTRPC();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const t = useTranslations("detail");
+  const tcy = useTranslations("cycle");
+  const tcs = useTranslations("cycleShort");
+  const tc = useTranslations("common");
+  const ta = useTranslations("activity");
+  const f = useFormat();
   const { canEdit } = useOrganization();
   const [editing, setEditing] = useState(false);
   const detail = useQuery(trpc.subscription.byId.queryOptions({ id }));
@@ -42,7 +39,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
   const update = useMutation(
     trpc.subscription.update.mutationOptions({
       onSuccess: () => {
-        toast.success("Saved");
+        toast.success(t("saved"));
         setEditing(false);
         refresh();
       },
@@ -52,7 +49,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
   const review = useMutation(
     trpc.subscription.markReviewed.mutationOptions({
       onSuccess: () => {
-        toast.success("Marked as reviewed");
+        toast.success(t("markedReviewed"));
         refresh();
       },
       onError,
@@ -61,7 +58,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
   const archive = useMutation(
     trpc.subscription.archive.mutationOptions({
       onSuccess: () => {
-        toast.success("Archived");
+        toast.success(t("archived"));
         refresh();
         router.push("/subscriptions");
       },
@@ -80,9 +77,9 @@ export function SubscriptionDetail({ id }: { id: string }) {
   if (detail.error || !detail.data) {
     return (
       <div className="rounded-xl border border-dashed px-6 py-16 text-center">
-        <p className="font-medium">This subscription doesn&apos;t exist or was archived.</p>
+        <p className="font-medium">{t("gone")}</p>
         <Link href="/subscriptions" className="mt-3 inline-block text-sm text-primary hover:underline">
-          Back to subscriptions
+          {t("backLink")}
         </Link>
       </div>
     );
@@ -101,7 +98,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <Link href="/subscriptions" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Subscriptions
+        <ArrowLeft className="size-4" /> {t("back")}
       </Link>
 
       <div className="flex flex-wrap items-start gap-4">
@@ -112,10 +109,14 @@ export function SubscriptionDetail({ id }: { id: string }) {
             <StatusBadge status={s.status} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            <span className="num font-medium text-foreground">{formatMoney(s.amount, s.currency, { cents: true })}</span>
-            {CYCLE_SHORT[s.billingCycle]}
+            <span className="num font-medium text-foreground">{f.money(s.amount, s.currency, { cents: true })}</span>
+            {tcs(s.billingCycle)}
             {s.billingCycle !== "MONTHLY" && s.monthlyCost > 0 && (
-              <> · <span className="num">{formatMoney(s.monthlyCost, s.currency, { cents: true })}</span>/mo</>
+              <>
+                {" · "}
+                <span className="num">{f.money(s.monthlyCost, s.currency, { cents: true })}</span>
+                {tc("perMonth")}
+              </>
             )}
             {s.categoryName && <> · {s.categoryName}</>}
           </p>
@@ -123,17 +124,17 @@ export function SubscriptionDetail({ id }: { id: string }) {
         <div className="flex flex-wrap gap-2">
           {s.cancellationUrl && (
             <a href={s.cancellationUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
-              <Scissors /> Cancel at vendor <ExternalLink className="size-3" />
+              <Scissors /> {t("cancelAtVendor")} <ExternalLink className="size-3" />
             </a>
           )}
           {s.loginUrl && (
             <a href={s.loginUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
-              <LogIn /> Log in
+              <LogIn /> {t("logIn")}
             </a>
           )}
           {canEdit && !editing && (
             <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil /> Edit
+              <Pencil /> {tc("edit")}
             </Button>
           )}
         </div>
@@ -144,7 +145,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
           <CardContent className="pt-2">
             <SubscriptionForm
               initial={s}
-              submitLabel="Save changes"
+              submitLabel={t("saveChanges")}
               pending={update.isPending}
               onSubmit={(data) => update.mutate({ id: s.id, data })}
               onCancel={() => setEditing(false)}
@@ -155,40 +156,44 @@ export function SubscriptionDetail({ id }: { id: string }) {
         <div className="grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Details</CardTitle>
+              <CardTitle>{t("details")}</CardTitle>
             </CardHeader>
             <CardContent>
               <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                <Fact label="Next renewal">
+                <Fact label={t("nextRenewal")}>
                   {s.nextRenewalDate ? (
                     <>
-                      {formatDate(s.nextRenewalDate, true)}{" "}
-                      <span className="text-muted-foreground">({relativeDays(s.nextRenewalDate)})</span>
+                      {f.day(s.nextRenewalDate, true)}{" "}
+                      <span className="text-muted-foreground">({f.relativeDays(s.nextRenewalDate)})</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Not set</span>
+                    <span className="text-muted-foreground">{t("notSet")}</span>
                   )}
                 </Fact>
-                <Fact label="Billing cycle">{CYCLE_LABEL[s.billingCycle]}</Fact>
-                <Fact label="Owner">{s.ownerName ?? <span className="text-warning">No owner</span>}</Fact>
-                <Fact label="Last payment">{formatDate(s.lastPaymentDate, true)}</Fact>
-                <Fact label="Seats">
+                <Fact label={t("billingCycle")}>{tcy(s.billingCycle)}</Fact>
+                <Fact label={t("owner")}>{s.ownerName ?? <span className="text-warning">{t("noOwner")}</span>}</Fact>
+                <Fact label={t("lastPayment")}>{f.day(s.lastPaymentDate, true)}</Fact>
+                <Fact label={t("seats")}>
                   {s.seats != null ? (
                     <span className="num">
-                      {s.seatsUsed ?? "?"} / {s.seats} used
+                      {t("seatsUsed", { used: s.seatsUsed ?? "?", total: s.seats })}
                       {s.seatsUsed != null && s.seats > s.seatsUsed && (
-                        <span className="ml-1 text-warning">({s.seats - s.seatsUsed} idle)</span>
+                        <span className="ml-1 text-warning">{t("seatsIdle", { count: s.seats - s.seatsUsed })}</span>
                       )}
                     </span>
                   ) : (
                     "—"
                   )}
                 </Fact>
-                <Fact label="Account email">{s.accountEmail ?? "—"}</Fact>
-                <Fact label="Found by">
-                  {s.source === "EMAIL_SCAN" ? `Email scanner (${Math.round((s.confidence ?? 0) * 100)}% sure)` : "Added by hand"}
+                <Fact label={t("accountEmail")}>{s.accountEmail ?? "—"}</Fact>
+                <Fact label={t("foundBy")}>
+                  {s.source === "EMAIL_SCAN"
+                    ? t("foundByScanner", { percent: Math.round((s.confidence ?? 0) * 100) })
+                    : s.source === "BANK_STATEMENT"
+                      ? t("foundByStatement")
+                      : t("foundByHand")}
                 </Fact>
-                <Fact label="Website">
+                <Fact label={t("website")}>
                   {s.website ? (
                     <a href={s.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                       {s.website.replace(/^https?:\/\//, "")}
@@ -198,7 +203,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   )}
                 </Fact>
                 {s.tags.length > 0 && (
-                  <Fact label="Tags">
+                  <Fact label={t("tags")}>
                     <span className="flex flex-wrap gap-1">
                       {s.tags.map((t) => (
                         <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-xs">{t}</span>
@@ -208,7 +213,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
                 )}
                 {s.notes && (
                   <div className="sm:col-span-2">
-                    <dt className="text-xs text-muted-foreground">Notes</dt>
+                    <dt className="text-xs text-muted-foreground">{t("notes")}</dt>
                     <dd className="mt-1 whitespace-pre-wrap">{s.notes}</dd>
                   </div>
                 )}
@@ -219,23 +224,23 @@ export function SubscriptionDetail({ id }: { id: string }) {
           <div className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Review</CardTitle>
+                <CardTitle>{t("review")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 {reviewedRecently ? (
                   <p className="flex items-center gap-2 text-success">
-                    <CheckCircle2 className="size-4" /> Reviewed {relativeDays(s.reviewedAt)}
+                    <CheckCircle2 className="size-4" /> {t("reviewedAgo", { when: f.relativeDays(s.reviewedAt) })}
                   </p>
                 ) : (
-                  <p className="text-muted-foreground">Not reviewed in the last 60 days. Keep, downgrade, or cancel?</p>
+                  <p className="text-muted-foreground">{t("notReviewed")}</p>
                 )}
                 {canEdit && (
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: s.id })}>
-                      <CheckCircle2 /> Mark reviewed
+                      <CheckCircle2 /> {t("markReviewed")}
                     </Button>
                     <Button size="sm" variant="destructive" disabled={archive.isPending} onClick={() => archive.mutate({ id: s.id })}>
-                      <Archive /> Archive
+                      <Archive /> {t("archive")}
                     </Button>
                   </div>
                 )}
@@ -244,33 +249,39 @@ export function SubscriptionDetail({ id }: { id: string }) {
 
             <Card>
               <CardHeader>
-                <CardTitle>Price history</CardTitle>
+                <CardTitle>{t("priceHistory")}</CardTitle>
               </CardHeader>
               <CardContent className="text-sm">
                 {lastChange && (
                   <p className={cn("mb-3", lastChange.ratio > 0 ? "text-danger" : "text-success")}>
-                    {lastChange.ratio > 0 ? "Went up" : "Went down"}{" "}
-                    <span className="num">{Math.abs(Math.round(lastChange.ratio * 100))}%</span> {relativeDays(lastChange.at)}:{" "}
+                    {lastChange.ratio > 0 ? t("wentUp") : t("wentDown")}{" "}
+                    <span className="num">{Math.abs(Math.round(lastChange.ratio * 100))}%</span>{" "}
+                    {f.relativeDays(lastChange.at)}:{" "}
                     <span className="num">
-                      {formatMoney(lastChange.from, s.currency, { cents: true })} →{" "}
-                      {formatMoney(lastChange.to, s.currency, { cents: true })}
+                      {f.money(lastChange.from, s.currency, { cents: true })} →{" "}
+                      {f.money(lastChange.to, s.currency, { cents: true })}
                     </span>
                   </p>
                 )}
                 {priceChange !== null && (
                   <p className={cn("mb-3 text-xs", priceChange > 0 ? "text-danger" : "text-success")}>
-                    {priceChange > 0 ? "Up" : "Down"} <span className="num">{Math.abs(Math.round(priceChange * 100))}%</span> since
-                    first tracked
+                    {priceChange > 0
+                      ? t("sinceFirstUp", { percent: Math.abs(Math.round(priceChange * 100)) })
+                      : t("sinceFirstDown", { percent: Math.abs(Math.round(priceChange * 100)) })}
                   </p>
                 )}
                 <ul className="space-y-1.5">
                   {priceHistory.map((p) => (
                     <li key={p.id} className="flex justify-between gap-2">
                       <span className="truncate text-muted-foreground">
-                        {formatDate(p.detectedAt, true)}
-                        {p.source === "email" && " · from a receipt"}
+                        {f.day(p.detectedAt, true)}
+                        {p.source === "email" && ` · ${t("fromReceipt")}`}
+                        {p.source === "statement" && ` · ${t("fromStatement")}`}
                       </span>
-                      <span className="num">{formatMoney(p.amount, p.currency, { cents: true })}{CYCLE_SHORT[p.billingCycle]}</span>
+                      <span className="num">
+                        {f.money(p.amount, p.currency, { cents: true })}
+                        {tcs(p.billingCycle)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -282,14 +293,17 @@ export function SubscriptionDetail({ id }: { id: string }) {
             {activity.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Activity</CardTitle>
+                  <CardTitle>{t("activity")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2 text-sm">
                     {activity.map((a) => (
                       <li key={a.id}>
                         <span className="font-medium">{a.who}</span>{" "}
-                        <span className="text-muted-foreground">{ACTION_LABEL[a.action] ?? a.action} · {relativeDays(a.at)}</span>
+                        <span className="text-muted-foreground">
+                          {ta.has(a.action.replaceAll(".", "_")) ? ta(a.action.replaceAll(".", "_")) : a.action} ·{" "}
+                          {f.relativeDays(a.at)}
+                        </span>
                       </li>
                     ))}
                   </ul>

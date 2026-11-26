@@ -24,7 +24,7 @@ export function InvoicesView() {
   const totals = new Map<string, number>();
   for (const i of invoices) {
     if (i.amount === null || !i.invoiceDate || new Date(i.invoiceDate).getFullYear() !== thisYear) continue;
-    const c = i.currency ?? "USD";
+    const c = i.currency ?? "EUR";
     totals.set(c, (totals.get(c) ?? 0) + i.amount);
   }
 

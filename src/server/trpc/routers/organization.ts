@@ -2,14 +2,7 @@ import { z } from "zod";
 import { hasFeature } from "@/lib/plans";
 import { computeHealth } from "@/server/services/health-scorer";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
-import {
-  categoryBreakdown,
-  monthOverMonth,
-  monthlyTotal,
-  round2,
-  spendSeries,
-  upcomingRenewals,
-} from "@/server/services/spend";
+import { categoryBreakdown, dominantCurrency, monthlyTotal, monthOverMonth, round2, spendSeries, upcomingRenewals } from "@/server/services/spend";
 import { adminProcedure, editorProcedure, protectedProcedure, router } from "../trpc";
 
 export const organizationRouter = router({
@@ -39,6 +32,7 @@ export const organizationRouter = router({
     const health = computeHealth(subs, now);
     return {
       monthly,
+      currency: dominantCurrency(subs),
       annual: round2(monthly * 12),
       mom: monthOverMonth(series),
       series,

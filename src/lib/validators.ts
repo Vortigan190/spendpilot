@@ -29,7 +29,7 @@ export const subscriptionInput = z.object({
     .trim()
     .length(3)
     .transform((v) => v.toUpperCase())
-    .default("USD"),
+    .default("EUR"),
   billingCycle: z.enum(BILLING_CYCLES),
   nextRenewalDate: optionalDate,
   lastPaymentDate: optionalDate,

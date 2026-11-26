@@ -139,7 +139,7 @@ async function main() {
       data: history.map((h) => ({
         subscriptionId: sub.id,
         amount: h.amount,
-        currency: "USD",
+        currency: "EUR",
         billingCycle: s.cycle,
         detectedAt: h.detectedAt,
         source: s.source === "EMAIL_SCAN" ? "email" : "manual",

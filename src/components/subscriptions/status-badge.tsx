@@ -1,4 +1,6 @@
-import { STATUS_LABEL } from "@/lib/formatters";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 const STYLE: Record<string, string> = {
@@ -11,6 +13,7 @@ const STYLE: Record<string, string> = {
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
+  const t = useTranslations("status");
   return (
     <span
       className={cn(
@@ -19,7 +22,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
         className,
       )}
     >
-      {STATUS_LABEL[status] ?? status}
+      {t.has(status) ? t(status) : status}
     </span>
   );
 }

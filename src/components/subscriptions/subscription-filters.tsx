@@ -1,9 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { LayoutGrid, List, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { STATUS_LABEL } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { SUBSCRIPTION_STATUSES, type CategoryDTO, type MemberDTO, type SubscriptionStatus } from "@/types";
 
@@ -26,6 +26,8 @@ interface Props {
 }
 
 export function SubscriptionFilters({ value, onChange, view, onViewChange, categories, members }: Props) {
+  const t = useTranslations("subs");
+  const ts = useTranslations("status");
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
   return (
     <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
@@ -33,43 +35,64 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
-          placeholder="Search subscriptions"
-          aria-label="Search subscriptions"
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchPlaceholder")}
           value={value.search}
           onChange={(e) => set({ search: e.target.value })}
           className="pl-8"
         />
       </div>
       <div className="grid grid-cols-3 gap-2 lg:flex">
-        <NativeSelect aria-label="Category" value={value.categoryId} onChange={(e) => set({ categoryId: e.target.value })} className="lg:w-44">
-          <option value="">All categories</option>
-          <option value="none">Uncategorized</option>
+        <NativeSelect
+          aria-label={t("category")}
+          value={value.categoryId}
+          onChange={(e) => set({ categoryId: e.target.value })}
+          className="lg:w-44"
+        >
+          <option value="">{t("allCategories")}</option>
+          <option value="none">{t("uncategorized")}</option>
           {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
           ))}
         </NativeSelect>
-        <NativeSelect aria-label="Status" value={value.status} onChange={(e) => set({ status: e.target.value as Filters["status"] })} className="lg:w-36">
-          <option value="">Any status</option>
+        <NativeSelect
+          aria-label={t("statusLabel")}
+          value={value.status}
+          onChange={(e) => set({ status: e.target.value as Filters["status"] })}
+          className="lg:w-36"
+        >
+          <option value="">{t("anyStatus")}</option>
           {SUBSCRIPTION_STATUSES.map((s) => (
-            <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+            <option key={s} value={s}>
+              {ts(s)}
+            </option>
           ))}
         </NativeSelect>
-        <NativeSelect aria-label="Owner" value={value.ownerId} onChange={(e) => set({ ownerId: e.target.value })} className="lg:w-40">
-          <option value="">Any owner</option>
-          <option value="none">No owner</option>
+        <NativeSelect
+          aria-label={t("owner")}
+          value={value.ownerId}
+          onChange={(e) => set({ ownerId: e.target.value })}
+          className="lg:w-40"
+        >
+          <option value="">{t("anyOwner")}</option>
+          <option value="none">{t("noOwner")}</option>
           {members.map((m) => (
-            <option key={m.id} value={m.id}>{m.name ?? m.email}</option>
+            <option key={m.id} value={m.id}>
+              {m.name ?? m.email}
+            </option>
           ))}
         </NativeSelect>
       </div>
-      <div className="hidden rounded-lg border p-0.5 sm:flex" role="group" aria-label="View">
+      <div className="hidden rounded-lg border p-0.5 sm:flex" role="group" aria-label={t("view")}>
         {(["table", "cards"] as const).map((v) => (
           <button
             key={v}
             type="button"
             onClick={() => onViewChange(v)}
             aria-pressed={view === v}
-            aria-label={v === "table" ? "Table view" : "Card view"}
+            aria-label={v === "table" ? t("tableView") : t("cardView")}
             className={cn(
               "flex size-7 items-center justify-center rounded-md text-muted-foreground",
               view === v && "bg-muted text-foreground",

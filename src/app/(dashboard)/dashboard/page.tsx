@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight, CalendarClock, CreditCard, Inbox, Lock } from "lucide-react";
 import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { WelcomeBanner } from "@/components/dashboard/welcome";
@@ -9,15 +10,22 @@ import { SpendChart } from "@/components/dashboard/spend-chart";
 import { HealthScoreRing } from "@/components/health/health-score-ring";
 import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, formatMoney, relativeDays } from "@/lib/formatters";
+import { getFormat } from "@/i18n/server";
 import { api } from "@/trpc/server";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("dashboard"))("title") };
+}
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const { welcome } = await searchParams;
   const caller = await api();
-  const [o, org] = await Promise.all([caller.organization.overview(), caller.organization.current()]);
+  const [o, org, t, f] = await Promise.all([
+    caller.organization.overview(),
+    caller.organization.current(),
+    getTranslations("dashboard"),
+    getFormat(),
+  ]);
   const isAdmin = org.me.role === "OWNER" || org.me.role === "ADMIN";
 
   // Brand-new workspace: nothing to chart yet, so point at the two ways in.
@@ -26,16 +34,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="space-y-6">
         {welcome && <WelcomeBanner />}
         <div className="rounded-2xl border border-dashed bg-card px-6 py-16 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">No subscriptions yet</h1>
-          <p className="mx-auto mt-2 max-w-md text-muted-foreground">
-            Your total shows up here once SpendPilot knows what you pay for. Scan your inbox, or add the first one by hand.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("emptyTitle")}</h1>
+          <p className="mx-auto mt-2 max-w-md text-muted-foreground">{t("emptyBody")}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/scanner" className={buttonVariants()}>
-              <Inbox /> Scan my email
+              <Inbox /> {t("scanMyEmail")}
             </Link>
             <Link href="/subscriptions/new" className={buttonVariants({ variant: "outline" })}>
-              Add a subscription
+              {t("addSubscription")}
             </Link>
           </div>
         </div>
@@ -52,7 +58,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted"
         >
           <span className="flex-1">
-            <strong>Finish setting up:</strong> scan your inbox and invite your team.
+            <strong>{t("finishSetup")}</strong> {t("finishSetupBody")}
           </span>
           <ArrowRight className="size-4" />
         </Link>
@@ -63,21 +69,19 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           className="flex items-center gap-3 rounded-xl border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground transition-colors hover:bg-accent/70"
         >
           <Inbox className="size-4 shrink-0" />
-          <span className="flex-1">
-            The scanner found <strong>{o.pendingCount}</strong> subscription{o.pendingCount === 1 ? "" : "s"} waiting for you to confirm.
-          </span>
+          <span className="flex-1">{t("pendingFound", { count: o.pendingCount })}</span>
           <ArrowRight className="size-4" />
         </Link>
       )}
 
-      <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} />
+      <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} currency={o.currency} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           href="/subscriptions"
           icon={<CreditCard className="size-4" />}
           value={String(o.activeCount)}
-          label="Active subscriptions"
+          label={t("activeSubscriptions")}
         />
         <Link href={o.health ? "/health" : "/settings/billing"} className="group">
           <Card className="h-full transition-shadow group-hover:shadow-md">
@@ -86,9 +90,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <>
                   <HealthScoreRing score={o.health.score} grade={o.health.grade} tone={o.health.tone} size={64} />
                   <div>
-                    <p className="text-sm font-medium">Health score</p>
+                    <p className="text-sm font-medium">{t("healthScore")}</p>
                     <p className="text-xs text-muted-foreground">
-                      {o.health.issues === 0 ? "Nothing to fix" : `${o.health.issues} things to fix`}
+                      {o.health.issues === 0 ? t("healthNothing") : t("healthIssues", { count: o.health.issues })}
                     </p>
                   </div>
                 </>
@@ -98,8 +102,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                     <Lock className="size-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">Health score</p>
-                    <p className="text-xs text-muted-foreground">On Starter and Pro</p>
+                    <p className="text-sm font-medium">{t("healthScore")}</p>
+                    <p className="text-xs text-muted-foreground">{t("healthLocked")}</p>
                   </div>
                 </>
               )}
@@ -110,37 +114,37 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           href="/subscriptions"
           icon={<CalendarClock className="size-4" />}
           value={String(o.renewals7)}
-          label="Renewals in the next 7 days"
+          label={t("renewals7")}
           warn={o.renewals7 > 0}
         />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Monthly spend trend</CardTitle>
+          <CardTitle>{t("trend")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <SpendChart data={o.series} />
+          <SpendChart data={o.series} currency={o.currency} />
         </CardContent>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>By category</CardTitle>
+            <CardTitle>{t("byCategory")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <CategoryBreakdown data={o.categories} />
+            <CategoryBreakdown data={o.categories} currency={o.currency} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Upcoming renewals</CardTitle>
+            <CardTitle>{t("upcoming")}</CardTitle>
           </CardHeader>
           <CardContent>
             {o.upcoming.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">Nothing renews in the next 30 days.</p>
+              <p className="py-10 text-center text-sm text-muted-foreground">{t("noUpcoming")}</p>
             ) : (
               <ul className="divide-y">
                 {o.upcoming.map((s) => (
@@ -153,10 +157,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{s.name}</span>
                         <span className="block text-xs text-muted-foreground">
-                          {formatDate(s.nextRenewalDate)} · {relativeDays(s.nextRenewalDate)}
+                          {f.day(s.nextRenewalDate)} · {f.relativeDays(s.nextRenewalDate)}
                         </span>
                       </span>
-                      <span className="num text-sm font-medium">{formatMoney(s.amount, s.currency, { cents: true })}</span>
+                      <span className="num text-sm font-medium">{f.money(s.amount, s.currency, { cents: true })}</span>
                     </Link>
                   </li>
                 ))}
@@ -166,7 +170,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               href="/subscriptions"
               className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
             >
-              View all <ArrowRight className="size-3.5" />
+              {t("viewAll")} <ArrowRight className="size-3.5" />
             </Link>
           </CardContent>
         </Card>
