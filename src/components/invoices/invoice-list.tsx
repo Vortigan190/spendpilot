@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { inferRouterOutputs } from "@trpc/server";
+import { Download, FileText, ImageIcon, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { formatDate, formatMoney } from "@/lib/formatters";
+import type { AppRouter } from "@/server/trpc/router";
+import { useTRPC } from "@/trpc/client";
+
+type Invoice = inferRouterOutputs<AppRouter>["invoice"]["list"][number];
+
+const kb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+const dayValue = (d: Date | string | null) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+
+/**
+ * Invoices with their subscription, date and amount, editable in place by
+ * editors. `subscriptionId` narrows it to one subscription (its own page).
+ */
+export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: Invoice[]; canEdit: boolean; subscriptionId?: string }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const subs = useQuery({ ...trpc.subscription.list.queryOptions(), enabled: !subscriptionId && canEdit });
+  const [confirming, setConfirming] = useState<string | null>(null);
+
+  const refresh = () => queryClient.invalidateQueries(trpc.invoice.pathFilter());
+  const onError = (e: { message: string }) => toast.error(e.message);
+  const update = useMutation(trpc.invoice.update.mutationOptions({ onSuccess: refresh, onError }));
+  const remove = useMutation(
+    trpc.invoice.delete.mutationOptions({
+      onSuccess: () => {
+        toast.success("Invoice deleted.");
+        setConfirming(null);
+        refresh();
+      },
+      onError,
+    }),
+  );
+
+  return (
+    <ul className="divide-y rounded-xl border bg-card">
+      {invoices.map((inv) => {
+        const Icon = inv.mimeType === "application/pdf" ? FileText : ImageIcon;
+        const href = `/api/invoices/${inv.id}/file`;
+        return (
+          <li key={inv.id} className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <Icon className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <a href={href} target="_blank" rel="noopener" className="block truncate text-sm font-medium hover:underline">
+                  {inv.fileName}
+                </a>
+                <p className="text-xs text-muted-foreground">
+                  {kb(inv.fileSize)} · uploaded {formatDate(inv.createdAt, true)}
+                  {inv.vendor && <> · read as {inv.vendor}</>}
+                </p>
+              </div>
+            </div>
+
+            {canEdit ? (
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                {!subscriptionId && (
+                  <NativeSelect
+                    aria-label={`Subscription for ${inv.fileName}`}
+                    className="col-span-2 sm:w-48"
+                    value={inv.subscription?.id ?? ""}
+                    onChange={(e) => update.mutate({ id: inv.id, subscriptionId: e.target.value || null })}
+                  >
+                    <option value="">Not linked</option>
+                    {inv.subscription && !subs.data?.some((s) => s.id === inv.subscription?.id) && (
+                      <option value={inv.subscription.id}>{inv.subscription.name}</option>
+                    )}
+                    {subs.data?.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+                <Input
+                  type="date"
+                  aria-label={`Invoice date for ${inv.fileName}`}
+                  className="h-8 sm:w-36"
+                  defaultValue={dayValue(inv.invoiceDate)}
+                  onBlur={(e) => {
+                    if (e.target.value !== dayValue(inv.invoiceDate)) {
+                      update.mutate({ id: inv.id, invoiceDate: e.target.value ? new Date(`${e.target.value}T12:00:00Z`) : null });
+                    }
+                  }}
+                />
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="0.01"
+                  placeholder="Amount"
+                  aria-label={`Amount for ${inv.fileName}${inv.currency ? ` in ${inv.currency}` : ""}`}
+                  className="num h-8 sm:w-28"
+                  defaultValue={inv.amount ?? ""}
+                  onBlur={(e) => {
+                    const v = e.target.value === "" ? null : Number(e.target.value);
+                    if (v !== inv.amount && (v === null || Number.isFinite(v))) update.mutate({ id: inv.id, amount: v });
+                  }}
+                />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground lg:w-72 lg:text-right">
+                {inv.subscription?.name ?? "Not linked"} · {inv.invoiceDate ? formatDate(inv.invoiceDate, true) : "no date"}
+                {inv.amount !== null && <> · {formatMoney(inv.amount, inv.currency ?? "USD", { cents: true })}</>}
+              </p>
+            )}
+
+            <div className="flex items-center gap-1 self-end lg:self-auto">
+              <a href={`${href}?download`} className="flex size-8 items-center justify-center rounded-lg hover:bg-muted" aria-label={`Download ${inv.fileName}`}>
+                <Download className="size-4" />
+              </a>
+              {canEdit &&
+                (confirming === inv.id ? (
+                  <Button size="sm" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate({ id: inv.id })}>
+                    Delete for good
+                  </Button>
+                ) : (
+                  <Button size="icon" variant="ghost" aria-label={`Delete ${inv.fileName}`} onClick={() => setConfirming(inv.id)}>
+                    <Trash2 className="size-4" />
+                  </Button>
+                ))}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

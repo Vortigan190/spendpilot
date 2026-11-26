@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
 import { CYCLE_LABEL, CYCLE_SHORT, formatDate, formatMoney, relativeDays } from "@/lib/formatters";
+import { SubscriptionInvoices } from "@/components/invoices/subscription-invoices";
 import { useTRPC } from "@/trpc/client";
 import { StatusBadge } from "./status-badge";
 import { SubscriptionForm } from "./subscription-form";
@@ -254,6 +255,8 @@ export function SubscriptionDetail({ id }: { id: string }) {
                 </ul>
               </CardContent>
             </Card>
+
+            <SubscriptionInvoices subscriptionId={s.id} canEdit={canEdit} />
 
             {activity.length > 0 && (
               <Card>

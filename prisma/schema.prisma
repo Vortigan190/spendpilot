@@ -264,7 +264,10 @@ model Invoice {
   organizationId String
   subscriptionId String?
   fileName       String
+  /** "blob:<pathname>" (Vercel Blob) or "db:" (bytes in fileData). */
   fileUrl        String
+  /** The file itself, when there is no blob store (local development, self-hosting). */
+  fileData       Bytes?
   fileSize       Int
   mimeType       String
   invoiceDate    DateTime?

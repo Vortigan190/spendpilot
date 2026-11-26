@@ -33,6 +33,7 @@
     "@trpc/server": "^11.31.2",
     "@trpc/tanstack-react-query": "^11.31.2",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.11.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

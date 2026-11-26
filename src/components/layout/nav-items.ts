@@ -29,7 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/team", label: "Team", short: "Team", icon: Users },
   { href: "/health", label: "Health score", short: "Health", icon: HeartPulse, mobile: true },
   { href: "/alerts", label: "Alerts", short: "Alerts", icon: Bell },
-  { href: "/invoices", label: "Invoices", short: "Invoices", icon: FileText, soon: true, pro: true },
+  { href: "/invoices", label: "Invoices", short: "Invoices", icon: FileText, pro: true },
   { href: "/reports", label: "Reports", short: "Reports", icon: PieChart, soon: true, pro: true },
   { href: "/settings", label: "Settings", short: "Settings", icon: Settings },
 ];

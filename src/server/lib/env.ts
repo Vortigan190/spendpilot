@@ -41,6 +41,9 @@ const schema = z.object({
   STRIPE_STARTER_ANNUAL_PRICE_ID: z.string().optional(),
   STRIPE_PRO_ANNUAL_PRICE_ID: z.string().optional(),
 
+  // Invoice files (Vercel Blob, private). Without it files are kept on the local disk (not on Vercel).
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
+
   // Alert emails (Resend). Without a key, emails are previewed, not sent.
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("SpendPilot <alerts@spendpilot.app>"),
