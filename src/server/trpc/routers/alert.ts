@@ -1,3 +1,4 @@
+import { alertText } from "@/server/alerts/copy";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
@@ -37,8 +38,7 @@ export const alertRouter = router({
           type: a.type,
           severity: a.severity,
           status: a.status,
-          title: a.title,
-          message: a.message,
+          ...alertText(ctx.locale, a),
           createdAt: a.createdAt,
           sentAt: a.sentAt,
           dismissedAt: a.dismissedAt,

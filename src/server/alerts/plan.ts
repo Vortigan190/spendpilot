@@ -3,6 +3,7 @@
 // plan, and each alert carries a stable dedupeKey naming its condition.
 import { addMonths } from "date-fns";
 import { formatDate, formatMoney } from "@/lib/formatters";
+import { date, group as groupName, list, money, type AlertCopy } from "./copy";
 import { findDuplicates } from "@/server/services/duplicate-detector";
 import { isReviewed } from "@/server/services/health-scorer";
 import {
@@ -28,6 +29,8 @@ export interface PlannedAlert {
   severity: "INFO" | "WARNING" | "CRITICAL";
   title: string;
   message: string;
+  /** The same text as a key and raw values, for the reader's language. */
+  copy: AlertCopy;
   subscriptionId: string | null;
   /** Goes into the daily email; the rest live in the alert center and the weekly digest. */
   email: boolean;
@@ -57,6 +60,7 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
     const price = formatMoney(s.amount, s.currency, { cents: true });
     const on = formatDate(s.nextRenewalDate);
     const reviewed = isReviewed(s, now);
+    const params = { name: s.name, date: date(s.nextRenewalDate), price: money(s.amount, s.currency) };
 
     if (days >= 2 && days <= 7) {
       plan.push({
@@ -67,6 +71,7 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
         message: reviewed
           ? `${price} on ${on}. Already reviewed, so nothing to do unless plans changed.`
           : `${price} on ${on}. Keep it, downgrade, or cancel before then.`,
+        copy: { key: reviewed ? "renewal7Reviewed" : "renewal7", params },
         subscriptionId: s.id,
         email: true,
       });
@@ -79,6 +84,7 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
         message: reviewed
           ? `${price} on ${on}. Already reviewed.`
           : `${price} on ${on}, and nobody has reviewed it. Last chance to cancel or change the plan.`,
+        copy: { key: reviewed ? "renewal1Reviewed" : "renewal1", params },
         subscriptionId: s.id,
         email: true,
       });
@@ -95,6 +101,15 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
       severity: "WARNING",
       title: `${group.items.length} ${group.label.toLowerCase()} tools: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}`,
       message: `You pay ${formatMoney(monthly)}/mo for tools that do the same job. Pick one before the next renewal.`,
+      copy: {
+        key: "duplicate",
+        params: {
+          count: group.items.length,
+          group: groupName(group.key),
+          names: list(names, names.length),
+          monthly: money(monthly, group.items[0]?.currency ?? "EUR", false),
+        },
+      },
       subscriptionId: null,
       email: false,
     });
@@ -108,6 +123,7 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
       severity: "INFO",
       title: `Nobody owns ${s.name}`,
       message: "Assign an owner, so someone can answer: do we still need it, and who can cancel it?",
+      copy: { key: "noOwner", params: { name: s.name } },
       subscriptionId: s.id,
       email: false,
     });
@@ -121,6 +137,7 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
       severity: "WARNING",
       title: `SaaS spend is up ${Math.round(growth * 100)}% this month`,
       message: "Check what was added this month, and whether any tool changed price.",
+      copy: { key: "spike", params: { pct: Math.round(growth * 100) } },
       subscriptionId: null,
       email: false,
     });

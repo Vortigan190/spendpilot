@@ -1,4 +1,6 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+import { list } from "@/server/alerts/copy";
 import { db } from "@/server/lib/db";
 import { logoUrlFor, lookupVendor } from "@/server/lib/constants";
 import { normalizeToolName } from "@/server/services/duplicate-detector";
@@ -91,6 +93,8 @@ export async function importStatementCandidates(
         severity: "INFO",
         title: `${imported.length} subscription${imported.length === 1 ? "" : "s"} from your statement`,
         message: `${names.slice(0, 4).join(", ")}${names.length > 4 ? ` and ${names.length - 4} more` : ""}. Confirm the ones that are yours.`,
+        copyKey: "statementFound",
+        copyParams: { count: imported.length, names: list(names) } as Prisma.InputJsonValue,
         dedupeKey: `statement:${orgId}:${Date.now()}`,
         scheduledFor: new Date(),
       },

@@ -48,10 +48,11 @@ const ISSUE: Record<IssueKind, { title: string; fix: string }> = {
 };
 
 export default async function HealthPage() {
-  const [report, t, tc, f] = await Promise.all([
+  const [report, t, tc, tg, f] = await Promise.all([
     (await api()).organization.health(),
     getTranslations("health"),
     getTranslations("common"),
+    getTranslations("dupGroups"),
     getFormat(),
   ]);
 
@@ -117,7 +118,7 @@ export default async function HealthPage() {
                     <Icon className={cn("mt-0.5 size-5 shrink-0", sev.className)} />
                     <div className="min-w-0 flex-1">
                       <p className={cn("text-xs font-medium uppercase tracking-wide", sev.className)}>{t(sev.key)}</p>
-                      <CardTitle className="mt-0.5">{t(ISSUE[issue.kind].title, issue.params)}</CardTitle>
+                      <CardTitle className="mt-0.5">{t(ISSUE[issue.kind].title, issue.kind === "DUPLICATE" ? { ...issue.params, kind: tg(String(issue.params.kind)) } : issue.params)}</CardTitle>
                       <p className="mt-1 text-sm text-muted-foreground">{t(ISSUE[issue.kind].fix)}</p>
                     </div>
                     {monthly > 0 && (

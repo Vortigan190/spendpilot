@@ -8,6 +8,7 @@ import { env } from "@/server/lib/env";
 import { emailConfigured, sendEmail } from "@/server/lib/mailer";
 import type { Locale } from "@/i18n/config";
 import { localeOr, translatorFor } from "@/i18n/messages";
+import { alertText } from "./copy";
 import { computeHealth, type HealthIssue } from "@/server/services/health-scorer";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
 import { buildWeeklyDigest, groupForRecipients, type Recipient } from "./digest";
@@ -40,13 +41,22 @@ async function emailableAlerts(orgId: string, statuses: ("PENDING" | "SENT")[]) 
     severity: a.severity,
     title: a.title,
     message: a.message,
+    copyKey: a.copyKey,
+    copyParams: a.copyParams,
     subscriptionId: a.subscriptionId,
     subscriptionOwnerId: a.subscription?.ownerId ?? null,
   }));
 }
 
-async function renderDaily(orgName: string, r: Recipient, alerts: DailyAlertItem[]) {
+type StoredAlert = DailyAlertItem & { copyKey: string | null; copyParams: unknown };
+
+async function renderDaily(orgName: string, r: Recipient, stored: StoredAlert[]) {
   const locale = localeOr(r.locale);
+  // Each alert's text in this person's language.
+  const alerts: DailyAlertItem[] = stored.map(({ copyKey, copyParams, ...a }) => ({
+    ...a,
+    ...alertText(locale, { title: a.title, message: a.message, copyKey, copyParams }),
+  }));
   const props = {
     locale,
     appUrl: env.NEXT_PUBLIC_APP_URL,
@@ -114,7 +124,10 @@ const ISSUE_TITLE: Record<HealthIssue["kind"], string> = {
 /** Health issues as sentences, in the language the email goes out in. */
 function issueLines(locale: Locale, issues: HealthIssue[]): string[] {
   const t = translatorFor(locale, "health");
-  return issues.map((i) => t(ISSUE_TITLE[i.kind], i.params));
+  const groups = translatorFor(locale, "dupGroups");
+  return issues.map((i) =>
+    t(ISSUE_TITLE[i.kind], i.kind === "DUPLICATE" ? { ...i.params, kind: groups(String(i.params.kind)) } : i.params),
+  );
 }
 
 async function digestFor(orgId: string, now: Date, locale: Locale) {
@@ -165,6 +178,8 @@ export async function sendWeeklyDigest(orgId: string, now: Date = new Date()) {
         type: "WEEKLY_DIGEST",
         title: subject,
         message: `Sent to ${delivered} owner${delivered === 1 ? "" : "s"} and admins.`,
+        copyKey: "digestSent",
+        copyParams: { count: delivered },
         status: "SENT",
         sentAt: now,
         dedupeKey: key,

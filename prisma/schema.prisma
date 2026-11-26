@@ -295,8 +295,13 @@ model Alert {
   organizationId String
   subscriptionId String?
   type           AlertType
+  /// English text, kept as the fallback for rows without copyKey.
   title          String
   message        String
+  /// Message key (alertCopy.<key>_title/_body) and raw values: shown in the
+  /// reader's language. See src/server/alerts/copy.ts.
+  copyKey        String?
+  copyParams     Json?
   severity       AlertSeverity @default(INFO)
   status         AlertStatus   @default(PENDING)
   scheduledFor   DateTime?

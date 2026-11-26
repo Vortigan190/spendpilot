@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { hasFeature } from "@/lib/plans";
 import { db } from "@/server/lib/db";
 import { audit } from "@/server/services/subscriptions";
@@ -49,6 +50,8 @@ async function raiseAlert(
       severity: copy.severity,
       title: copy.title,
       message: copy.message,
+      copyKey: copy.copy.key,
+      copyParams: copy.copy.params as Prisma.InputJsonValue,
       dedupeKey: copy.dedupeKey,
       scheduledFor: new Date(),
     },

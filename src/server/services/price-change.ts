@@ -2,6 +2,7 @@
 // the price we just saw, decide whether it really changed and how loudly to
 // say so. Prices are compared as monthly equivalents, so moving from monthly
 // to annual billing isn't read as a 12x rise.
+import { money, type AlertCopy } from "@/server/alerts/copy";
 import { formatMoney } from "@/lib/formatters";
 import { round2, toMonthly } from "@/server/services/spend";
 import type { BillingCycle } from "@/types";
@@ -75,6 +76,7 @@ export interface PriceAlertCopy {
   severity: PriceChange["severity"];
   title: string;
   message: string;
+  copy: AlertCopy;
 }
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
@@ -106,5 +108,16 @@ export function priceIncreaseAlert(
     severity: change.severity,
     title: `${sub.name} went up ${pct}%: ${was} → ${now}`,
     message: `That's ${perMonth} more a month, ${yearly} a year.${where ? ` ${where}` : ""} Worth checking whether the plan still fits.`,
+    copy: {
+      key: opts.source === "receipt" ? (opts.tracked ? "priceUpReceiptTracked" : "priceUpReceipt") : "priceUp",
+      params: {
+        name: sub.name,
+        pct,
+        was: money(before.amount, before.currency),
+        now: money(after.amount, after.currency),
+        perMonth: money(change.deltaMonthly, after.currency),
+        yearly: money(round2(change.deltaMonthly * 12), after.currency, false),
+      },
+    },
   };
 }

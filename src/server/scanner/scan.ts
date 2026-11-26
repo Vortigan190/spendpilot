@@ -1,4 +1,6 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+import { list } from "@/server/alerts/copy";
 import type { EmailConnection } from "@/generated/prisma/client";
 import { db } from "@/server/lib/db";
 import { claudeConfigured } from "@/server/lib/env";
@@ -223,6 +225,8 @@ export async function runScan(connectionId: string, orgId: string, actorId: stri
           severity: "INFO",
           title: `The scanner found ${imported.length} new subscription${imported.length === 1 ? "" : "s"}`,
           message: `${names.slice(0, 4).join(", ")}${names.length > 4 ? ` and ${names.length - 4} more` : ""}. Confirm the ones that are yours.`,
+          copyKey: "scanFound",
+          copyParams: { count: imported.length, names: list(names) } as Prisma.InputJsonValue,
           dedupeKey: `scan:${conn.id}:${Date.now()}`,
           scheduledFor: new Date(),
         },

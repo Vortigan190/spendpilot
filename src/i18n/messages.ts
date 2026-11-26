@@ -32,7 +32,10 @@ export function messagesFor(locale: Locale): Messages {
 /** A stored language (a member's, say) or the default when there is none. */
 export const localeOr = (value: string | null | undefined): Locale => (isLocale(value) ? value : DEFAULT_LOCALE);
 
-type Translate = (key: string, values?: Record<string, string | number | Date>) => string;
+type Translate = ((key: string, values?: Record<string, string | number | Date>) => string) & {
+  /** Whether the key exists (a missing key would print its own path). */
+  has: (key: string) => boolean;
+};
 
 /** `t()` for one section of the messages, in the given language. */
 export function translatorFor(locale: Locale, namespace: string): Translate {

@@ -133,7 +133,8 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
     issues.push({
       kind: "DUPLICATE",
       severity: "warning",
-      params: { count: g.items.length, kind: g.label.toLowerCase(), names: g.items.map((i) => i.name).join(", ") },
+      // `kind` is the group key; the page names it in the reader's language (dupGroups).
+      params: { count: g.items.length, kind: g.key, names: g.items.map((i) => i.name).join(", ") },
       subscriptionIds: g.items.map((i) => i.id),
     });
   }

@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import "server-only";
 import { db } from "@/server/lib/db";
 import { startOfDay } from "@/server/services/spend";
@@ -45,7 +46,7 @@ async function runSync(orgId: string, now: Date) {
 
   const existing = await db.alert.findMany({
     where: { organizationId: orgId, dedupeKey: { not: null } },
-    select: { id: true, dedupeKey: true, status: true, dismissedBy: true, sentAt: true, type: true },
+    select: { id: true, dedupeKey: true, status: true, dismissedBy: true, sentAt: true, type: true, copyKey: true },
   });
   const byKey = new Map(existing.map((a) => [a.dedupeKey!, a]));
 
@@ -59,10 +60,23 @@ async function runSync(orgId: string, now: Date) {
         severity: p.severity,
         title: p.title,
         message: p.message,
+        copyKey: p.copy.key,
+        copyParams: p.copy.params as Prisma.InputJsonValue,
         dedupeKey: p.dedupeKey,
         scheduledFor: now,
       })),
     });
+  }
+
+  // Alerts made before the key existed: give them one, so they show in the reader's language.
+  for (const p of plan) {
+    const row = byKey.get(p.dedupeKey);
+    if (row && !row.copyKey) {
+      await db.alert.update({
+        where: { id: row.id },
+        data: { copyKey: p.copy.key, copyParams: p.copy.params as Prisma.InputJsonValue },
+      });
+    }
   }
 
   // Condition is back after the system had resolved it: reopen.
