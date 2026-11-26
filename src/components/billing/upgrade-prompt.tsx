@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { planName, requiredPlan, upgradeMessage, type Feature } from "@/lib/plans";
+import { planName, requiredPlan, type Feature } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 /** Shown in place of a feature the current plan doesn't include. */
@@ -17,7 +20,15 @@ export function UpgradePrompt({
   compact?: boolean;
   className?: string;
 }) {
-  const plan = planName(requiredPlan(feature));
+  const t = useTranslations("plans");
+  const tf = useTranslations("feature");
+  const required = requiredPlan(feature);
+  const plan = planName(required);
+  // "Renewal alerts are…" takes a plural verb; everything else is singular.
+  const message =
+    required === "STARTER"
+      ? t(feature === "renewalAlerts" ? "onStarterAndProPlural" : "onStarterAndPro", { feature: tf(feature) })
+      : t("onPlan", { feature: tf(feature), plan });
   return (
     <div
       className={cn(
@@ -29,10 +40,10 @@ export function UpgradePrompt({
       <span className="flex size-9 items-center justify-center rounded-full bg-accent text-accent-foreground">
         <Lock className="size-4" />
       </span>
-      <p className="font-medium">{upgradeMessage(feature)}</p>
+      <p className="font-medium">{message}</p>
       {pitch && !compact && <p className="max-w-md text-sm text-muted-foreground">{pitch}</p>}
       <Link href="/settings/billing" className={buttonVariants({ size: compact ? "sm" : "default" })}>
-        See {plan}
+        {t("see", { plan })}
       </Link>
     </div>
   );

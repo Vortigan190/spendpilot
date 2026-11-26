@@ -7,6 +7,7 @@ export interface PricingPlan {
   name: string;
   monthly: number;
   annual: number; // billed once a year
+  /** The rest are message keys under "plans" in messages/*.json. */
   blurb: string;
   limits: string[];
   features: string[];
@@ -20,20 +21,20 @@ export const PLANS: PricingPlan[] = [
     name: "Solo",
     monthly: 9,
     annual: 90,
-    blurb: "For one person keeping track.",
-    limits: ["5 subscriptions", "1 user"],
-    features: ["Manual entry", "Basic dashboard"],
-    cta: "Start with Solo",
+    blurb: "soloBlurb",
+    limits: ["lim5subs", "lim1user"],
+    features: ["fManual", "fBasicDash"],
+    cta: "soloCta",
   },
   {
     key: "STARTER",
     name: "Starter",
     monthly: 19,
     annual: 190,
-    blurb: "For teams that want the full picture.",
-    limits: ["Unlimited subscriptions", "Up to 30 users"],
-    features: ["Email scanner", "Full dashboard", "Renewal alerts", "Team ownership", "Health score"],
-    cta: "Start with Starter",
+    blurb: "starterBlurb",
+    limits: ["limUnlimited", "lim30"],
+    features: ["fScanner", "fFullDash", "fAlerts", "fOwnership", "fHealth"],
+    cta: "starterCta",
     featured: true,
   },
   {
@@ -41,29 +42,20 @@ export const PLANS: PricingPlan[] = [
     name: "Pro",
     monthly: 29,
     annual: 290,
-    blurb: "For teams that close the books on it.",
-    limits: ["Unlimited subscriptions", "Up to 150 users"],
-    features: [
-      "Everything in Starter",
-      "Invoice storage",
-      "Bank statement scan",
-      "Price hike detection",
-      "Monthly PDF reports",
-      "API access",
-      "Slack integration",
-      "Priority support",
-    ],
-    cta: "Start with Pro",
+    blurb: "proBlurb",
+    limits: ["limUnlimited", "lim150"],
+    features: ["fEverythingStarter", "fInvoices", "fStatements", "fPriceHikes", "fReports", "fApi", "fSlack", "fSupport"],
+    cta: "proCta",
   },
 ];
 
 /** Above Pro's 150 people: sold by contact, with a contract instead of checkout. */
 export const ULTRA = {
   name: "Ultra",
-  blurb: "For companies with more than 150 people.",
-  limits: ["Unlimited subscriptions", "More than 150 users"],
-  features: ["Everything in Pro", "Annual contract and invoicing", "Onboarding call"],
-  cta: "Contact us",
+  blurb: "ultraBlurb",
+  limits: ["limUnlimited", "limOver150"],
+  features: ["fEverythingPro", "fContract", "fOnboarding"],
+  cta: "ultraCta",
 } as const;
 
 /**

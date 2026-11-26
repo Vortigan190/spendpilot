@@ -81,7 +81,7 @@ export const teamRouter = router({
       if (valid.length > 50) throw bad("Invite up to 50 people at a time.");
       try {
         const res = await createInvites(ctx.member.organization, actorOf(ctx), valid, input.role);
-        return { ...res, skipped: [...res.skipped, ...invalid.map((email) => ({ email, reason: "Not a valid email" }))] };
+        return { ...res, skipped: [...res.skipped, ...invalid.map((email) => ({ email, reason: "Not a valid email", code: "invalid" as const }))] };
       } catch (err) {
         throw forbidden(err instanceof Error ? err.message : "Couldn't send invites");
       }

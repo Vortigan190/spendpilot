@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { useTRPC } from "@/trpc/client";
 import type { Role } from "@/types";
 
 export function CopyLinkButton({ url }: { url: string }) {
+  const t = useTranslations("team");
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -23,22 +25,23 @@ export function CopyLinkButton({ url }: { url: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         } catch {
-          window.prompt("Copy the invite link:", url);
+          window.prompt(t("copyPrompt"), url);
         }
       }}
     >
-      {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy link"}
+      {copied ? <Check /> : <Copy />} {copied ? t("copied") : t("copyLink")}
     </Button>
   );
 }
 
 type Result = {
   created: { email: string; url: string; delivered: boolean }[];
-  skipped: { email: string; reason: string }[];
+  skipped: { email: string; reason: string; code: "member" | "pending" | "invalid" }[];
 };
 
 export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => void }) {
   const trpc = useTRPC();
+  const t = useTranslations("team");
   const queryClient = useQueryClient();
   const [emails, setEmails] = useState("");
   const [role, setRole] = useState<"ADMIN" | "EDITOR" | "VIEWER">("EDITOR");
@@ -50,14 +53,14 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
         setResult(r);
         setEmails("");
         queryClient.invalidateQueries(trpc.team.pathFilter());
-        if (r.created.length) toast.success(`Invited ${r.created.length} ${r.created.length === 1 ? "person" : "people"}`);
+        if (r.created.length) toast.success(t("invited", { count: r.created.length }));
       },
       onError: (e) => toast.error(e.message),
     }),
   );
 
   return (
-    <section aria-label="Invite people" className="rounded-xl border bg-card p-5">
+    <section aria-label={t("inviteAria")} className="rounded-xl border bg-card p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -66,7 +69,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
         className="grid gap-4 md:grid-cols-[1fr_12rem]"
       >
         <div className="space-y-1.5">
-          <Label htmlFor="invite-emails">Email addresses</Label>
+          <Label htmlFor="invite-emails">{t("emailAddresses")}</Label>
           <Textarea
             id="invite-emails"
             rows={2}
@@ -75,22 +78,22 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
             placeholder="ana@acme.com, bo@acme.com"
             required
           />
-          <p className="text-xs text-muted-foreground">Separate with commas or new lines.</p>
+          <p className="text-xs text-muted-foreground">{t("emailsHint")}</p>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="invite-role">Role</Label>
+          <Label htmlFor="invite-role">{t("role")}</Label>
           <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
-            <option value="VIEWER">Viewer: sees everything</option>
-            <option value="EDITOR">Editor: adds and edits</option>
-            {myRole === "OWNER" && <option value="ADMIN">Admin: manages the team</option>}
+            <option value="VIEWER">{t("roleViewer")}</option>
+            <option value="EDITOR">{t("roleEditor")}</option>
+            {myRole === "OWNER" && <option value="ADMIN">{t("roleAdmin")}</option>}
           </NativeSelect>
           <div className="flex gap-2 pt-2">
             <Button type="submit" disabled={invite.isPending || !emails.trim()} className="flex-1">
-              {invite.isPending ? "Sending…" : "Send invites"}
+              {invite.isPending ? t("sending") : t("sendInvites")}
             </Button>
             {onDone && (
               <Button type="button" variant="ghost" onClick={onDone}>
-                Close
+                {t("close")}
               </Button>
             )}
           </div>
@@ -106,7 +109,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
                   <span className="min-w-0 flex-1 truncate">
                     <span className="font-medium">{c.email}</span>{" "}
                     <span className="text-muted-foreground">
-                      {c.delivered ? "· invite emailed" : "· not emailed (email isn't set up yet), share the link yourself"}
+                      {c.delivered ? t("inviteEmailed") : t("inviteNotEmailed")}
                     </span>
                   </span>
                   <CopyLinkButton url={c.url} />
@@ -118,12 +121,15 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
             <ul className="space-y-1 text-muted-foreground">
               {result.skipped.map((s) => (
                 <li key={s.email}>
-                  Skipped {s.email}: {s.reason}
+                  {t(
+                    s.code === "member" ? "skippedMember" : s.code === "pending" ? "skippedPending" : "skippedInvalid",
+                    { email: s.email },
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-xs text-muted-foreground">Links work once and expire in 7 days.</p>
+          <p className="text-xs text-muted-foreground">{t("linksExpire")}</p>
         </div>
       )}
     </section>

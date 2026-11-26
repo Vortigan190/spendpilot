@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SignOutLink } from "@/components/auth/sign-out";
 import { Logo } from "@/components/layout/logo";
 import { clerkEnabled } from "@/server/lib/env";
 import { TRPCReactProvider } from "@/trpc/client";
 
-export const metadata: Metadata = { title: "Choose your plan", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("choosePlan"))("title"), robots: { index: false } };
+}
 
 export default function ChoosePlanLayout({ children }: LayoutProps<"/choose-plan">) {
   return (

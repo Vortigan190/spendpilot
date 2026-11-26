@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { BillingView } from "@/components/billing/billing-view";
 import type { Plan } from "@/types";
 
-export const metadata: Metadata = { title: "Billing" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("billing"))("title") };
+}
 
 export default async function BillingPage({ searchParams }: PageProps<"/settings/billing">) {
   const { checkout, plan } = await searchParams;

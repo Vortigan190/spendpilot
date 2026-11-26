@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { buttonVariants } from "@/components/ui/button";
-import { planName } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 
@@ -27,6 +27,8 @@ interface ChoosePlanProps {
 export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confirming, lapsed }: ChoosePlanProps) {
   const trpc = useTRPC();
   const router = useRouter();
+  const t = useTranslations("choosePlan");
+  const tp = useTranslations("plans");
   const queryClient = useQueryClient();
   const onError = (e: { message: string }) => toast.error(e.message);
 
@@ -36,7 +38,7 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
   const demo = useMutation(
     trpc.billing.demoSetPlan.mutationOptions({
       onSuccess: ({ plan }) => {
-        toast.success(`You're on ${planName(plan)} (demo, nothing charged).`);
+        toast.success(t("switched", { plan: plan.charAt(0) + plan.slice(1).toLowerCase() }));
         queryClient.invalidateQueries();
         router.refresh(); // the page sends a workspace with a plan on to onboarding
       },
@@ -46,8 +48,8 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
 
   useEffect(() => {
     if (!confirming) return;
-    const t = setTimeout(() => router.refresh(), 3000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => router.refresh(), 3000);
+    return () => clearTimeout(timer);
   }, [confirming, router]);
 
   const busy = checkout.isPending || demo.isPending;
@@ -56,39 +58,37 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
     <div className="pt-8">
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {lapsed ? `${orgName} needs a plan again` : `Choose a plan for ${orgName}`}
+          {lapsed ? t("headLapsed", { org: orgName }) : t("headNew", { org: orgName })}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          {lapsed
-            ? "Your subscription ended. Everything you tracked is still here: pick a plan to open it again."
-            : "One flat price for the workspace, never per seat. Change or cancel any time from Billing."}
+          {lapsed ? t("subLapsed") : t("subNew")}
         </p>
       </div>
 
       <div className="mx-auto mt-6 max-w-2xl space-y-3">
         {confirming && (
           <p role="status" className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm">
-            Payment received. Waiting for Stripe to confirm it: this page moves on by itself in a few seconds.
+            {t("confirming")}
           </p>
         )}
         {cancelled && !confirming && (
           <p role="status" className="rounded-xl border bg-muted px-4 py-3 text-sm">
-            Checkout cancelled. Nothing was charged.
+            {t("cancelled")}
           </p>
         )}
         {mode === "demo" && canPay && (
           <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-            Demo mode: no payment is taken. Pick any plan to continue.
+            {t("demo")}
           </p>
         )}
         {mode === "closed" && (
           <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-            Payments aren&apos;t open on this server yet. Check back soon.
+            {t("closed")}
           </p>
         )}
         {!canPay && (
           <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-            Only the workspace owner can choose the plan. Ask {ownerName ?? "them"} to pick one, then reload this page.
+            {t("ownerOnly", { owner: ownerName ?? t("them") })}
           </p>
         )}
       </div>
@@ -109,7 +109,7 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
                   buttonVariants({ variant: p.featured ? "default" : "outline", className: "mt-6 h-10 w-full" }),
                 )}
               >
-                {mode === "closed" ? "Coming soon" : p.cta}
+                {mode === "closed" ? t("comingSoon") : tp(p.cta)}
               </button>
             ) : (
               <div className="mt-6 h-10" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useClerk } from "@clerk/nextjs";
+import { useTranslations } from "next-intl";
 import { LogOut } from "lucide-react";
 import { signOut as demoSignOut } from "@/app/(auth)/actions";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,18 +35,20 @@ export function SignOutItem({ clerk, label }: { clerk: boolean; label: string })
 const linkClass = "text-sm text-muted-foreground hover:text-foreground";
 
 function ClerkSignOutLink() {
+  const t = useTranslations("header");
   const clerk = useClerk();
   return (
     <button type="button" className={linkClass} onClick={() => clerk.signOut({ redirectUrl: "/" })}>
-      Sign out
+      {t("signOut")}
     </button>
   );
 }
 
 function DemoSignOutLink() {
+  const t = useTranslations("header");
   return (
     <button type="button" className={linkClass} onClick={() => demoSignOut()}>
-      Sign out
+      {t("signOut")}
     </button>
   );
 }

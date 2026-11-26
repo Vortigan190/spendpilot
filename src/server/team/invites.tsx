@@ -54,7 +54,8 @@ async function sendInviteEmail(orgName: string, actor: Actor, email: string, rol
 
 export type InviteResult = {
   created: { email: string; url: string; delivered: boolean }[];
-  skipped: { email: string; reason: string }[];
+  /** `code` lets the page say why in the reader's language. */
+  skipped: { email: string; reason: string; code: "member" | "pending" | "invalid" }[];
 };
 
 export async function createInvites(
@@ -75,8 +76,8 @@ export async function createInvites(
 
   const skipped: InviteResult["skipped"] = [];
   const toInvite = emails.filter((e) => {
-    if (memberEmails.has(e)) skipped.push({ email: e, reason: "Already on the team" });
-    else if (pendingEmails.has(e)) skipped.push({ email: e, reason: "Already invited (use Resend)" });
+    if (memberEmails.has(e)) skipped.push({ email: e, reason: "Already on the team", code: "member" });
+    else if (pendingEmails.has(e)) skipped.push({ email: e, reason: "Already invited (use Resend)", code: "pending" });
     else return true;
     return false;
   });
