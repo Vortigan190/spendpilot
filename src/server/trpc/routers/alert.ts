@@ -8,6 +8,7 @@ import { assertFeature } from "@/server/billing/entitlements";
 import { emailConfigured } from "@/server/lib/mailer";
 import { audit } from "@/server/services/subscriptions";
 import { adminProcedure, editorProcedure, protectedProcedure, router } from "../trpc";
+import { serverMsg } from "@/server/lib/server-messages";
 
 const OPEN: Prisma.AlertWhereInput = { status: { in: ["PENDING", "SENT"] }, type: { not: "WEEKLY_DIGEST" } };
 
@@ -56,14 +57,14 @@ export const alertRouter = router({
       where: { id: input.id, organizationId: ctx.orgId, ...OPEN },
       data: { status: "DISMISSED", dismissedAt: new Date(), dismissedBy: ctx.member.id },
     });
-    if (!res.count) throw new TRPCError({ code: "NOT_FOUND", message: "Alert not found or already closed" });
+    if (!res.count) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("alertNotFound") });
     await audit(ctx.orgId, ctx.member.id, "alert.dismissed", "alert", input.id);
     return { ok: true };
   }),
 
   /** What the daily cron does, on demand: refresh alerts and email whoever has pending ones. */
   sendNow: adminProcedure.mutation(async ({ ctx }) => {
-    assertFeature(ctx.member.organization.plan, "renewalAlerts");
+    assertFeature(ctx.member.organization.plan, "renewalAlerts", ctx.locale);
     await syncAlerts(ctx.orgId, { force: true });
     const res = await sendDailyAlerts(ctx.orgId);
     return { ...res, configured: emailConfigured() };

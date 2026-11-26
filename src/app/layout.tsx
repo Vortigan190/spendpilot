@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,22 +13,19 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
-const description =
-  "SpendPilot scans your email, finds every SaaS subscription your team pays for, and shows the total. Duplicates, owners and renewal alerts for teams of 5-50. From $9/month, flat.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
-  title: { default: "SpendPilot — See how much you really spend on SaaS", template: "%s · SpendPilot" },
-  description,
-  applicationName: "SpendPilot",
-  openGraph: {
-    type: "website",
-    siteName: "SpendPilot",
-    title: "See how much you really spend on SaaS",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("marketing");
+  const description = t("metaDescription");
+  const title = t("metaOgTitle");
+  return {
+    metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
+    title: { default: t("metaTitle"), template: "%s · SpendPilot" },
     description,
-  },
-  twitter: { card: "summary_large_image", title: "See how much you really spend on SaaS", description },
-};
+    applicationName: "SpendPilot",
+    openGraph: { type: "website", siteName: "SpendPilot", title, description },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Italian or English, from the cookie (src/i18n/request.ts).

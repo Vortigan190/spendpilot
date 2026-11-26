@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { demoMode } from "@/server/lib/env";
 import { Receipt } from "./receipt";
 
-export function Hero() {
+export async function Hero() {
+  const t = await getTranslations("marketing");
   return (
     <section className="relative overflow-hidden">
       <div
@@ -13,17 +15,14 @@ export function Hero() {
       />
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-20 md:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20 lg:pb-28">
         <div>
-          <p className="num text-xs tracking-[0.16em] text-primary uppercase">For teams of 5-50</p>
+          <p className="num text-xs tracking-[0.16em] text-primary uppercase">{t("heroEyebrow")}</p>
           <h1 className="mt-4 text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4.4rem]">
-            See how much you <em className="font-semibold text-primary not-italic">really</em> spend on SaaS
+            {t.rich("heroTitle", { em: (c) => <em className="font-semibold text-primary not-italic">{c}</em> })}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">
-            SpendPilot scans your email, finds every subscription, and shows you the number you&apos;ve been
-            avoiding. No corporate card required.
-          </p>
+          <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{t("heroBody")}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/sign-up" className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}>
-              Get started <ArrowRight />
+              {t("getStarted")} <ArrowRight />
             </Link>
             <Link
               href="/sign-in"
@@ -33,10 +32,10 @@ export function Hero() {
                 className: "h-11 border-foreground/15 px-5 text-base dark:border-foreground/20",
               })}
             >
-              {demoMode() ? "Open the live demo" : "Sign in"}
+              {demoMode() ? t("openDemo") : t("signIn")}
             </Link>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">From $9 a month for one person, $19 for the whole team. Cancel any time.</p>
+          <p className="mt-4 text-sm text-muted-foreground">{t("heroPrice")}</p>
         </div>
         <Receipt />
       </div>

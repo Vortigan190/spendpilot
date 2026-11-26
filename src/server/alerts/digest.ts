@@ -8,6 +8,8 @@ export interface Recipient {
   email: string;
   name: string | null;
   role: Role;
+  /** Language of their emails; null or missing = the default. */
+  locale?: string | null;
 }
 
 /**

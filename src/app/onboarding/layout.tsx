@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
@@ -8,7 +9,9 @@ import { getCurrentMember, getIdentity } from "@/server/auth/session";
 import { clerkEnabled } from "@/server/lib/env";
 import { TRPCReactProvider } from "@/trpc/client";
 
-export const metadata: Metadata = { title: "Set up your workspace", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("onboarding"))("title"), robots: { index: false } };
+}
 
 export default async function OnboardingLayout({ children }: LayoutProps<"/onboarding">) {
   const member = await getCurrentMember();
@@ -31,7 +34,7 @@ export default async function OnboardingLayout({ children }: LayoutProps<"/onboa
           <Logo />
           {member && (
             <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
-              Skip to dashboard
+              {(await getTranslations("onboarding"))("skip")}
             </Link>
           )}
         </header>

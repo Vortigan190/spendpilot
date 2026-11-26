@@ -1,7 +1,10 @@
 import { Button, Heading, Text } from "@react-email/components";
+import type { Locale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/messages";
 import { COLORS, EmailLayout } from "./components/email-layout";
 
 export interface TeamInviteProps {
+  locale: Locale;
   appUrl: string;
   orgName: string;
   inviterName: string;
@@ -10,32 +13,25 @@ export interface TeamInviteProps {
   expiresInDays: number;
 }
 
-const ROLE_COPY: Record<TeamInviteProps["role"], string> = {
-  ADMIN: "manage the team and every subscription",
-  EDITOR: "add and edit subscriptions",
-  VIEWER: "see every subscription and what it costs",
-};
-
-export const inviteSubject = (p: Pick<TeamInviteProps, "inviterName" | "orgName">) =>
-  `${p.inviterName} invited you to ${p.orgName} on SpendPilot`;
+export const inviteSubject = (p: Pick<TeamInviteProps, "locale" | "inviterName" | "orgName">) =>
+  translatorFor(p.locale, "email")("inviteSubject", { inviter: p.inviterName, org: p.orgName });
 
 export default function TeamInviteEmail(p: TeamInviteProps) {
+  const t = translatorFor(p.locale, "email");
   return (
     <EmailLayout
+      locale={p.locale}
       preview={inviteSubject(p)}
       appUrl={p.appUrl}
-      reason={`${p.inviterName} sent this invite to your address. If you didn't expect it, you can ignore it.`}
+      reason={t("inviteReason", { inviter: p.inviterName })}
     >
       <Heading as="h1" style={{ fontSize: 20, lineHeight: "28px", color: COLORS.ink, margin: "0 0 8px" }}>
-        Join {p.orgName} on SpendPilot
+        {t("inviteHeading", { org: p.orgName })}
       </Heading>
       <Text style={{ fontSize: 15, lineHeight: "23px", color: COLORS.ink, margin: "0 0 4px" }}>
-        {p.inviterName} invited you as {p.role === "VIEWER" ? "a" : "an"} {p.role.toLowerCase()}, so you can{" "}
-        {ROLE_COPY[p.role]}.
+        {t(`inviteAs${p.role}`, { inviter: p.inviterName })}
       </Text>
-      <Text style={{ fontSize: 14, lineHeight: "21px", color: COLORS.muted, margin: "0 0 20px" }}>
-        SpendPilot shows the team every SaaS subscription it pays for, who owns it, and when it renews.
-      </Text>
+      <Text style={{ fontSize: 14, lineHeight: "21px", color: COLORS.muted, margin: "0 0 20px" }}>{t("inviteAbout")}</Text>
       <Button
         href={p.inviteUrl}
         style={{
@@ -47,16 +43,17 @@ export default function TeamInviteEmail(p: TeamInviteProps) {
           fontWeight: 600,
         }}
       >
-        Accept the invite
+        {t("inviteAccept")}
       </Button>
       <Text style={{ fontSize: 12, color: COLORS.muted, margin: "16px 0 0" }}>
-        The link works once and expires in {p.expiresInDays} days.
+        {t("inviteExpiry", { days: p.expiresInDays })}
       </Text>
     </EmailLayout>
   );
 }
 
 TeamInviteEmail.PreviewProps = {
+  locale: "it",
   appUrl: "http://localhost:3000",
   orgName: "Acme Corp",
   inviterName: "Alex Rivera",

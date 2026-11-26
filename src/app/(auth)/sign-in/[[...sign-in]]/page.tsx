@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Logo } from "@/components/layout/logo";
@@ -9,14 +10,9 @@ import { db } from "@/server/lib/db";
 import { clerkEnabled } from "@/server/lib/env";
 import { signInAsDemo } from "../../actions";
 
-export const metadata: Metadata = { title: "Sign in" };
-
-const ROLE_HINT: Record<string, string> = {
-  OWNER: "Billing, members, everything",
-  ADMIN: "Members and all subscriptions",
-  EDITOR: "Add and edit subscriptions",
-  VIEWER: "Read-only",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("auth"))("signInTitle") };
+}
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[[...sign-in]]">) {
   // Real sign-in: Clerk's form. A ?redirect_url (e.g. an invite link) wins over the fallback.
@@ -29,6 +25,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
   }
 
   const { next } = await searchParams;
+  const [t, tr] = await Promise.all([getTranslations("auth"), getTranslations("role")]);
   const members = await db.member.findMany({
     where: { organization: { slug: "acme" } },
     orderBy: { createdAt: "asc" },
@@ -50,15 +47,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
           <Logo className="text-lg" />
         </Link>
         <div className="rounded-xl border bg-card p-6 shadow-sm">
-          <h1 className="text-xl font-semibold">Try the demo</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Sign in as anyone at Acme Corp, a 14-person team with a messy SaaS stack. Each role sees
-            and can change different things.
-          </p>
+          <h1 className="text-xl font-semibold">{t("tryDemo")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("tryDemoBody")}</p>
 
           {members.length === 0 ? (
             <p className="mt-6 rounded-lg bg-muted p-4 text-sm">
-              No demo data yet. Run <code className="num">npm run db:seed</code> and reload.
+              {t.rich("noDemoData", { cmd: () => <code className="num">npm run db:seed</code> })}
             </p>
           ) : (
             <ul className="mt-6 space-y-2">
@@ -78,11 +72,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
                         <span className="block text-sm font-medium">
                           {m.name}{" "}
                           <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
-                            {m.role.toLowerCase()}
+                            {tr(m.role).toLowerCase()}
                           </span>
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {ROLE_HINT[m.role]}
+                          {t(`hint${m.role}`)}
                         </span>
                       </span>
                       <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -95,7 +89,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
 
           {others.length > 0 && (
             <>
-              <h2 className="mt-6 text-sm font-semibold">Workspaces you created</h2>
+              <h2 className="mt-6 text-sm font-semibold">{t("yourWorkspaces")}</h2>
               <ul className="mt-2 space-y-1">
                 {others.map((m) => (
                   <li key={m.id}>
@@ -110,7 +104,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
                           <span className="font-medium">{m.organization.name}</span>
                           <span className="text-muted-foreground"> · {m.name ?? m.email}</span>
                         </span>
-                        <span className="text-xs text-muted-foreground">{m.role.toLowerCase()}</span>
+                        <span className="text-xs text-muted-foreground">{tr(m.role).toLowerCase()}</span>
                       </button>
                     </form>
                   </li>
@@ -120,13 +114,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
           )}
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          New here?{" "}
+          {t("newHere")}{" "}
           <Link href="/sign-up" className="font-medium text-primary hover:underline">
-            Create your own workspace
+            {t("createOwn")}
           </Link>
         </p>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Demo mode. Real sign-in (Google, Microsoft, magic link) switches on with Clerk keys.
+          {t("demoNoteSignIn")}
         </p>
       </div>
     </main>

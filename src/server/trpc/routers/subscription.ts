@@ -10,6 +10,7 @@ import { recordManualPriceChange } from "@/server/services/price-watch";
 import { audit, subscriptionInclude, toDTO } from "@/server/services/subscriptions";
 import { bulkAction, subscriptionFilters, subscriptionInput, subscriptionUpdate } from "@/lib/validators";
 import { editorProcedure, protectedProcedure, router, type Context } from "../trpc";
+import { serverMsg } from "@/server/lib/server-messages";
 
 type Db = Context["db"];
 
@@ -17,17 +18,17 @@ type Db = Context["db"];
 async function assertRefs(db: Db, orgId: string, refs: { categoryId?: string | null; ownerId?: string | null }) {
   if (refs.categoryId) {
     const ok = await db.category.count({ where: { id: refs.categoryId, organizationId: orgId } });
-    if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "Unknown category" });
+    if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: await serverMsg("unknownCategory") });
   }
   if (refs.ownerId) {
     const ok = await db.member.count({ where: { id: refs.ownerId, organizationId: orgId } });
-    if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "Unknown owner" });
+    if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: await serverMsg("unknownOwner") });
   }
 }
 
 async function findOwned(db: Db, orgId: string, id: string) {
   const sub = await db.saasSubscription.findFirst({ where: { id, organizationId: orgId, archivedAt: null } });
-  if (!sub) throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+  if (!sub) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("subNotFound") });
   return sub;
 }
 
@@ -54,7 +55,7 @@ export const subscriptionRouter = router({
         priceHistory: { orderBy: { detectedAt: "asc" } },
       },
     });
-    if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Subscription not found" });
+    if (!row) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("subNotFound") });
     const activity = await ctx.db.auditLog.findMany({
       where: { organizationId: ctx.orgId, entityType: "subscription", entityId: row.id },
       include: { member: { select: { name: true } } },
@@ -95,7 +96,7 @@ export const subscriptionRouter = router({
           : `The ${planName(ctx.member.organization.plan)} plan tracks up to ${limit} subscriptions. Upgrade to Starter for unlimited.`,
       });
     }
-    if (input.ownerId) assertFeature(ctx.member.organization.plan, "teamOwnership");
+    if (input.ownerId) assertFeature(ctx.member.organization.plan, "teamOwnership", ctx.locale);
     await assertRefs(ctx.db, ctx.orgId, input);
 
     // Fill gaps from the vendor catalog: website, logo, cancel link, category.
@@ -139,7 +140,7 @@ export const subscriptionRouter = router({
     const before = await findOwned(ctx.db, ctx.orgId, input.id);
     const data = input.data;
     if (data.ownerId !== undefined && (data.ownerId ?? null) !== before.ownerId) {
-      assertFeature(ctx.member.organization.plan, "teamOwnership");
+      assertFeature(ctx.member.organization.plan, "teamOwnership", ctx.locale);
     }
     await assertRefs(ctx.db, ctx.orgId, data);
 
@@ -206,7 +207,7 @@ export const subscriptionRouter = router({
         data = { categoryId: action.categoryId };
         break;
       case "assignOwner":
-        assertFeature(ctx.member.organization.plan, "teamOwnership");
+        assertFeature(ctx.member.organization.plan, "teamOwnership", ctx.locale);
         await assertRefs(ctx.db, ctx.orgId, { ownerId: action.ownerId });
         data = { ownerId: action.ownerId };
         break;

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/i18n/use-format";
 import { isUpgrade, overLimits, PLAN_LIMITS, type SelfServePlan } from "@/lib/plans";
-import { PLANS, ULTRA, ultraContactHref } from "@/lib/pricing";
+import { PLANS, ultraContactHref } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import type { Plan } from "@/types";

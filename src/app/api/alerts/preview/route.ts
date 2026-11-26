@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { previewDaily, previewWeekly } from "@/server/alerts/deliver";
 import { syncAlerts } from "@/server/alerts/sync";
 import { getCurrentMember } from "@/server/auth/session";
+import { localeOr } from "@/i18n/messages";
 
 /** Renders, without sending, the email the signed-in person would get. */
 export async function GET(request: NextRequest) {
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
 
   await syncAlerts(member.organizationId);
   const kind = request.nextUrl.searchParams.get("kind") === "weekly" ? "weekly" : "daily";
-  const email = kind === "weekly" ? await previewWeekly(member.organizationId) : await previewDaily(member.organizationId, member.id);
+  const email = kind === "weekly" ? await previewWeekly(member.organizationId, localeOr(member.locale)) : await previewDaily(member.organizationId, member.id);
 
   if (!email) {
     return new NextResponse(

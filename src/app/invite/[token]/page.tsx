@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ClerkSignOutButton } from "@/components/auth/sign-out";
 import { Logo } from "@/components/layout/logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -7,18 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { inviteEmailMatches } from "@/server/auth/identity";
 import { getIdentity } from "@/server/auth/session";
+import { getFormat } from "@/i18n/server";
 import { clerkEnabled } from "@/server/lib/env";
 import { findUsableInvite } from "@/server/team/invites";
 import { acceptInviteAction } from "./actions";
 
-export const metadata: Metadata = { title: "Join your team", robots: { index: false } };
-
-const ROLE_COPY = {
-  OWNER: "run the workspace",
-  ADMIN: "manage the team and every subscription",
-  EDITOR: "add and edit subscriptions",
-  VIEWER: "see every subscription and what it costs",
-} as const;
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("invite"))("title"), robots: { index: false } };
+}
 
 export default async function InvitePage({ params, searchParams }: PageProps<"/invite/[token]">) {
   const { token } = await params;
@@ -27,6 +24,9 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
   const clerk = clerkEnabled();
   const identity = clerk && invite ? await getIdentity() : null;
   const here = encodeURIComponent(`/invite/${token}`);
+  const [t, f] = await Promise.all([getTranslations("invite"), getFormat()]);
+  const b = (c: React.ReactNode) => <strong>{c}</strong>;
+  const bf = (c: React.ReactNode) => <strong className="text-foreground">{c}</strong>;
   // CLERK: signed out → sign in first; signed in with another address → switch account.
   const step = !clerk
     ? "join"
@@ -45,52 +45,46 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           {!invite ? (
             <>
-              <h1 className="text-xl font-semibold">This invite link doesn&apos;t work anymore</h1>
+              <h1 className="text-xl font-semibold">{t("deadTitle")}</h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                {error === "used"
-                  ? "Someone already used it."
-                  : "It expired, was already used, or the person who sent it cancelled it."}{" "}
-                Ask them to send a new one from SpendPilot&apos;s Team page.
+                {error === "used" ? t("deadUsed") : t("deadOther")} {t("deadAsk")}
               </p>
               <Link href="/" className={buttonVariants({ variant: "outline", className: "mt-6" })}>
-                Go to the homepage
+                {t("home")}
               </Link>
             </>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">You&apos;re invited</p>
-              <h1 className="mt-1 text-xl font-semibold">Join {invite.organization.name} on SpendPilot</h1>
+              <p className="text-sm text-muted-foreground">{t("invited")}</p>
+              <h1 className="mt-1 text-xl font-semibold">{t("joinOn", { org: invite.organization.name })}</h1>
               <p className="mt-2 text-sm">
-                {invite.invitedBy?.name ?? invite.invitedBy?.email ?? "Your team"} invited{" "}
-                <strong>{invite.email}</strong> as {invite.role === "VIEWER" ? "a" : "an"} {invite.role.toLowerCase()}, so
-                you can {ROLE_COPY[invite.role]}.
+                {t.rich(`invitedAs${invite.role}`, {
+                  who: invite.invitedBy?.name ?? invite.invitedBy?.email ?? t("yourTeam"),
+                  email: invite.email,
+                  b,
+                })}
               </p>
               {step === "sign-in" && (
                 <div className="mt-6 space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Sign in, or create your account, with <strong className="text-foreground">{invite.email}</strong>.
-                    You&apos;ll come straight back here.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{t.rich("signInFirst", { email: invite.email, b: bf })}</p>
                   <Link href={`/sign-up?redirect_url=${here}`} className={buttonVariants({ className: "h-10 w-full" })}>
-                    Create your account
+                    {t("createAccount")}
                   </Link>
                   <Link
                     href={`/sign-in?redirect_url=${here}`}
                     className={buttonVariants({ variant: "outline", className: "h-10 w-full" })}
                   >
-                    I already have an account
+                    {t("haveAccount")}
                   </Link>
                 </div>
               )}
               {step === "wrong-account" && (
                 <div className="mt-6 space-y-3">
                   <p className="rounded-lg bg-warning/10 p-3 text-sm" role="alert">
-                    You&apos;re signed in as <strong>{identity?.email ?? "another account"}</strong>, but this invite is for{" "}
-                    <strong>{invite.email}</strong>. Switch accounts, or add and verify {invite.email} in your account
-                    settings.
+                    {t.rich("wrongAccount", { current: identity?.email ?? t("anotherAccount"), email: invite.email, b })}
                   </p>
                   <ClerkSignOutButton redirectUrl={`/sign-in?redirect_url=${here}`}>
-                    Sign out and switch account
+                    {t("switchAccount")}
                   </ClerkSignOutButton>
                 </div>
               )}
@@ -98,7 +92,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
                 <form action={acceptInviteAction} className="mt-6 space-y-4">
                   <input type="hidden" name="token" value={token} />
                   <div className="space-y-1.5">
-                    <Label htmlFor="name">Your name</Label>
+                    <Label htmlFor="name">{t("yourName")}</Label>
                     <Input
                       id="name"
                       name="name"
@@ -109,13 +103,13 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
                     />
                   </div>
                   <button type="submit" className={buttonVariants({ className: "h-10 w-full" })}>
-                    Join {invite.organization.name}
+                    {t("join", { org: invite.organization.name })}
                   </button>
                 </form>
               )}
               <p className="mt-4 text-xs text-muted-foreground">
-                Expires {invite.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
-                {clerk ? "" : " Demo mode: joining signs you in right away."}
+                {t("expires", { date: f.day(invite.expiresAt) })}
+                {clerk ? "" : t("demoJoin")}
               </p>
             </>
           )}

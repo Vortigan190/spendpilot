@@ -6,6 +6,7 @@ import { encryptToken } from "@/server/lib/token-crypto";
 import { DEMO_INBOX_EMAIL, isDemoConnection, runScan } from "@/server/scanner/scan";
 import { audit, listOrgSubscriptions } from "@/server/services/subscriptions";
 import { editorProcedure, protectedProcedure, router } from "../trpc";
+import { serverMsg } from "@/server/lib/server-messages";
 
 export const scannerRouter = router({
   status: protectedProcedure.query(async ({ ctx }) => {
@@ -36,8 +37,8 @@ export const scannerRouter = router({
 
   /** DEMO sign-in stand-in for OAuth: a sample inbox owned by the org. Never with real accounts. */
   connectDemo: editorProcedure.mutation(async ({ ctx }) => {
-    if (!demoMode()) throw new TRPCError({ code: "FORBIDDEN", message: "Connect a real inbox instead." });
-    assertFeature(ctx.member.organization.plan, "emailScanner");
+    if (!demoMode()) throw new TRPCError({ code: "FORBIDDEN", message: await serverMsg("realInbox") });
+    assertFeature(ctx.member.organization.plan, "emailScanner", ctx.locale);
     const conn = await ctx.db.emailConnection.upsert({
       where: { organizationId_email: { organizationId: ctx.orgId, email: DEMO_INBOX_EMAIL } },
       create: {
@@ -54,7 +55,7 @@ export const scannerRouter = router({
   }),
 
   scan: editorProcedure.input(z.object({ connectionId: z.string().cuid() })).mutation(async ({ ctx, input }) => {
-    assertFeature(ctx.member.organization.plan, "emailScanner");
+    assertFeature(ctx.member.organization.plan, "emailScanner", ctx.locale);
     try {
       return await runScan(input.connectionId, ctx.orgId, ctx.member.id);
     } catch (err) {
@@ -71,7 +72,7 @@ export const scannerRouter = router({
     const res = await ctx.db.emailConnection.deleteMany({
       where: { id: input.connectionId, organizationId: ctx.orgId },
     });
-    if (!res.count) throw new TRPCError({ code: "NOT_FOUND", message: "Connection not found" });
+    if (!res.count) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("connectionNotFound") });
     await audit(ctx.orgId, ctx.member.id, "scanner.disconnected", "emailConnection", input.connectionId);
     return { ok: true };
   }),

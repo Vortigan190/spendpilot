@@ -4,6 +4,7 @@ import TeamInviteEmail, { inviteSubject } from "../../../emails/team-invite";
 import type { Role } from "@/generated/prisma/client";
 import type { Plan } from "@/types";
 import { db } from "@/server/lib/db";
+import { currentLocale } from "@/i18n/server";
 import { env } from "@/server/lib/env";
 import { sendEmail } from "@/server/lib/mailer";
 import { audit } from "@/server/services/subscriptions";
@@ -35,6 +36,8 @@ export async function seatsUsed(orgId: string) {
 
 async function sendInviteEmail(orgName: string, actor: Actor, email: string, role: InvitableRole, token: string) {
   const props = {
+    // The invitee has no language yet: the email goes out in the inviter's.
+    locale: await currentLocale(),
     appUrl: env.NEXT_PUBLIC_APP_URL,
     orgName,
     inviterName: actor.name ?? actor.email,
@@ -136,6 +139,7 @@ export async function acceptInvite(token: string, name: string | null, identity?
     throw new Error(`This invite is for ${invite.email}.`);
   }
 
+  const locale = await currentLocale();
   return db.$transaction(async (tx) => {
     // Claim the invite first: a second click on the same link finds it used.
     const claimed = await tx.invitation.updateMany({
@@ -157,6 +161,7 @@ export async function acceptInvite(token: string, name: string | null, identity?
             email: invite.email,
             name: name?.trim() || (identity ? displayName(identity) : invite.email.split("@")[0]),
             role: invite.role,
+            locale,
             // DEMO: no external identity, so a placeholder.
             clerkUserId: identity?.userId ?? `invite_${invite.id}`,
           },

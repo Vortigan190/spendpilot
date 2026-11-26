@@ -1,18 +1,19 @@
 import { ImageResponse } from "next/og";
 
 // Link preview (1200×630): the landing's receipt, so a shared link shows the idea at a glance.
-export const alt = "SpendPilot: a receipt of one team's SaaS stack, totaling $4,847 a month";
+// One static image, so it uses the default language (Italian) and euro.
+export const alt = "SpendPilot: lo scontrino degli abbonamenti software di un team, 4847 € al mese";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const LINES: [string, string, string?][] = [
-  ["HubSpot", "450.00"],
-  ["AWS", "340.00"],
-  ["GitHub", "252.00"],
-  ["Slack", "125.00"],
-  ["Microsoft Teams", "60.00", "same job as Slack"],
-  ["Confluence", "57.50", "same job as Notion"],
-  ["LastPass", "4.00", "nobody owns this"],
+  ["HubSpot", "450,00"],
+  ["AWS", "340,00"],
+  ["GitHub", "252,00"],
+  ["Slack", "125,00"],
+  ["Microsoft Teams", "60,00", "fa lo stesso di Slack"],
+  ["Confluence", "57,50", "fa lo stesso di Notion"],
+  ["LastPass", "4,00", "nessuno ne è responsabile"],
 ];
 
 export default function OpengraphImage() {
@@ -36,9 +37,9 @@ export default function OpengraphImage() {
             SpendPilot
           </div>
           <div style={{ marginTop: 40, fontSize: 68, lineHeight: 1.05, fontWeight: 700, color: "#111827", letterSpacing: -2 }}>
-            See how much you really spend on SaaS
+            Scopri quanto spendi davvero in software
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: "#6b7280" }}>For teams of 5-50 · $19/month flat</div>
+          <div style={{ marginTop: 28, fontSize: 28, color: "#6b7280" }}>Per team da 5 a 50 · 19 € al mese, fisso</div>
         </div>
 
         <div
@@ -55,7 +56,7 @@ export default function OpengraphImage() {
           }}
         >
           <div style={{ display: "flex", justifyContent: "center", fontSize: 18, letterSpacing: 4, fontWeight: 700 }}>
-            SPENDPILOT SCAN
+            ANALISI SPENDPILOT
           </div>
           <div style={{ marginTop: 18, borderTop: "2px dashed #d1d5db", display: "flex" }} />
           {LINES.map(([name, amount, flag]) => (
@@ -69,8 +70,8 @@ export default function OpengraphImage() {
           ))}
           <div style={{ marginTop: 18, borderTop: "3px solid #111827", display: "flex" }} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 12 }}>
-            <span style={{ fontSize: 16, letterSpacing: 2, whiteSpace: "nowrap" }}>TOTAL / MONTH</span>
-            <span style={{ fontSize: 44, fontWeight: 700, color: "#4f46e5" }}>$4,847.00</span>
+            <span style={{ fontSize: 16, letterSpacing: 2, whiteSpace: "nowrap" }}>TOTALE / MESE</span>
+            <span style={{ fontSize: 44, fontWeight: 700, color: "#4f46e5" }}>4847,00 €</span>
           </div>
         </div>
       </div>

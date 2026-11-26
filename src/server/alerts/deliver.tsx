@@ -6,7 +6,8 @@ import WeeklyDigestEmail, { digestSubject } from "../../../emails/weekly-digest"
 import { db } from "@/server/lib/db";
 import { env } from "@/server/lib/env";
 import { emailConfigured, sendEmail } from "@/server/lib/mailer";
-import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
+import { localeOr, translatorFor } from "@/i18n/messages";
 import { computeHealth, type HealthIssue } from "@/server/services/health-scorer";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
 import { buildWeeklyDigest, groupForRecipients, type Recipient } from "./digest";
@@ -19,7 +20,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 async function orgRecipients(orgId: string): Promise<Recipient[]> {
   return db.member.findMany({
     where: { organizationId: orgId },
-    select: { id: true, email: true, name: true, role: true },
+    select: { id: true, email: true, name: true, role: true, locale: true },
     orderBy: { createdAt: "asc" },
   });
 }
@@ -45,7 +46,9 @@ async function emailableAlerts(orgId: string, statuses: ("PENDING" | "SENT")[]) 
 }
 
 async function renderDaily(orgName: string, r: Recipient, alerts: DailyAlertItem[]) {
+  const locale = localeOr(r.locale);
   const props = {
+    locale,
     appUrl: env.NEXT_PUBLIC_APP_URL,
     orgName,
     recipientName: r.name,
@@ -54,7 +57,7 @@ async function renderDaily(orgName: string, r: Recipient, alerts: DailyAlertItem
   };
   const element = <RenewalReminderEmail {...props} />;
   return {
-    subject: dailySubject(alerts),
+    subject: dailySubject(locale, alerts),
     html: await render(element),
     text: await render(element, { plainText: true }),
   };
@@ -109,12 +112,12 @@ const ISSUE_TITLE: Record<HealthIssue["kind"], string> = {
 };
 
 /** Health issues as sentences, in the language the email goes out in. */
-async function issueLines(issues: HealthIssue[]): Promise<string[]> {
-  const t = await getTranslations("health");
+function issueLines(locale: Locale, issues: HealthIssue[]): string[] {
+  const t = translatorFor(locale, "health");
   return issues.map((i) => t(ISSUE_TITLE[i.kind], i.params));
 }
 
-async function digestFor(orgId: string, now: Date) {
+async function digestFor(orgId: string, now: Date, locale: Locale) {
   const [org, subs] = await Promise.all([
     db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } }),
     listOrgSubscriptions(orgId),
@@ -122,18 +125,18 @@ async function digestFor(orgId: string, now: Date) {
   const health = computeHealth(subs, now);
   const digest = buildWeeklyDigest(
     subs,
-    { score: health.score, grade: health.grade, issues: await issueLines(health.issues) },
+    { score: health.score, grade: health.grade, issues: issueLines(locale, health.issues) },
     now,
   );
-  const element = <WeeklyDigestEmail appUrl={env.NEXT_PUBLIC_APP_URL} orgName={org.name} digest={digest} />;
+  const element = <WeeklyDigestEmail locale={locale} appUrl={env.NEXT_PUBLIC_APP_URL} orgName={org.name} digest={digest} />;
   return {
-    subject: digestSubject(digest),
+    subject: digestSubject(locale, digest),
     html: await render(element),
     text: await render(element, { plainText: true }),
   };
 }
 
-export const previewWeekly = (orgId: string) => digestFor(orgId, new Date());
+export const previewWeekly = (orgId: string, locale: Locale) => digestFor(orgId, new Date(), locale);
 
 /** Monday digest to owners and admins. Once per ISO week, even if the cron fires twice. */
 export async function sendWeeklyDigest(orgId: string, now: Date = new Date()) {
@@ -141,10 +144,16 @@ export async function sendWeeklyDigest(orgId: string, now: Date = new Date()) {
   const already = await db.alert.findFirst({ where: { organizationId: orgId, dedupeKey: key } });
   if (already) return { skipped: true, emails: 0 };
 
-  const email = await digestFor(orgId, now);
   const admins = (await orgRecipients(orgId)).filter((m) => m.role === "OWNER" || m.role === "ADMIN");
+  // One rendering per language, each admin gets theirs.
+  const byLocale = new Map<Locale, Awaited<ReturnType<typeof digestFor>>>();
   let delivered = 0;
+  let subject = "";
   for (const m of admins) {
+    const locale = localeOr(m.locale);
+    if (!byLocale.has(locale)) byLocale.set(locale, await digestFor(orgId, now, locale));
+    const email = byLocale.get(locale)!;
+    subject ||= email.subject;
     const res = await sendEmail({ to: m.email, ...email, idempotencyKey: `${key}:${orgId}:${m.id}` });
     if (res.delivered) delivered += 1;
   }
@@ -154,7 +163,7 @@ export async function sendWeeklyDigest(orgId: string, now: Date = new Date()) {
       data: {
         organizationId: orgId,
         type: "WEEKLY_DIGEST",
-        title: email.subject,
+        title: subject,
         message: `Sent to ${delivered} owner${delivered === 1 ? "" : "s"} and admins.`,
         status: "SENT",
         sentAt: now,

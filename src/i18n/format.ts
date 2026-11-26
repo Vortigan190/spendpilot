@@ -107,3 +107,19 @@ export function relativeDays(locale: Locale, date: Date | string | null | undefi
   if (diff === -1) return words.yesterday;
   return diff > 0 ? words.in(words.days(diff)) : words.ago(words.days(-diff));
 }
+
+/** Every formatter bound to one language: server components, emails, PDFs. */
+export function formatFor(locale: Locale) {
+  return {
+    locale,
+    money: (amount: number, currency = "EUR", opts?: MoneyOptions) => money(locale, amount, currency, opts),
+    percent: (fraction: number, signed = true) => percent(locale, fraction, signed),
+    decimal: (value: number, digits = 0) => decimal(locale, value, digits),
+    day: (date: Date | string | null | undefined, withYear = false) => day(locale, date, withYear),
+    dayNumeric: (date: Date | string | null | undefined) => dayNumeric(locale, date),
+    month: (date: Date | string) => month(locale, date),
+    relativeDays: (date: Date | string | null | undefined, now?: Date) => relativeDays(locale, date, now),
+  };
+}
+
+export type Format = ReturnType<typeof formatFor>;

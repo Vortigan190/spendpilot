@@ -5,9 +5,12 @@ import { ZodError } from "zod";
 import { getCurrentMember } from "@/server/auth/session";
 import { canEdit, canManageMembers } from "@/server/auth/permissions";
 import { db } from "@/server/lib/db";
+import { currentLocale } from "@/i18n/server";
+import { msgIn } from "@/server/lib/server-messages";
 
 export async function createContext() {
-  return { db, member: await getCurrentMember() };
+  const [member, locale] = await Promise.all([getCurrentMember(), currentLocale()]);
+  return { db, member, locale };
 }
 export type Context = Awaited<ReturnType<typeof createContext>>;
 
@@ -37,14 +40,14 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 
 export const editorProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (!canEdit(ctx.member.role)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Viewers can't make changes." });
+    throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "viewersNoChanges") });
   }
   return next();
 });
 
 export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (!canManageMembers(ctx.member.role)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can do this." });
+    throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "adminsOnly") });
   }
   return next();
 });

@@ -6,10 +6,11 @@ import { createCheckoutUrl, createPortalUrl, stripeConfigured } from "@/server/b
 import { demoMode } from "@/server/lib/env";
 import { audit } from "@/server/services/subscriptions";
 import { protectedProcedure, router, type Context } from "../trpc";
+import { msgIn, serverMsg } from "@/server/lib/server-messages";
 
 const ownerProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (!canManageBilling(ctx.member.role)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Only the workspace owner can change billing." });
+    throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "ownerOnlyBilling") });
   }
   return next();
 });
@@ -54,7 +55,7 @@ export const billingRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       if (!stripeConfigured()) {
-        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Stripe isn't set up yet: add STRIPE_SECRET_KEY to .env." });
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: await serverMsg("stripeMissingKey") });
       }
       const org = await ctx.db.organization.findUniqueOrThrow({ where: { id: ctx.orgId } });
       if (org.stripeSubscriptionId && org.stripeCustomerId) {
@@ -64,9 +65,9 @@ export const billingRouter = router({
     }),
 
   portal: ownerProcedure.mutation(async ({ ctx }) => {
-    if (!stripeConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Stripe isn't set up yet." });
+    if (!stripeConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: await serverMsg("stripeMissing") });
     const org = await ctx.db.organization.findUniqueOrThrow({ where: { id: ctx.orgId } });
-    if (!org.stripeCustomerId) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "No billing account yet. Pick a plan first." });
+    if (!org.stripeCustomerId) throw new TRPCError({ code: "PRECONDITION_FAILED", message: await serverMsg("noBillingAccount") });
     return { url: await createPortalUrl(org.stripeCustomerId) };
   }),
 
@@ -75,7 +76,7 @@ export const billingRouter = router({
     .input(z.object({ plan: z.enum(["FREE", ...SELF_SERVE_PLANS]) }))
     .mutation(async ({ ctx, input }) => {
       if (!demoPlans()) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Plans change through checkout." });
+        throw new TRPCError({ code: "FORBIDDEN", message: await serverMsg("plansViaCheckout") });
       }
       const from = ctx.member.organization.plan;
       await ctx.db.organization.update({ where: { id: ctx.orgId }, data: { plan: input.plan } });

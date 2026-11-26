@@ -1,5 +1,7 @@
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
 import type { ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/messages";
 
 export const COLORS = {
   ink: "#111827",
@@ -15,19 +17,22 @@ export const MONO = "'JetBrains Mono', Menlo, Consolas, monospace";
 const SANS = "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 export function EmailLayout({
+  locale,
   preview,
   appUrl,
   reason,
   children,
 }: {
+  locale: Locale;
   preview: string;
   appUrl: string;
   /** Why this person gets the email (shown in the footer). */
   reason: string;
   children: ReactNode;
 }) {
+  const t = translatorFor(locale, "email");
   return (
-    <Html lang="en">
+    <Html lang={locale}>
       <Head />
       <Preview>{preview}</Preview>
       <Body style={{ backgroundColor: COLORS.bg, fontFamily: SANS, margin: 0, padding: "24px 0" }}>
@@ -47,9 +52,9 @@ export function EmailLayout({
           </Section>
           <Hr style={{ borderColor: COLORS.border, margin: "24px 0 12px" }} />
           <Text style={{ fontSize: 12, lineHeight: "18px", color: COLORS.muted, margin: 0 }}>
-            {reason} At most one alert email a day.{" "}
+            {reason} {t("footerOnce")}{" "}
             <Link href={`${appUrl}/alerts`} style={{ color: COLORS.muted, textDecoration: "underline" }}>
-              See all alerts
+              {t("seeAll")}
             </Link>
           </Text>
         </Container>

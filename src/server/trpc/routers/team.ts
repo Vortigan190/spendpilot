@@ -8,13 +8,14 @@ import { canChangeRole, canRemove, INVITABLE_ROLES, parseInviteEmails } from "@/
 import { round2 } from "@/server/services/spend";
 import { ROLES } from "@/types";
 import { adminProcedure, protectedProcedure, router, type Context } from "../trpc";
+import { serverMsg } from "@/server/lib/server-messages";
 
 const bad = (message: string) => new TRPCError({ code: "BAD_REQUEST", message });
 const forbidden = (message: string) => new TRPCError({ code: "FORBIDDEN", message });
 
 async function memberOf(db: Context["db"], orgId: string, id: string) {
   const m = await db.member.findFirst({ where: { id, organizationId: orgId } });
-  if (!m) throw new TRPCError({ code: "NOT_FOUND", message: "Member not found" });
+  if (!m) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("memberNotFound") });
   return m;
 }
 
@@ -100,7 +101,7 @@ export const teamRouter = router({
       where: { id: input.id, organizationId: ctx.orgId, acceptedAt: null, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    if (!res.count) throw new TRPCError({ code: "NOT_FOUND", message: "Invite not found or already used" });
+    if (!res.count) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("inviteNotFound") });
     await audit(ctx.orgId, ctx.member.id, "member.invite_revoked", "invitation", input.id);
     return { ok: true };
   }),

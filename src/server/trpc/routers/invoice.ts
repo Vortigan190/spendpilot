@@ -5,6 +5,7 @@ import { deleteFile, storageAvailable } from "@/server/invoices/storage";
 import { claudeConfigured } from "@/server/lib/env";
 import { audit } from "@/server/services/subscriptions";
 import { editorProcedure, protectedProcedure, router } from "../trpc";
+import { serverMsg } from "@/server/lib/server-messages";
 
 const invoiceSelect = {
   id: true,
@@ -52,13 +53,13 @@ export const invoiceRouter = router({
     .mutation(async ({ ctx, input }) => {
       const { id, ...data } = input;
       const invoice = await ctx.db.invoice.findFirst({ where: { id, organizationId: ctx.orgId }, select: { id: true } });
-      if (!invoice) throw new TRPCError({ code: "NOT_FOUND", message: "Invoice not found." });
+      if (!invoice) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("invoiceNotFound") });
       if (data.subscriptionId) {
         const sub = await ctx.db.saasSubscription.findFirst({
           where: { id: data.subscriptionId, organizationId: ctx.orgId },
           select: { id: true },
         });
-        if (!sub) throw new TRPCError({ code: "BAD_REQUEST", message: "That subscription isn't in your workspace." });
+        if (!sub) throw new TRPCError({ code: "BAD_REQUEST", message: await serverMsg("subNotInWorkspace") });
       }
       await ctx.db.invoice.update({ where: { id }, data });
       await audit(ctx.orgId, ctx.member.id, "invoice.updated", "invoice", id, data);
@@ -70,7 +71,7 @@ export const invoiceRouter = router({
       where: { id: input.id, organizationId: ctx.orgId },
       select: { id: true, fileUrl: true, fileName: true },
     });
-    if (!invoice) throw new TRPCError({ code: "NOT_FOUND", message: "Invoice not found." });
+    if (!invoice) throw new TRPCError({ code: "NOT_FOUND", message: await serverMsg("invoiceNotFound") });
     await ctx.db.invoice.delete({ where: { id: invoice.id } });
     // The row goes first: a file left behind is harmless, a row pointing at nothing is not.
     await deleteFile(invoice.fileUrl).catch((err) =>

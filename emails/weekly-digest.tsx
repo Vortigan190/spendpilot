@@ -1,49 +1,57 @@
 import { Button, Column, Heading, Link, Row, Section, Text } from "@react-email/components";
 import type { WeeklyDigest } from "@/server/alerts/digest";
-import { formatDate, formatMoney } from "@/lib/formatters";
+import type { Locale } from "@/i18n/config";
+import { formatFor } from "@/i18n/format";
+import { translatorFor } from "@/i18n/messages";
 import { COLORS, EmailLayout, MONO } from "./components/email-layout";
 
 export interface WeeklyDigestProps {
+  locale: Locale;
   appUrl: string;
   orgName: string;
   digest: WeeklyDigest;
 }
 
-export function digestSubject(d: WeeklyDigest): string {
-  if (d.renewals.length === 0) return `Your SaaS week: ${formatMoney(d.monthly)}/mo, nothing renews`;
-  return `Your SaaS week: ${d.renewals.length} renewal${d.renewals.length === 1 ? "" : "s"}, ${formatMoney(d.renewalsTotal)} due`;
+export function digestSubject(locale: Locale, d: WeeklyDigest): string {
+  const t = translatorFor(locale, "email");
+  const f = formatFor(locale);
+  if (d.renewals.length === 0) return t("digestSubjectQuiet", { monthly: f.money(d.monthly) });
+  return t("digestSubject", { count: d.renewals.length, total: f.money(d.renewalsTotal) });
 }
 
 const label = { fontSize: 12, color: COLORS.muted, margin: 0, textTransform: "uppercase" as const, letterSpacing: "0.08em" };
 
 /** Monday digest for owners and admins: the total, the week's renewals, the top fixes. */
-export default function WeeklyDigestEmail({ appUrl, orgName, digest: d }: WeeklyDigestProps) {
+export default function WeeklyDigestEmail({ locale, appUrl, orgName, digest: d }: WeeklyDigestProps) {
+  const t = translatorFor(locale, "email");
+  const f = formatFor(locale);
   return (
     <EmailLayout
-      preview={digestSubject(d)}
+      locale={locale}
+      preview={digestSubject(locale, d)}
       appUrl={appUrl}
-      reason={`You get the weekly digest as an owner or admin of ${orgName}.`}
+      reason={t("digestReason", { org: orgName })}
     >
-      <Text style={label}>{orgName} · this week</Text>
+      <Text style={label}>{t("digestWeek", { org: orgName })}</Text>
       <Heading as="h1" style={{ fontSize: 34, lineHeight: "40px", color: COLORS.ink, margin: "6px 0 0", fontFamily: MONO }}>
-        {formatMoney(d.monthly)}
-        <span style={{ fontSize: 16, color: COLORS.muted }}>/mo</span>
+        {f.money(d.monthly)}
+        <span style={{ fontSize: 16, color: COLORS.muted }}>{t("perMonth")}</span>
       </Heading>
       <Text style={{ fontSize: 14, color: COLORS.muted, margin: "2px 0 20px" }}>
-        Health score {d.health.score}/100 ({d.health.grade})
+        {t("digestHealth", { score: d.health.score, grade: d.health.grade })}
         {d.pendingReview > 0 && (
           <>
             {" · "}
             <Link href={`${appUrl}/scanner`} style={{ color: COLORS.primary }}>
-              {d.pendingReview} found by the scanner, waiting for review
+              {t("digestPending", { count: d.pendingReview })}
             </Link>
           </>
         )}
       </Text>
 
-      <Text style={{ ...label, margin: "0 0 6px" }}>Renewing in the next 7 days</Text>
+      <Text style={{ ...label, margin: "0 0 6px" }}>{t("digestRenewing")}</Text>
       {d.renewals.length === 0 ? (
-        <Text style={{ fontSize: 14, color: COLORS.muted, margin: "0 0 16px" }}>Nothing. Quiet week.</Text>
+        <Text style={{ fontSize: 14, color: COLORS.muted, margin: "0 0 16px" }}>{t("digestQuiet")}</Text>
       ) : (
         <Section style={{ marginBottom: 16 }}>
           {d.renewals.map((r) => (
@@ -52,10 +60,10 @@ export default function WeeklyDigestEmail({ appUrl, orgName, digest: d }: Weekly
                 <Link href={`${appUrl}/subscriptions/${r.id}`} style={{ color: COLORS.ink }}>
                   {r.name}
                 </Link>
-                <span style={{ color: COLORS.muted }}> · {formatDate(r.date)}</span>
+                <span style={{ color: COLORS.muted }}> · {f.day(r.date)}</span>
               </Column>
               <Column style={{ padding: "9px 0", fontSize: 14, textAlign: "right", fontFamily: MONO }}>
-                {formatMoney(r.amount, r.currency, { cents: true })}
+                {f.money(r.amount, r.currency, { cents: true })}
               </Column>
             </Row>
           ))}
@@ -64,7 +72,7 @@ export default function WeeklyDigestEmail({ appUrl, orgName, digest: d }: Weekly
 
       {d.health.issues.length > 0 && (
         <>
-          <Text style={{ ...label, margin: "0 0 6px" }}>Worth fixing</Text>
+          <Text style={{ ...label, margin: "0 0 6px" }}>{t("digestFix")}</Text>
           {d.health.issues.map((issue) => (
             <Text key={issue} style={{ fontSize: 14, lineHeight: "21px", color: COLORS.ink, margin: "0 0 6px" }}>
               → {issue}
@@ -85,23 +93,24 @@ export default function WeeklyDigestEmail({ appUrl, orgName, digest: d }: Weekly
           marginTop: 16,
         }}
       >
-        Open the dashboard
+        {t("digestOpen")}
       </Button>
     </EmailLayout>
   );
 }
 
 WeeklyDigestEmail.PreviewProps = {
+  locale: "it",
   appUrl: "http://localhost:3000",
   orgName: "Acme Corp",
   digest: {
     monthly: 2841,
     renewals: [
-      { id: "a", name: "GitHub", amount: 252, currency: "USD", date: new Date() },
-      { id: "b", name: "Slack", amount: 125, currency: "USD", date: new Date() },
+      { id: "a", name: "GitHub", amount: 252, currency: "EUR", date: new Date() },
+      { id: "b", name: "Slack", amount: 125, currency: "EUR", date: new Date() },
     ],
     renewalsTotal: 377,
     pendingReview: 2,
-    health: { score: 40, grade: "D", issues: ["You pay for 2 team chat tools: Microsoft Teams, Slack"] },
+    health: { score: 40, grade: "D", issues: ["Paghi 2 strumenti per la chat del team: Microsoft Teams, Slack"] },
   },
 } satisfies WeeklyDigestProps;

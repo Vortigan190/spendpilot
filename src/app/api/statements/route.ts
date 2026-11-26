@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { hasFeature, needsPlan, upgradeMessage } from "@/lib/plans";
+import { hasFeature, needsPlan } from "@/lib/plans";
 import { canEdit } from "@/server/auth/permissions";
 import { getCurrentMember } from "@/server/auth/session";
 import { db } from "@/server/lib/db";
 import { parseStatementCsv, type StatementRow } from "@/server/statements/csv";
 import { readPdfStatement } from "@/server/statements/read-pdf";
 import { findRecurring, splitKnown } from "@/server/statements/recurring";
+import { serverMsg, upgradeMsg } from "@/server/lib/server-messages";
 
 // Reads an uploaded statement and answers with the recurring charges it
 // found. Nothing is saved here: the person picks what to import, and the
@@ -20,22 +21,22 @@ const isPdf = (b: Uint8Array) => b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44
 
 export async function POST(request: Request) {
   const member = await getCurrentMember();
-  if (!member) return fail(401, "Sign in first.");
-  if (!canEdit(member.role)) return fail(403, "Viewers can't import statements.");
+  if (!member) return fail(401, await serverMsg("signInFirst"));
+  if (!canEdit(member.role)) return fail(403, await serverMsg("viewersNoStatements"));
   const plan = member.organization.plan;
-  if (needsPlan(plan)) return fail(403, "Choose a plan first.");
-  if (!hasFeature(plan, "bankStatements")) return fail(403, upgradeMessage("bankStatements"));
+  if (needsPlan(plan)) return fail(403, await serverMsg("choosePlanFirst"));
+  if (!hasFeature(plan, "bankStatements")) return fail(403, await upgradeMsg("bankStatements"));
 
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return fail(400, "Send the statement as a file.");
+    return fail(400, await serverMsg("sendStatementFile"));
   }
   const file = form.get("file");
-  if (!(file instanceof File)) return fail(400, "No file attached.");
-  if (file.size === 0) return fail(400, "That file is empty.");
-  if (file.size > MAX_BYTES) return fail(413, "That file is too big: statements up to 4 MB.");
+  if (!(file instanceof File)) return fail(400, await serverMsg("noFile"));
+  if (file.size === 0) return fail(400, await serverMsg("emptyFile"));
+  if (file.size > MAX_BYTES) return fail(413, await serverMsg("statementTooBig"));
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   let rows: StatementRow[] = [];

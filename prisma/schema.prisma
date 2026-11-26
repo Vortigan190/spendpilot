@@ -61,6 +61,8 @@ model Member {
   avatarUrl      String?
   role           Role     @default(VIEWER)
   organizationId String
+  /// "it" or "en": the language of this person's emails. Null = the default (it).
+  locale         String?
   createdAt      DateTime @default(now())
 
   organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)

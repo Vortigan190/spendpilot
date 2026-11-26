@@ -3,8 +3,10 @@ import { Hero } from "@/components/marketing/hero";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { Features, HowItWorks, Problem, SectionHeading } from "@/components/marketing/sections";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
+import { getTranslations } from "next-intl/server";
 
-export default function Home() {
+export default async function Home() {
+  const t = await getTranslations("marketing");
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />
@@ -15,11 +17,7 @@ export default function Home() {
         <Features />
         <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 md:px-8">
           <div className="flex justify-center text-center [&>div]:mx-auto">
-            <SectionHeading
-              eyebrow="Pricing"
-              title="Simple pricing. No per-seat fees."
-              intro="One flat price for your whole team."
-            />
+            <SectionHeading eyebrow={t("pricing")} title={t("pricingTitle")} intro={t("pricingIntro")} />
           </div>
           <div className="mt-10">
             <PricingCards />

@@ -1,4 +1,5 @@
 import "server-only";
+import { currentLocale } from "@/i18n/server";
 import { z } from "zod";
 import { db } from "@/server/lib/db";
 import { DEFAULT_CATEGORIES } from "@/server/lib/constants";
@@ -25,6 +26,7 @@ export async function createWorkspace(input: z.infer<typeof signUpInput>, clerkU
   });
   const slug = uniqueSlug(base, new Set(taken.map((t) => t.slug)));
 
+  const locale = await currentLocale();
   return db.$transaction(async (tx) => {
     const org = await tx.organization.create({ data: { name: input.company, slug, plan: "FREE" } });
     const owner = await tx.member.create({
@@ -33,6 +35,7 @@ export async function createWorkspace(input: z.infer<typeof signUpInput>, clerkU
         name: input.name,
         email: input.email,
         role: "OWNER",
+        locale,
         clerkUserId: clerkUserId ?? `signup_${org.id}`,
       },
     });

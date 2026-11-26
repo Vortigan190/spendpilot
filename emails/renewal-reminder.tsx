@@ -1,4 +1,6 @@
 import { Button, Heading, Link, Section, Text } from "@react-email/components";
+import type { Locale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/messages";
 import { COLORS, EmailLayout } from "./components/email-layout";
 
 export interface DailyAlertItem {
@@ -11,6 +13,7 @@ export interface DailyAlertItem {
 }
 
 export interface RenewalReminderProps {
+  locale: Locale;
   appUrl: string;
   orgName: string;
   recipientName: string | null;
@@ -24,34 +27,30 @@ const DOT: Record<DailyAlertItem["severity"], string> = {
   INFO: COLORS.primary,
 };
 
-export function dailySubject(alerts: DailyAlertItem[]): string {
+export function dailySubject(locale: Locale, alerts: DailyAlertItem[]): string {
   if (alerts.length === 1) return alerts[0].title;
+  const t = translatorFor(locale, "email");
   const renewals = alerts.filter((a) => a.type.startsWith("RENEWAL")).length;
   return renewals === alerts.length
-    ? `${renewals} SaaS renewals coming up`
-    : `${alerts.length} things to check in your SaaS stack`;
+    ? t("subjectRenewals", { count: renewals })
+    : t("subjectMixed", { count: alerts.length });
 }
 
 /** The one daily email: every renewal and scanner alert for this person, together. */
-export default function RenewalReminderEmail({ appUrl, orgName, recipientName, isAdmin, alerts }: RenewalReminderProps) {
+export default function RenewalReminderEmail({ locale, appUrl, orgName, recipientName, isAdmin, alerts }: RenewalReminderProps) {
+  const t = translatorFor(locale, "email");
   const first = recipientName?.split(" ")[0];
   return (
     <EmailLayout
+      locale={locale}
       preview={alerts.map((a) => a.title).join(" · ")}
       appUrl={appUrl}
-      reason={
-        isAdmin
-          ? `You get this as an owner or admin of ${orgName}.`
-          : `You get this because you own these tools at ${orgName}.`
-      }
+      reason={isAdmin ? t("reasonAdmin", { org: orgName }) : t("reasonOwner", { org: orgName })}
     >
       <Heading as="h1" style={{ fontSize: 20, lineHeight: "28px", color: COLORS.ink, margin: "0 0 4px" }}>
-        {first ? `${first}, ` : ""}
-        {alerts.length === 1 ? "one thing to check" : `${alerts.length} things to check`}
+        {first ? t("headingNamed", { name: first, count: alerts.length }) : t("heading", { count: alerts.length })}
       </Heading>
-      <Text style={{ fontSize: 14, color: COLORS.muted, margin: "0 0 20px" }}>
-        Decide before the money leaves, not after.
-      </Text>
+      <Text style={{ fontSize: 14, color: COLORS.muted, margin: "0 0 20px" }}>{t("lede")}</Text>
 
       {alerts.map((a) => (
         <Section key={a.id} style={{ borderTop: `1px solid ${COLORS.border}`, padding: "14px 0" }}>
@@ -81,13 +80,14 @@ export default function RenewalReminderEmail({ appUrl, orgName, recipientName, i
           marginTop: 12,
         }}
       >
-        Review in SpendPilot
+        {t("review")}
       </Button>
     </EmailLayout>
   );
 }
 
 RenewalReminderEmail.PreviewProps = {
+  locale: "it",
   appUrl: "http://localhost:3000",
   orgName: "Acme Corp",
   recipientName: "Alex Rivera",
@@ -97,16 +97,16 @@ RenewalReminderEmail.PreviewProps = {
       id: "1",
       type: "RENEWAL_1_DAY",
       severity: "CRITICAL",
-      title: "Last call: Slack renews on Nov 30",
-      message: "$125.00 on Nov 30, and nobody has reviewed it. Last chance to cancel or change the plan.",
+      title: "Ultima occasione: Slack si rinnova il 30 nov",
+      message: "125,00 € il 30 nov, e nessuno l'ha controllato. Ultima occasione per disdire o cambiare piano.",
       subscriptionId: "x",
     },
     {
       id: "2",
       type: "RENEWAL_7_DAYS",
       severity: "INFO",
-      title: "Figma renews on Dec 4",
-      message: "$15.00 on Dec 4. Keep it, downgrade, or cancel before then.",
+      title: "Figma si rinnova il 4 dic",
+      message: "15,00 € il 4 dic. Tienilo, passa a un piano più piccolo o disdici prima di allora.",
       subscriptionId: "y",
     },
   ],

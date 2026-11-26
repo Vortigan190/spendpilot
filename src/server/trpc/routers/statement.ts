@@ -5,6 +5,7 @@ import { claudeConfigured } from "@/server/lib/env";
 import { importStatementCandidates } from "@/server/statements/import";
 import { editorProcedure, protectedProcedure, router } from "../trpc";
 import { BILLING_CYCLES } from "@/types";
+import { serverMsg } from "@/server/lib/server-messages";
 
 const candidate = z.object({
   name: z.string().trim().min(1).max(80),
@@ -29,7 +30,7 @@ export const statementRouter = router({
     .input(z.object({ candidates: z.array(candidate).min(1).max(100) }))
     .mutation(async ({ ctx, input }) => {
       if (!hasFeature(ctx.member.organization.plan, "bankStatements")) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Statement import is on the Pro plan." });
+        throw new TRPCError({ code: "FORBIDDEN", message: await serverMsg("statementsPro") });
       }
       return importStatementCandidates(ctx.orgId, ctx.member.id, input.candidates);
     }),
