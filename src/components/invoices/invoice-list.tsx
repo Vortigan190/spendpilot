@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
+import { useTranslations } from "next-intl";
 import { Download, FileText, ImageIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { formatDate, formatMoney } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 import type { AppRouter } from "@/server/trpc/router";
 import { useTRPC } from "@/trpc/client";
 
@@ -23,6 +24,8 @@ const dayValue = (d: Date | string | null) => (d ? new Date(d).toISOString().sli
  */
 export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: Invoice[]; canEdit: boolean; subscriptionId?: string }) {
   const trpc = useTRPC();
+  const t = useTranslations("invoices");
+  const f = useFormat();
   const queryClient = useQueryClient();
   const subs = useQuery({ ...trpc.subscription.list.queryOptions(), enabled: !subscriptionId && canEdit });
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -33,7 +36,7 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
   const remove = useMutation(
     trpc.invoice.delete.mutationOptions({
       onSuccess: () => {
-        toast.success("Invoice deleted.");
+        toast.success(t("deleted"));
         setConfirming(null);
         refresh();
       },
@@ -57,8 +60,8 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
                   {inv.fileName}
                 </a>
                 <p className="text-xs text-muted-foreground">
-                  {kb(inv.fileSize)} · uploaded {formatDate(inv.createdAt, true)}
-                  {inv.vendor && <> · read as {inv.vendor}</>}
+                  {t("uploadedOn", { size: kb(inv.fileSize), date: f.day(inv.createdAt, true) })}
+                  {inv.vendor && <> · {t("readAs", { vendor: inv.vendor })}</>}
                 </p>
               </div>
             </div>
@@ -67,12 +70,12 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
               <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                 {!subscriptionId && (
                   <NativeSelect
-                    aria-label={`Subscription for ${inv.fileName}`}
+                    aria-label={t("subscriptionFor", { name: inv.fileName })}
                     className="col-span-2 sm:w-48"
                     value={inv.subscription?.id ?? ""}
                     onChange={(e) => update.mutate({ id: inv.id, subscriptionId: e.target.value || null })}
                   >
-                    <option value="">Not linked</option>
+                    <option value="">{t("notLinked")}</option>
                     {inv.subscription && !subs.data?.some((s) => s.id === inv.subscription?.id) && (
                       <option value={inv.subscription.id}>{inv.subscription.name}</option>
                     )}
@@ -85,7 +88,7 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
                 )}
                 <Input
                   type="date"
-                  aria-label={`Invoice date for ${inv.fileName}`}
+                  aria-label={t("dateFor", { name: inv.fileName })}
                   className="h-8 sm:w-36"
                   defaultValue={dayValue(inv.invoiceDate)}
                   onBlur={(e) => {
@@ -99,8 +102,8 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
                   inputMode="decimal"
                   min={0}
                   step="0.01"
-                  placeholder="Amount"
-                  aria-label={`Amount for ${inv.fileName}${inv.currency ? ` in ${inv.currency}` : ""}`}
+                  placeholder={t("amountPlaceholder")}
+                  aria-label={t("amountFor", { name: inv.fileName })}
                   className="num h-8 sm:w-28"
                   defaultValue={inv.amount ?? ""}
                   onBlur={(e) => {
@@ -111,22 +114,32 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
               </div>
             ) : (
               <p className="text-sm text-muted-foreground lg:w-72 lg:text-right">
-                {inv.subscription?.name ?? "Not linked"} · {inv.invoiceDate ? formatDate(inv.invoiceDate, true) : "no date"}
-                {inv.amount !== null && <> · {formatMoney(inv.amount, inv.currency ?? "EUR", { cents: true })}</>}
+                {inv.subscription?.name ?? t("notLinked")} ·{" "}
+                {inv.invoiceDate ? f.day(inv.invoiceDate, true) : t("noDate")}
+                {inv.amount !== null && <> · {f.money(inv.amount, inv.currency ?? "EUR", { cents: true })}</>}
               </p>
             )}
 
             <div className="flex items-center gap-1 self-end lg:self-auto">
-              <a href={`${href}?download`} className="flex size-8 items-center justify-center rounded-lg hover:bg-muted" aria-label={`Download ${inv.fileName}`}>
+              <a
+                href={`${href}?download`}
+                className="flex size-8 items-center justify-center rounded-lg hover:bg-muted"
+                aria-label={t("download", { name: inv.fileName })}
+              >
                 <Download className="size-4" />
               </a>
               {canEdit &&
                 (confirming === inv.id ? (
                   <Button size="sm" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate({ id: inv.id })}>
-                    Delete for good
+                    {t("deleteForGood")}
                   </Button>
                 ) : (
-                  <Button size="icon" variant="ghost" aria-label={`Delete ${inv.fileName}`} onClick={() => setConfirming(inv.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t("deleteOne", { name: inv.fileName })}
+                    onClick={() => setConfirming(inv.id)}
+                  >
                     <Trash2 className="size-4" />
                   </Button>
                 ))}

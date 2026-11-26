@@ -1,4 +1,7 @@
+import { dominantCurrency } from "@/lib/currency";
 import type { BillingCycle, SpendItem, SubscriptionStatus } from "@/types";
+
+export { dominantCurrency };
 
 const MONTHLY_FACTOR: Record<BillingCycle, number> = {
   MONTHLY: 1,
@@ -28,28 +31,6 @@ export function isCountedAt(item: SpendItem, at: Date): boolean {
   if (item.archivedAt && item.archivedAt <= at) return false;
   if (item.cancelledAt) return item.cancelledAt > at;
   return item.status !== "CANCELLED";
-}
-
-/**
- * The currency to show totals in: the one most of the subscriptions use.
- * Mixed currencies aren't converted, so the total is only an indication —
- * euro when there is nothing to go on.
- */
-export function dominantCurrency(items: { currency?: string | null }[], fallback = "EUR"): string {
-  const counts = new Map<string, number>();
-  for (const i of items) {
-    const c = i.currency?.toUpperCase();
-    if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
-  }
-  let best = fallback;
-  let bestCount = 0;
-  for (const [currency, count] of counts) {
-    if (count > bestCount) {
-      best = currency;
-      bestCount = count;
-    }
-  }
-  return best;
 }
 
 export function monthlyTotal(items: SpendItem[], at: Date = new Date()): number {

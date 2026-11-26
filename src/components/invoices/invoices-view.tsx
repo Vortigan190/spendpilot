@@ -1,16 +1,19 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { UpgradePrompt } from "@/components/billing/upgrade-prompt";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
-import { formatMoney } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 import { useTRPC } from "@/trpc/client";
 import { InvoiceList } from "./invoice-list";
 import { InvoiceUpload } from "./invoice-upload";
 
 export function InvoicesView() {
   const trpc = useTRPC();
+  const t = useTranslations("invoices");
+  const f = useFormat();
   const queryClient = useQueryClient();
   const { canEdit } = useOrganization();
   const status = useQuery(trpc.invoice.status.queryOptions());
@@ -31,10 +34,8 @@ export function InvoicesView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Invoices</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Every invoice in one place, linked to the subscription it pays for. Ready when finance asks.
-        </p>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {status.isPending || list.isPending ? (
@@ -42,24 +43,17 @@ export function InvoicesView() {
       ) : (
         <>
           {status.data && !status.data.canUpload ? (
-            <UpgradePrompt
-              feature="invoiceStorage"
-              compact={invoices.length > 0}
-              pitch="Upload invoices as PDFs or photos, keep them next to each subscription, and find any of them in seconds at year end."
-            />
+            <UpgradePrompt feature="invoiceStorage" compact={invoices.length > 0} pitch={t("lockedPitch")} />
           ) : status.data && !status.data.storage ? (
             <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-              File storage isn&apos;t connected on this server yet, so uploads are paused.
+              {t("storageOff")}
             </p>
           ) : (
             canEdit && (
               <div className="space-y-2">
                 <InvoiceUpload onUploaded={refresh} />
                 {status.data?.reader && (
-                  <p className="text-xs text-muted-foreground">
-                    Claude reads the vendor, date and total of each invoice and links it to its subscription when the match is
-                    clear. Check anything it couldn&apos;t read below.
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t("readerNote")}</p>
                 )}
               </div>
             )
@@ -69,13 +63,17 @@ export function InvoicesView() {
             <section aria-labelledby="inv-h" className="space-y-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="inv-h" className="text-sm font-semibold">
-                  {invoices.length} invoice{invoices.length === 1 ? "" : "s"}
-                  {unlinked > 0 && <span className="font-normal text-muted-foreground"> · {unlinked} not linked</span>}
+                  {t("count", { count: invoices.length })}
+                  {unlinked > 0 && (
+                    <span className="font-normal text-muted-foreground"> · {t("notLinkedCount", { count: unlinked })}</span>
+                  )}
                 </h2>
                 {totals.size > 0 && (
                   <p className="num text-sm text-muted-foreground">
-                    {thisYear}:{" "}
-                    {[...totals].map(([c, v]) => formatMoney(v, c, { cents: true })).join(" + ")}
+                    {t("yearTotal", {
+                      year: thisYear,
+                      total: [...totals].map(([c, v]) => f.money(v, c, { cents: true })).join(" + "),
+                    })}
                   </p>
                 )}
               </div>
@@ -83,7 +81,7 @@ export function InvoicesView() {
             </section>
           ) : (
             status.data?.canUpload && (
-              <p className="text-center text-sm text-muted-foreground">No invoices yet. Upload the first one above.</p>
+              <p className="text-center text-sm text-muted-foreground">{t("empty")}</p>
             )
           )}
         </>

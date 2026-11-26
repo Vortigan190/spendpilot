@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function InvoiceUpload({
   onUploaded: () => void;
   compact?: boolean;
 }) {
+  const t = useTranslations("invoices");
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [over, setOver] = useState(false);
@@ -39,7 +41,7 @@ export function InvoiceUpload({
     let ok = 0;
     for (const [i, file] of files.entries()) {
       if (file.size > MAX_MB * 1024 * 1024) {
-        toast.error(`${file.name} is too big: invoices up to ${MAX_MB} MB.`);
+        toast.error(t("tooBig", { name: file.name, mb: MAX_MB }));
         continue;
       }
       const body = new FormData();
@@ -49,25 +51,25 @@ export function InvoiceUpload({
         const res = await fetch("/api/invoices", { method: "POST", body });
         const data = (await res.json().catch(() => ({}))) as Partial<UploadResult> & { error?: string };
         if (!res.ok) {
-          toast.error(`${file.name}: ${data.error ?? "upload failed."}`);
+          toast.error(t("uploadError", { name: file.name, error: data.error ?? "" }));
         } else {
           ok++;
           if (!subscriptionId && data.read) {
             toast.success(
               data.subscriptionId
-                ? `${file.name}: read and linked to ${data.vendor ?? "its subscription"}.`
-                : `${file.name}: read${data.vendor ? ` (${data.vendor})` : ""}. Pick its subscription below.`,
+                ? t("readAndLinked", { name: file.name, vendor: data.vendor ?? "" })
+                : t("readPickSubscription", { name: file.name }),
             );
           }
         }
       } catch {
-        toast.error(`${file.name}: upload failed. Check your connection.`);
+        toast.error(t("uploadFailed", { name: file.name }));
       }
       setBusy({ done: i + 1, total: files.length });
     }
     setBusy(null);
     if (ok) {
-      if (subscriptionId || ok > 1) toast.success(`${ok} invoice${ok === 1 ? "" : "s"} uploaded.`);
+      if (subscriptionId || ok > 1) toast.success(t("uploadedCount", { count: ok }));
       onUploaded();
     }
     if (input.current) input.current.value = "";
@@ -93,8 +95,8 @@ export function InvoiceUpload({
     >
       {busy ? (
         <p className="flex items-center gap-2 text-sm" role="status">
-          <Loader2 className="size-4 animate-spin" /> Uploading {busy.done + 1 > busy.total ? busy.total : busy.done + 1} of{" "}
-          {busy.total}…
+          <Loader2 className="size-4 animate-spin" />{" "}
+          {t("uploadingOf", { done: Math.min(busy.done + 1, busy.total), total: busy.total })}
         </p>
       ) : (
         <>
@@ -109,11 +111,11 @@ export function InvoiceUpload({
               onClick={() => input.current?.click()}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
-              Choose invoices
+              {t("chooseInvoices")}
             </button>{" "}
-            or drop them here
+            {t("orDrop")}
           </p>
-          <p className="text-xs text-muted-foreground">PDF, PNG, JPG or WebP, up to {MAX_MB} MB each.</p>
+          <p className="text-xs text-muted-foreground">{t("fileTypes", { mb: MAX_MB })}</p>
         </>
       )}
       <input
@@ -122,7 +124,7 @@ export function InvoiceUpload({
         accept={ACCEPT}
         multiple
         className="sr-only"
-        aria-label="Upload invoices"
+        aria-label={t("uploadAria")}
         onChange={(e) => void upload([...(e.target.files ?? [])])}
       />
     </div>

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Inbox, Mail, RefreshCw, ShieldCheck, Sparkles, Unplug } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,6 +26,8 @@ const ERRORS: Record<string, string> = {
 
 export function ScannerView({ error }: { error?: string }) {
   const trpc = useTRPC();
+  const t = useTranslations("scanner");
+  const tc = useTranslations("common");
   const queryClient = useQueryClient();
   const { canEdit } = useOrganization();
   const status = useQuery(trpc.scanner.status.queryOptions());
@@ -38,18 +41,16 @@ export function ScannerView({ error }: { error?: string }) {
       onSuccess: (s) => {
         const tracked = s.alreadyTracked.length;
         toast.success(
-          `Scanned ${s.scanned} emails: ${s.imported.length} new subscription${s.imported.length === 1 ? "" : "s"}` +
-            (tracked ? `, ${tracked} already tracked` : ""),
+          t("scanDone", { scanned: s.scanned, imported: s.imported.length }) +
+            (tracked ? t("scanDoneTracked", { count: tracked }) : ""),
         );
         const up = s.priceChanges.filter((p) => p.direction === "up");
         if (up.length) {
           toast.warning(
-            up.length === 1
-              ? `${up[0].name} costs more than the price you had. See Alerts.`
-              : `${up.length} subscriptions cost more than the prices you had. See Alerts.`,
+            up.length === 1 ? t("priceUpOne", { name: up[0].name }) : t("priceUpMany", { count: up.length }),
           );
         }
-        if (s.ruleFallbacks) toast.warning(`${s.ruleFallbacks} emails were read with the built-in rules because Claude didn't answer.`);
+        if (s.ruleFallbacks) toast.warning(t("ruleFallbacks", { count: s.ruleFallbacks }));
         refresh();
       },
       onError: (e) => {
@@ -70,7 +71,7 @@ export function ScannerView({ error }: { error?: string }) {
   const disconnect = useMutation(
     trpc.scanner.disconnect.mutationOptions({
       onSuccess: () => {
-        toast.success("Inbox disconnected. Its access tokens were deleted.");
+        toast.success(t("disconnected"));
         refresh();
       },
       onError: (e) => toast.error(e.message),
@@ -84,11 +85,8 @@ export function ScannerView({ error }: { error?: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Scanner</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Find your subscriptions from email receipts or from a bank statement. You review every find before it&apos;s
-          added.
-        </p>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {error && ERRORS[error] && (
@@ -99,27 +97,22 @@ export function ScannerView({ error }: { error?: string }) {
 
       {s && !hasFeature(s.plan, "emailScanner") && (
         <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-          The email scanner is on the Starter and Pro plans. On {planName(s.plan)} you can still add subscriptions by
-          hand.{" "}
+          {t("locked", { plan: planName(s.plan) })}{" "}
           <a href="/settings/billing" className="font-medium underline">
-            See plans
+            {tc("seePlans")}
           </a>
         </p>
       )}
 
       {/* Connect */}
       <section aria-labelledby="connect-h" className="space-y-3">
-        <h2 id="connect-h" className="text-sm font-semibold">Connect an inbox</h2>
+        <h2 id="connect-h" className="text-sm font-semibold">{t("connectInbox")}</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <ConnectCard
             icon={<Mail className="size-5" />}
             title="Gmail"
             body={
-              s?.googleConfigured
-                ? "Read-only access to receipts. Disconnect any time."
-                : s?.sampleInbox
-                  ? "Needs Google OAuth keys in .env."
-                  : "Not set up on this server yet."
+              s?.googleConfigured ? t("gmailBody") : s?.sampleInbox ? t("gmailNeedsKeys") : t("gmailNotSetUp")
             }
           >
             <a
@@ -130,26 +123,26 @@ export function ScannerView({ error }: { error?: string }) {
                 className: cn("w-full", (!s?.googleConfigured || !canEdit) && "pointer-events-none opacity-50"),
               })}
             >
-              Connect Gmail
+              {t("connectGmail")}
             </a>
           </ConnectCard>
-          <ConnectCard icon={<Mail className="size-5" />} title="Outlook" body="Microsoft 365 and Outlook.com inboxes.">
+          <ConnectCard icon={<Mail className="size-5" />} title="Outlook" body={t("outlookBody")}>
             <Button variant="outline" className="w-full" disabled>
-              Coming soon
+              {tc("comingSoon")}
             </Button>
           </ConnectCard>
           {s?.sampleInbox && (
             <ConnectCard
               icon={<Inbox className="size-5" />}
-              title="Sample inbox"
-              body="11 example emails: receipts, a newsletter, a shipping notice. Try the scanner without real mail."
+              title={t("sampleInbox")}
+              body={t("sampleBody")}
             >
               <Button
                 className="w-full"
                 disabled={!canEdit || busy || hasDemo || !hasFeature(s.plan, "emailScanner")}
                 onClick={() => connectDemo.mutate()}
               >
-                {hasDemo ? "Connected" : "Scan the sample inbox"}
+                {hasDemo ? t("connected") : t("sampleScan")}
               </Button>
             </ConnectCard>
           )}
@@ -158,12 +151,12 @@ export function ScannerView({ error }: { error?: string }) {
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             {s.detector.kind === "claude" ? (
               <>
-                <Sparkles className="size-3.5" /> Receipts are read by Claude ({s.detector.model}).
+                <Sparkles className="size-3.5" /> {t("readByClaude", { model: s.detector.model })}
               </>
             ) : (
               <>
-                <ShieldCheck className="size-3.5" /> Receipts are read by built-in rules.
-                {s.sampleInbox && " Add ANTHROPIC_API_KEY to read them with Claude."}
+                <ShieldCheck className="size-3.5" /> {t("readByRules")}
+                {s.sampleInbox && ` ${t("addClaudeKey")}`}
               </>
             )}
           </p>
@@ -179,7 +172,7 @@ export function ScannerView({ error }: { error?: string }) {
         s &&
         s.connections.length > 0 && (
           <section aria-labelledby="inboxes-h" className="space-y-3">
-            <h2 id="inboxes-h" className="text-sm font-semibold">Connected inboxes</h2>
+            <h2 id="inboxes-h" className="text-sm font-semibold">{t("connectedInboxes")}</h2>
             <ul className="divide-y rounded-xl border bg-card">
               {s.connections.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
@@ -221,22 +214,21 @@ export function ScannerView({ error }: { error?: string }) {
 
       {/* Bank statement */}
       <section aria-labelledby="statement-h" className="space-y-3">
-        <h2 id="statement-h" className="text-sm font-semibold">From a bank statement</h2>
+        <h2 id="statement-h" className="text-sm font-semibold">{t("fromStatement")}</h2>
         <StatementImport canEdit={canEdit} />
       </section>
 
       {/* Review */}
       {s && (
         <section aria-labelledby="review-h" className="space-y-3">
-          <h2 id="review-h" className="text-sm font-semibold">Waiting for review</h2>
+          <h2 id="review-h" className="text-sm font-semibold">{t("waitingReview")}</h2>
           <ScanResults pending={s.pending} canEdit={canEdit} />
         </section>
       )}
 
       <p className="flex items-start gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
-        SpendPilot only looks at receipts and payment confirmations. It keeps the subscription details it extracts and
-        discards the email itself. Access tokens are encrypted with AES-256-GCM.
+        {t("privacy")}
       </p>
     </div>
   );

@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { FileSpreadsheet, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { UpgradePrompt } from "@/components/billing/upgrade-prompt";
 import { Button } from "@/components/ui/button";
-import { CYCLE_SHORT, formatDate, formatMoney } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 
@@ -40,6 +41,9 @@ interface Result {
  */
 export function StatementImport({ canEdit }: { canEdit: boolean }) {
   const trpc = useTRPC();
+  const t = useTranslations("statement");
+  const tcs = useTranslations("cycleShort");
+  const f = useFormat();
   const queryClient = useQueryClient();
   const status = useQuery(trpc.statement.status.queryOptions());
   const input = useRef<HTMLInputElement>(null);
@@ -51,7 +55,9 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
     trpc.statement.importFound.mutationOptions({
       onSuccess: (r) => {
         toast.success(
-          `${r.imported.length} added for review.${r.skipped.length ? ` ${r.skipped.length} already tracked.` : ""}`,
+          r.skipped.length
+            ? t("importedSkipped", { imported: r.imported.length, skipped: r.skipped.length })
+            : t("imported", { imported: r.imported.length }),
         );
         setResult(null);
         setPicked(new Set());
@@ -71,15 +77,15 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
       const res = await fetch("/api/statements", { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as Partial<Result> & { error?: string };
       if (!res.ok) {
-        toast.error(data.error ?? "Couldn't read that statement.");
+        toast.error(data.error ?? t("readFailed"));
       } else {
         const found = data as Result;
         setResult(found);
         setPicked(new Set(found.found.filter((f) => f.confidence >= 0.7).map((f) => f.key)));
-        if (!found.found.length) toast.info(`Read ${found.charges} charges: nothing that repeats like a subscription.`);
+        if (!found.found.length) toast.info(t("nothingRepeats", { count: found.charges }));
       }
     } catch {
-      toast.error("Upload failed. Check your connection.");
+      toast.error(t("uploadFailed"));
     }
     setReading(false);
     if (input.current) input.current.value = "";
@@ -87,11 +93,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
 
   if (status.data && !status.data.canImport) {
     return (
-      <UpgradePrompt
-        feature="bankStatements"
-        compact
-        pitch="Upload a bank or card statement and SpendPilot finds the charges that repeat, including tools nobody expensed."
-      />
+      <UpgradePrompt feature="bankStatements" compact pitch={t("lockedPitch")} />
     );
   }
 
@@ -110,19 +112,18 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
           <FileSpreadsheet className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium">Upload a statement</p>
+          <p className="font-medium">{t("uploadTitle")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            A CSV export from your bank or card{status.data?.pdf ? ", or the PDF" : ""}. It&apos;s read and thrown away,
-            never stored.
+            {status.data?.pdf ? t("uploadBodyPdf") : t("uploadBody")}
           </p>
         </div>
         <Button disabled={!canEdit || reading} onClick={() => input.current?.click()}>
           {reading ? (
             <>
-              <Loader2 className="animate-spin" /> Reading…
+              <Loader2 className="animate-spin" /> {t("reading")}
             </>
           ) : (
-            "Choose a file"
+            t("chooseFile")
           )}
         </Button>
         <input
@@ -130,7 +131,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
           type="file"
           accept={status.data?.pdf ? ".csv,text/csv,text/plain,application/pdf" : ".csv,text/csv,text/plain"}
           className="sr-only"
-          aria-label="Upload a bank statement"
+          aria-label={t("uploadAria")}
           onChange={(e) => void upload(e.target.files?.[0])}
         />
       </div>
@@ -138,40 +139,45 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
       {result && (
         <div className="rounded-xl border bg-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
-            <p className="text-sm font-medium">
-              {result.found.length} repeating charge{result.found.length === 1 ? "" : "s"} in {result.charges} lines
-            </p>
+            <p className="text-sm font-medium">{t("resultCount", { found: result.found.length, lines: result.charges })}</p>
             <p className="text-xs text-muted-foreground">
-              {result.skipped > 0 && `${result.skipped} lines unreadable · `}
-              {result.alreadyTracked.length > 0 && `${result.alreadyTracked.length} already tracked · `}
-              {result.readBy === "claude" ? "read by Claude" : "read from the CSV"}
+              {result.skipped > 0 && `${t("unreadable", { count: result.skipped })} · `}
+              {result.alreadyTracked.length > 0 && `${t("alreadyTracked", { count: result.alreadyTracked.length })} · `}
+              {result.readBy === "claude" ? t("readByClaude") : t("readFromCsv")}
             </p>
           </div>
 
           {result.found.length > 0 && (
             <>
               <ul className="divide-y">
-                {result.found.map((f) => (
-                  <li key={f.key} className="flex items-center gap-3 px-4 py-3">
+                {result.found.map((found) => (
+                  <li key={found.key} className="flex items-center gap-3 px-4 py-3">
                     <input
                       type="checkbox"
-                      id={`cand-${f.key}`}
-                      checked={picked.has(f.key)}
-                      onChange={() => toggle(f.key)}
+                      id={`cand-${found.key}`}
+                      checked={picked.has(found.key)}
+                      onChange={() => toggle(found.key)}
                       disabled={!canEdit}
                       className="size-4 shrink-0 accent-primary"
                     />
-                    <label htmlFor={`cand-${f.key}`} className="min-w-0 flex-1 cursor-pointer">
-                      <span className="block truncate text-sm font-medium">{f.name}</span>
+                    <label htmlFor={`cand-${found.key}`} className="min-w-0 flex-1 cursor-pointer">
+                      <span className="block truncate text-sm font-medium">{found.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {f.occurrences} charges · last {formatDate(f.lastCharge)} · &ldquo;{f.statementText}&rdquo;
+                        {t("charges", {
+                          count: found.occurrences,
+                          date: f.day(found.lastCharge),
+                          text: found.statementText,
+                        })}
                       </span>
                     </label>
                     <span className="num shrink-0 text-right text-sm">
-                      {formatMoney(f.amount, result.currency, { cents: true })}
-                      <span className="text-muted-foreground">{CYCLE_SHORT[f.billingCycle] ?? ""}</span>
-                      <span className={cn("block text-xs", f.confidence >= 0.7 ? "text-muted-foreground" : "text-warning")}>
-                        {Math.round(f.confidence * 100)}% sure{f.varying ? " · varies" : ""}
+                      {f.money(found.amount, result.currency, { cents: true })}
+                      <span className="text-muted-foreground">{tcs.has(found.billingCycle) ? tcs(found.billingCycle) : ""}</span>
+                      <span
+                        className={cn("block text-xs", found.confidence >= 0.7 ? "text-muted-foreground" : "text-warning")}
+                      >
+                        {t("sure", { percent: Math.round(found.confidence * 100) })}
+                      {found.varying ? ` · ${t("varies")}` : ""}
                       </span>
                     </span>
                   </li>
@@ -179,12 +185,13 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
               </ul>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
                 <p className="text-xs text-muted-foreground">
-                  {picked.size} selected. They land as &ldquo;waiting for review&rdquo;, in {result.currency}
-                  {result.currencyKnown ? "" : " (the file didn't say, change it if that's wrong)"}.
+                  {result.currencyKnown
+                    ? t("pickedNote", { count: picked.size, currency: result.currency })
+                    : t("pickedNoteUnknown", { count: picked.size, currency: result.currency })}
                 </p>
                 <div className="flex gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setResult(null)}>
-                    Discard
+                    {t("discard")}
                   </Button>
                   <Button
                     size="sm"
@@ -206,7 +213,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
                       })
                     }
                   >
-                    Add {picked.size || ""} for review
+                    {t("addForReview", { count: picked.size })}
                   </Button>
                 </div>
               </div>
