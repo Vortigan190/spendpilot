@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import createNextIntlPlugin from "next-intl/plugin";
+
+// Italian and English, chosen with a cookie (src/i18n/request.ts): no locale
+// in the URL, so every route and link keeps working as it is.
+const withIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const SECURITY_HEADERS = [
   // No one can frame the app (clickjacking).
@@ -32,12 +37,14 @@ const nextConfig: NextConfig = {
 
 // Sentry wraps the build only when it's configured; source maps upload only
 // with SENTRY_AUTH_TOKEN. Without either, the build is exactly the plain one.
+const base = withIntl(nextConfig);
+
 export default process.env.SENTRY_DSN
-  ? withSentryConfig(nextConfig, {
+  ? withSentryConfig(base, {
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       authToken: process.env.SENTRY_AUTH_TOKEN,
       silent: !process.env.CI,
       sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
     })
-  : nextConfig;
+  : base;

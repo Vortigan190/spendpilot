@@ -9,26 +9,26 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 // Two components, not one with a branch: useClerk() only works under <ClerkProvider>,
 // which the root layout renders in Clerk mode only.
 
-function ClerkSignOutItem() {
+function ClerkSignOutItem({ label }: { label: string }) {
   const clerk = useClerk();
   return (
     <DropdownMenuItem onClick={() => clerk.signOut({ redirectUrl: "/" })}>
-      <LogOut /> Sign out
+      <LogOut /> {label}
     </DropdownMenuItem>
   );
 }
 
-function DemoSignOutItem() {
+function DemoSignOutItem({ label }: { label: string }) {
   return (
     <DropdownMenuItem onClick={() => demoSignOut()}>
-      <LogOut /> Sign out
+      <LogOut /> {label}
     </DropdownMenuItem>
   );
 }
 
 /** "Sign out" in the account menu, for whichever sign-in this deployment uses. */
-export function SignOutItem({ clerk }: { clerk: boolean }) {
-  return clerk ? <ClerkSignOutItem /> : <DemoSignOutItem />;
+export function SignOutItem({ clerk, label }: { clerk: boolean; label: string }) {
+  return clerk ? <ClerkSignOutItem label={label} /> : <DemoSignOutItem label={label} />;
 }
 
 const linkClass = "text-sm text-muted-foreground hover:text-foreground";

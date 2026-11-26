@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { Bell, Moon, Sun, Wrench } from "lucide-react";
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { initials } from "@/lib/formatters";
+import { LanguageSwitcher } from "./language-switcher";
 import { LogoMark } from "./logo";
 
 interface HeaderProps {
@@ -27,23 +29,29 @@ interface HeaderProps {
 
 export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) {
   const router = useRouter();
+  const t = useTranslations("header");
+  const tn = useTranslations("nav");
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-8">
-      <Link href="/dashboard" className="md:hidden" aria-label="SpendPilot home">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur md:gap-3 md:px-8">
+      <Link href="/dashboard" className="md:hidden" aria-label={tn("home")}>
         <LogoMark />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{orgName}</p>
-        <p className="text-xs text-muted-foreground">{plan.charAt(0) + plan.slice(1).toLowerCase()} plan</p>
+        <p className="text-xs text-muted-foreground">
+          {t("plan", { plan: plan.charAt(0) + plan.slice(1).toLowerCase() })}
+        </p>
       </div>
+
+      <LanguageSwitcher />
 
       <Button
         variant="ghost"
         size="icon"
-        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+        aria-label={dark ? t("toLight") : t("toDark")}
         onClick={() => setTheme(dark ? "light" : "dark")}
       >
         {dark ? <Sun /> : <Moon />}
@@ -51,7 +59,7 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
 
       <Link
         href="/alerts"
-        aria-label={openAlerts ? `Alerts, ${openAlerts} open` : "Alerts"}
+        aria-label={openAlerts ? t("alertsOpen", { count: openAlerts }) : t("alerts")}
         className="relative flex size-8 items-center justify-center rounded-lg text-foreground hover:bg-muted"
       >
         <Bell className="size-4" />
@@ -65,7 +73,7 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          aria-label="Account menu"
+          aria-label={t("accountMenu")}
         >
           {initials(user.name ?? user.email)}
         </DropdownMenuTrigger>
@@ -77,9 +85,9 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => router.push(`/team/${user.id}`)}>
-            <Wrench /> My tools
+            <Wrench /> {t("myTools")}
           </DropdownMenuItem>
-          <SignOutItem clerk={clerk} />
+          <SignOutItem clerk={clerk} label={t("signOut")} />
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

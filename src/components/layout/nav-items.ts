@@ -13,8 +13,8 @@ import {
 
 export interface NavItem {
   href: string;
-  label: string;
-  short: string; // label in the mobile bottom bar
+  /** Key under "nav" in messages/*.json: `nav.<key>` and `nav.<key>Short`. */
+  key: string;
   icon: LucideIcon;
   /** Not built yet: shown greyed out with a "Soon" tag. */
   soon?: boolean;
@@ -23,13 +23,13 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard, mobile: true },
-  { href: "/subscriptions", label: "Subscriptions", short: "Subs", icon: CreditCard, mobile: true },
-  { href: "/scanner", label: "Scanner", short: "Scan", icon: ScanSearch, mobile: true },
-  { href: "/team", label: "Team", short: "Team", icon: Users },
-  { href: "/health", label: "Health score", short: "Health", icon: HeartPulse, mobile: true },
-  { href: "/alerts", label: "Alerts", short: "Alerts", icon: Bell },
-  { href: "/invoices", label: "Invoices", short: "Invoices", icon: FileText, pro: true },
-  { href: "/reports", label: "Reports", short: "Reports", icon: PieChart, soon: true, pro: true },
-  { href: "/settings", label: "Settings", short: "Settings", icon: Settings },
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard, mobile: true },
+  { href: "/subscriptions", key: "subscriptions", icon: CreditCard, mobile: true },
+  { href: "/scanner", key: "scanner", icon: ScanSearch, mobile: true },
+  { href: "/team", key: "team", icon: Users },
+  { href: "/health", key: "health", icon: HeartPulse, mobile: true },
+  { href: "/alerts", key: "alerts", icon: Bell },
+  { href: "/invoices", key: "invoices", icon: FileText, pro: true },
+  { href: "/reports", key: "reports", icon: PieChart, soon: true, pro: true },
+  { href: "/settings", key: "settings", icon: Settings },
 ];
