@@ -6,7 +6,8 @@ import WeeklyDigestEmail, { digestSubject } from "../../../emails/weekly-digest"
 import { db } from "@/server/lib/db";
 import { env } from "@/server/lib/env";
 import { emailConfigured, sendEmail } from "@/server/lib/mailer";
-import { computeHealth } from "@/server/services/health-scorer";
+import { getTranslations } from "next-intl/server";
+import { computeHealth, type HealthIssue } from "@/server/services/health-scorer";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
 import { buildWeeklyDigest, groupForRecipients, type Recipient } from "./digest";
 
@@ -99,12 +100,31 @@ export async function sendDailyAlerts(orgId: string, now: Date = new Date()) {
   return { emails: groups.length, delivered: delivered > 0, alerts: alerts.length };
 }
 
+const ISSUE_TITLE: Record<HealthIssue["kind"], string> = {
+  RENEWAL_UNREVIEWED: "issueRenewalTitle",
+  DUPLICATE: "issueDuplicateTitle",
+  NO_OWNER: "issueNoOwnerTitle",
+  SPEND_SPIKE: "issueSpikeTitle",
+  INCOMPLETE_DATA: "issueIncompleteTitle",
+};
+
+/** Health issues as sentences, in the language the email goes out in. */
+async function issueLines(issues: HealthIssue[]): Promise<string[]> {
+  const t = await getTranslations("health");
+  return issues.map((i) => t(ISSUE_TITLE[i.kind], i.params));
+}
+
 async function digestFor(orgId: string, now: Date) {
   const [org, subs] = await Promise.all([
     db.organization.findUniqueOrThrow({ where: { id: orgId }, select: { name: true } }),
     listOrgSubscriptions(orgId),
   ]);
-  const digest = buildWeeklyDigest(subs, computeHealth(subs, now), now);
+  const health = computeHealth(subs, now);
+  const digest = buildWeeklyDigest(
+    subs,
+    { score: health.score, grade: health.grade, issues: await issueLines(health.issues) },
+    now,
+  );
   const element = <WeeklyDigestEmail appUrl={env.NEXT_PUBLIC_APP_URL} orgName={org.name} digest={digest} />;
   return {
     subject: digestSubject(digest),

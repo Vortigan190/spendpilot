@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
+import { useTranslations } from "next-intl";
 import {
   BellOff,
   CalendarClock,
@@ -24,7 +25,7 @@ import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
-import { formatDate, relativeDays } from "@/lib/formatters";
+import { useFormat } from "@/i18n/use-format";
 import { cn } from "@/lib/utils";
 import type { AppRouter } from "@/server/trpc/router";
 import { useTRPC } from "@/trpc/client";
@@ -52,6 +53,7 @@ export function AlertsView() {
   const trpc = useTRPC();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const t = useTranslations("alerts");
   const { org, canEdit } = useOrganization();
   const isAdmin = org?.me.role === "OWNER" || org?.me.role === "ADMIN";
   const [view, setView] = useState<View>("open");
@@ -67,10 +69,9 @@ export function AlertsView() {
   const sendNow = useMutation(
     trpc.alert.sendNow.mutationOptions({
       onSuccess: (r) => {
-        if (!r.alerts) toast.info("Nothing to send: no new renewal or scanner alerts.");
-        else if (!r.configured)
-          toast.info(`${r.emails} email${r.emails === 1 ? "" : "s"} prepared, not sent: email isn't set up yet. Open the preview to see yours.`);
-        else toast.success(`Sent ${r.emails} email${r.emails === 1 ? "" : "s"} covering ${r.alerts} alerts.`);
+        if (!r.alerts) toast.info(t("nothingToSend"));
+        else if (!r.configured) toast.info(t("preparedNotSent", { count: r.emails }));
+        else toast.success(t("sentEmails", { emails: r.emails, alerts: r.alerts }));
         refresh();
       },
       onError: (e) => toast.error(e.message),
@@ -90,11 +91,8 @@ export function AlertsView() {
   if (list.data?.locked) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Alerts</h1>
-        <UpgradePrompt
-          feature="renewalAlerts"
-          pitch="An email 7 days and 1 day before each renewal, a Monday digest, and alerts for duplicate tools and subscriptions nobody owns."
-        />
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <UpgradePrompt feature="renewalAlerts" pitch={t("lockedPitch")} />
       </div>
     );
   }
@@ -103,21 +101,19 @@ export function AlertsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Alerts</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Renewals coming up and things worth fixing. Renewals are emailed 7 days and 1 day ahead, at most one email a day.
-          </p>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href="/api/alerts/preview?kind=daily" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <Mail /> Today&apos;s email <ExternalLink className="size-3" />
+            <Mail /> {t("todaysEmail")} <ExternalLink className="size-3" />
           </a>
           <a href="/api/alerts/preview?kind=weekly" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <Mail /> Weekly digest <ExternalLink className="size-3" />
+            <Mail /> {t("weeklyDigest")} <ExternalLink className="size-3" />
           </a>
           {isAdmin && (
             <Button size="sm" disabled={sendNow.isPending} onClick={() => sendNow.mutate()}>
-              <Send /> Send today&apos;s emails
+              <Send /> {t("sendToday")}
             </Button>
           )}
         </div>
@@ -125,11 +121,11 @@ export function AlertsView() {
 
       {list.data && !list.data.emailConfigured && (
         <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
-          Email isn&apos;t set up yet: alerts are prepared and previewed here, not delivered.
+          {t("emailNotSetUp")}
         </p>
       )}
 
-      <div role="group" aria-label="Show" className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
+      <div role="group" aria-label={t("show")} className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
         {(["open", "all"] as const).map((v) => (
           <button
             key={v}
@@ -141,7 +137,7 @@ export function AlertsView() {
               view === v && "bg-muted font-medium text-foreground",
             )}
           >
-            {v === "open" ? "Open" : "All, including closed"}
+            {v === "open" ? t("viewOpen") : t("viewAll")}
           </button>
         ))}
       </div>
@@ -155,15 +151,15 @@ export function AlertsView() {
       ) : open.length === 0 && view === "open" ? (
         <div className="flex flex-col items-center rounded-xl border border-dashed bg-card px-6 py-16 text-center">
           <BellOff className="size-6 text-muted-foreground" />
-          <p className="mt-3 font-medium">Nothing needs you right now</p>
-          <p className="mt-1 text-sm text-muted-foreground">Renewals show up here a week before they charge.</p>
+          <p className="mt-3 font-medium">{t("emptyTitle")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("emptyBody")}</p>
         </div>
       ) : (
         <>
-          <AlertGroup title="Renewing soon" items={renewals} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} />
-          <AlertGroup title="Worth fixing" items={attention} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} />
+          <AlertGroup title={t("groupRenewing")} items={renewals} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} />
+          <AlertGroup title={t("groupAttention")} items={attention} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} />
           <UnownedCard items={unowned} />
-          {view === "all" && <AlertGroup title="Closed" items={closed} canEdit={false} onDismiss={() => {}} />}
+          {view === "all" && <AlertGroup title={t("groupClosed")} items={closed} canEdit={false} onDismiss={() => {}} />}
         </>
       )}
     </div>
@@ -174,17 +170,14 @@ type AlertItem = inferRouterOutputs<AppRouter>["alert"]["list"]["alerts"][number
 
 /** Resolves on its own as owners get assigned, so there's nothing to dismiss here. */
 function UnownedCard({ items }: { items: AlertItem[] }) {
+  const t = useTranslations("alerts");
   if (!items.length) return null;
   return (
-    <section aria-label="Subscriptions without an owner" className="flex gap-3 rounded-xl border border-l-4 border-l-primary/50 bg-card p-4">
+    <section aria-label={t("unownedAria")} className="flex gap-3 rounded-xl border border-l-4 border-l-primary/50 bg-card p-4">
       <UserX className="mt-0.5 size-4 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">
-          {items.length} subscription{items.length === 1 ? " has" : "s have"} no owner
-        </p>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Give each one an owner, so someone can answer: do we still need it, and who can cancel it?
-        </p>
+        <p className="font-medium">{t("unownedTitle", { count: items.length })}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t("unownedBody")}</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {items.map((a) =>
             a.subscription ? (
@@ -201,7 +194,7 @@ function UnownedCard({ items }: { items: AlertItem[] }) {
           )}
         </ul>
         <Link href="/subscriptions" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
-          Assign owners in the list
+          {t("assignInList")}
         </Link>
       </div>
     </section>
@@ -219,6 +212,8 @@ function AlertGroup({
   canEdit: boolean;
   onDismiss: (id: string) => void;
 }) {
+  const t = useTranslations("alerts");
+  const f = useFormat();
   if (!items.length) return null;
   return (
     <section className="space-y-2" aria-label={title}>
@@ -254,15 +249,17 @@ function AlertGroup({
                   )}
                   {a.type === "NEW_SUBSCRIPTION_FOUND" && !closed && (
                     <Link href="/scanner" className="text-primary hover:underline">
-                      Review in the scanner
+                      {t("reviewInScanner")}
                     </Link>
                   )}
-                  <span>Since {formatDate(a.createdAt)}</span>
-                  {a.sentAt && <span>· Emailed {relativeDays(a.sentAt)}</span>}
+                  <span>{t("since", { date: f.day(a.createdAt) })}</span>
+                  {a.sentAt && <span>· {t("emailed", { when: f.relativeDays(a.sentAt) })}</span>}
                   {closed && (
                     <span>
-                      · {a.dismissedBy === "system" ? "Resolved on its own" : `Dismissed by ${a.dismissedBy}`}{" "}
-                      {relativeDays(a.dismissedAt)}
+                      ·{" "}
+                      {a.dismissedBy === "system"
+                        ? t("resolvedItself", { when: f.relativeDays(a.dismissedAt) })
+                        : t("dismissedBy", { who: a.dismissedBy ?? "", when: f.relativeDays(a.dismissedAt) })}
                     </span>
                   )}
                 </div>
@@ -271,8 +268,8 @@ function AlertGroup({
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label={`Dismiss: ${a.title}`}
-                  title="Dismiss"
+                  aria-label={t("dismissOne", { title: a.title })}
+                  title={t("dismiss")}
                   onClick={() => onDismiss(a.id)}
                   className="text-muted-foreground"
                 >

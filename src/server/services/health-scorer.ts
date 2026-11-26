@@ -13,14 +13,13 @@ export type IssueKind =
 export interface HealthIssue {
   kind: IssueKind;
   severity: "info" | "warning" | "critical";
-  title: string;
-  suggestion: string;
+  /** Numbers and names for the message; the wording lives in messages/*.json. */
+  params: Record<string, string | number>;
   subscriptionIds: string[];
 }
 
 export interface HealthDimension {
   key: "ownership" | "renewals" | "duplicates" | "trend" | "completeness";
-  label: string;
   score: number;
   max: number;
 }
@@ -31,7 +30,6 @@ export interface HealthReport {
   score: number;
   grade: Grade;
   tone: "green" | "yellow" | "orange" | "red";
-  headline: string;
   dimensions: HealthDimension[];
   issues: HealthIssue[];
 }
@@ -97,16 +95,13 @@ function completenessScore(active: SpendItem[]) {
   return { score, incomplete };
 }
 
-export function gradeFor(score: number): Pick<HealthReport, "grade" | "tone" | "headline"> {
-  if (score >= 90) return { grade: "A+", tone: "green", headline: "Your SaaS stack is well managed" };
-  if (score >= 80)
-    return { grade: "A", tone: "green", headline: "Looking good, minor improvements possible" };
-  if (score >= 70) return { grade: "B", tone: "yellow", headline: "Some attention needed" };
-  if (score >= 60) return { grade: "C", tone: "orange", headline: "Several issues to address" };
-  return { grade: "D", tone: "red", headline: "Your SaaS spending needs a review" };
+export function gradeFor(score: number): Pick<HealthReport, "grade" | "tone"> {
+  if (score >= 90) return { grade: "A+", tone: "green" };
+  if (score >= 80) return { grade: "A", tone: "green" };
+  if (score >= 70) return { grade: "B", tone: "yellow" };
+  if (score >= 60) return { grade: "C", tone: "orange" };
+  return { grade: "D", tone: "red" };
 }
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function computeHealth(items: SpendItem[], now: Date = new Date()): HealthReport {
   const active = items.filter((i) => isCountedAt(i, now));
@@ -118,11 +113,11 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
   const comp = completenessScore(active);
 
   const dimensions: HealthDimension[] = [
-    { key: "ownership", label: "Ownership coverage", score: own.score, max: 25 },
-    { key: "renewals", label: "Renewal awareness", score: ren.score, max: 25 },
-    { key: "duplicates", label: "Duplicate tools", score: dup.score, max: 20 },
-    { key: "trend", label: "Spend trend", score: trend.score, max: 15 },
-    { key: "completeness", label: "Data completeness", score: comp.score, max: 15 },
+    { key: "ownership", score: own.score, max: 25 },
+    { key: "renewals", score: ren.score, max: 25 },
+    { key: "duplicates", score: dup.score, max: 20 },
+    { key: "trend", score: trend.score, max: 15 },
+    { key: "completeness", score: comp.score, max: 15 },
   ];
 
   const issues: HealthIssue[] = [];
@@ -130,9 +125,7 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
     issues.push({
       kind: "RENEWAL_UNREVIEWED",
       severity: ren.urgent.length > 0 ? "critical" : "warning",
-      title: `${plural(ren.unreviewed.length, "renewal")} in the next 30 days nobody has reviewed`,
-      suggestion:
-        "Open each one and decide: keep, downgrade, or cancel. Mark it reviewed so the team knows.",
+      params: { count: ren.unreviewed.length },
       subscriptionIds: ren.unreviewed.map((i) => i.id),
     });
   }
@@ -140,8 +133,7 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
     issues.push({
       kind: "DUPLICATE",
       severity: "warning",
-      title: `You pay for ${g.items.length} ${g.label.toLowerCase()} tools: ${g.items.map((i) => i.name).join(", ")}`,
-      suggestion: "Pick one, move the team over, and cancel the rest before their next renewal.",
+      params: { count: g.items.length, kind: g.label.toLowerCase(), names: g.items.map((i) => i.name).join(", ") },
       subscriptionIds: g.items.map((i) => i.id),
     });
   }
@@ -149,8 +141,7 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
     issues.push({
       kind: "NO_OWNER",
       severity: own.score === 0 ? "critical" : "warning",
-      title: `${plural(own.unowned.length, "subscription")} without an owner`,
-      suggestion: "Assign someone who can answer: do we still need this, and who can cancel it?",
+      params: { count: own.unowned.length },
       subscriptionIds: own.unowned.map((i) => i.id),
     });
   }
@@ -158,8 +149,7 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
     issues.push({
       kind: "SPEND_SPIKE",
       severity: "warning",
-      title: `Spend grew ${Math.round(trend.growth * 100)}% month over month`,
-      suggestion: "Check what was added or what changed price this month.",
+      params: { percent: Math.round(trend.growth * 100) },
       subscriptionIds: [],
     });
   }
@@ -167,8 +157,7 @@ export function computeHealth(items: SpendItem[], now: Date = new Date()): Healt
     issues.push({
       kind: "INCOMPLETE_DATA",
       severity: "info",
-      title: `${plural(comp.incomplete.length, "subscription")} missing amount, category or renewal date`,
-      suggestion: "Fill in the gaps so alerts and totals stay accurate.",
+      params: { count: comp.incomplete.length },
       subscriptionIds: comp.incomplete.map((i) => i.id),
     });
   }

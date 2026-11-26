@@ -1,6 +1,5 @@
 // Who gets which email, and what goes in the weekly digest. Pure.
 import { upcomingRenewals, monthlyTotal } from "@/server/services/spend";
-import type { HealthReport } from "@/server/services/health-scorer";
 import type { Role } from "@/types";
 import type { AlertSub } from "./plan";
 
@@ -38,7 +37,7 @@ export interface WeeklyDigest {
 
 export function buildWeeklyDigest(
   subs: (AlertSub & { name: string })[],
-  health: Pick<HealthReport, "score" | "grade" | "issues">,
+  health: { score: number; grade: string; issues: string[] },
   now: Date = new Date(),
 ): WeeklyDigest {
   const renewals = upcomingRenewals(subs, 7, now).map((s) => ({
@@ -53,6 +52,6 @@ export function buildWeeklyDigest(
     renewals,
     renewalsTotal: Math.round(renewals.reduce((sum, r) => sum + r.amount, 0) * 100) / 100,
     pendingReview: subs.filter((s) => s.status === "PENDING_REVIEW" && !s.archivedAt).length,
-    health: { score: health.score, grade: health.grade, issues: health.issues.slice(0, 3).map((i) => i.title) },
+    health: { score: health.score, grade: health.grade, issues: health.issues.slice(0, 3) },
   };
 }

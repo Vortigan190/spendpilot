@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export const TONE_COLOR: Record<string, string> = {
@@ -21,6 +24,7 @@ export function HealthScoreRing({
   size?: number;
   className?: string;
 }) {
+  const t = useTranslations("health");
   const stroke = size / 10;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -29,7 +33,7 @@ export function HealthScoreRing({
       className={cn("relative shrink-0", className)}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`Health score ${score} out of 100, grade ${grade}`}
+      aria-label={t("ringAria", { score, grade })}
     >
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth={stroke} />

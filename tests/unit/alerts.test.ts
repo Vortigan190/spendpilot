@@ -116,10 +116,13 @@ describe("buildWeeklyDigest", () => {
       sub({ name: "Figma", amount: 15, nextRenewalDate: daysFromNow(20) }),
       sub({ name: "Buffer", status: "PENDING_REVIEW" }),
     ];
-    const d = buildWeeklyDigest(subs, computeHealth(subs, NOW), NOW);
+    const health = computeHealth(subs, NOW);
+    // The digest takes issue lines already written in the reader's language.
+    const d = buildWeeklyDigest(subs, { score: health.score, grade: health.grade, issues: ["2 tools do the same job"] }, NOW);
     expect(d.monthly).toBe(140);
     expect(d.renewals.map((r) => r.name)).toEqual(["Slack"]);
     expect(d.renewalsTotal).toBe(125);
     expect(d.pendingReview).toBe(1);
+    expect(d.health.issues).toEqual(["2 tools do the same job"]);
   });
 });

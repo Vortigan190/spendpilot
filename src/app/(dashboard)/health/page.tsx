@@ -1,51 +1,83 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AlertTriangle, CheckCircle2, Info, OctagonAlert } from "lucide-react";
 import { UpgradePrompt } from "@/components/billing/upgrade-prompt";
 import { HealthScoreRing, TONE_COLOR } from "@/components/health/health-score-ring";
 import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatMoney } from "@/lib/formatters";
+import { getFormat } from "@/i18n/server";
+import { dominantCurrency } from "@/server/services/spend";
+import type { Grade, IssueKind } from "@/server/services/health-scorer";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
-export const metadata: Metadata = { title: "Health score" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("health"))("title") };
+}
 
 const SEVERITY = {
-  critical: { icon: OctagonAlert, className: "text-danger", label: "Fix now" },
-  warning: { icon: AlertTriangle, className: "text-amber-600 dark:text-warning", label: "Needs attention" },
-  info: { icon: Info, className: "text-sky-600 dark:text-sky-400", label: "Nice to fix" },
+  critical: { icon: OctagonAlert, className: "text-danger", key: "sevCritical" },
+  warning: { icon: AlertTriangle, className: "text-amber-600 dark:text-warning", key: "sevWarning" },
+  info: { icon: Info, className: "text-sky-600 dark:text-sky-400", key: "sevInfo" },
 } as const;
 
+const HEADLINE: Record<Grade, string> = {
+  "A+": "headlineAplus",
+  A: "headlineA",
+  B: "headlineB",
+  C: "headlineC",
+  D: "headlineD",
+};
+
+const DIMENSION: Record<string, string> = {
+  ownership: "dimOwnership",
+  renewals: "dimRenewals",
+  duplicates: "dimDuplicates",
+  trend: "dimTrend",
+  completeness: "dimCompleteness",
+};
+
+/** Each issue's wording, keyed by what the scorer found. */
+const ISSUE: Record<IssueKind, { title: string; fix: string }> = {
+  RENEWAL_UNREVIEWED: { title: "issueRenewalTitle", fix: "issueRenewalFix" },
+  DUPLICATE: { title: "issueDuplicateTitle", fix: "issueDuplicateFix" },
+  NO_OWNER: { title: "issueNoOwnerTitle", fix: "issueNoOwnerFix" },
+  SPEND_SPIKE: { title: "issueSpikeTitle", fix: "issueSpikeFix" },
+  INCOMPLETE_DATA: { title: "issueIncompleteTitle", fix: "issueIncompleteFix" },
+};
+
 export default async function HealthPage() {
-  const report = await (await api()).organization.health();
+  const [report, t, tc, f] = await Promise.all([
+    (await api()).organization.health(),
+    getTranslations("health"),
+    getTranslations("common"),
+    getFormat(),
+  ]);
 
   if (!report) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Health score</h1>
-        <UpgradePrompt
-          feature="healthScore"
-          pitch="A 0-100 score for your stack: tools that do the same job, subscriptions nobody owns, renewals nobody looked at, and spend that jumped."
-        />
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <UpgradePrompt feature="healthScore" pitch={t("lockedPitch")} />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Health score</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
 
       <Card>
         <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
           <HealthScoreRing score={report.score} grade={report.grade} tone={report.tone} size={140} />
           <div className="w-full flex-1">
-            <p className="text-lg font-medium">{report.headline}</p>
+            <p className="text-lg font-medium">{t(HEADLINE[report.grade])}</p>
             <ul className="mt-4 space-y-3">
               {report.dimensions.map((d) => (
                 <li key={d.key}>
                   <div className="flex justify-between text-sm">
-                    <span>{d.label}</span>
+                    <span>{t(DIMENSION[d.key])}</span>
                     <span className="num text-muted-foreground">
                       {d.score}/{d.max}
                     </span>
@@ -68,27 +100,31 @@ export default async function HealthPage() {
 
       {report.issues.length === 0 ? (
         <div className="flex items-center gap-3 rounded-xl border bg-card p-6 text-success">
-          <CheckCircle2 className="size-5" /> Nothing to fix. Check back after the next renewal cycle.
+          <CheckCircle2 className="size-5" /> {t("allGood")}
         </div>
       ) : (
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">What to fix</h2>
+          <h2 className="text-lg font-semibold">{t("whatToFix")}</h2>
           {report.issues.map((issue, i) => {
             const sev = SEVERITY[issue.severity];
             const Icon = sev.icon;
             const monthly = issue.subscriptions.reduce((s, x) => s + x.monthlyCost, 0);
+            const currency = dominantCurrency(issue.subscriptions);
             return (
               <Card key={`${issue.kind}-${i}`}>
                 <CardHeader>
                   <div className="flex items-start gap-3">
                     <Icon className={cn("mt-0.5 size-5 shrink-0", sev.className)} />
                     <div className="min-w-0 flex-1">
-                      <p className={cn("text-xs font-medium uppercase tracking-wide", sev.className)}>{sev.label}</p>
-                      <CardTitle className="mt-0.5">{issue.title}</CardTitle>
-                      <p className="mt-1 text-sm text-muted-foreground">{issue.suggestion}</p>
+                      <p className={cn("text-xs font-medium uppercase tracking-wide", sev.className)}>{t(sev.key)}</p>
+                      <CardTitle className="mt-0.5">{t(ISSUE[issue.kind].title, issue.params)}</CardTitle>
+                      <p className="mt-1 text-sm text-muted-foreground">{t(ISSUE[issue.kind].fix)}</p>
                     </div>
                     {monthly > 0 && (
-                      <span className="num shrink-0 text-sm text-muted-foreground">{formatMoney(monthly)}/mo</span>
+                      <span className="num shrink-0 text-sm text-muted-foreground">
+                        {f.money(monthly, currency)}
+                        {tc("perMonth")}
+                      </span>
                     )}
                   </div>
                 </CardHeader>
