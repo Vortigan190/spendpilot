@@ -25,7 +25,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard, mobile: true },
   { href: "/subscriptions", label: "Subscriptions", short: "Subs", icon: CreditCard, mobile: true },
-  { href: "/scanner", label: "Email scanner", short: "Scan", icon: ScanSearch, mobile: true },
+  { href: "/scanner", label: "Scanner", short: "Scan", icon: ScanSearch, mobile: true },
   { href: "/team", label: "Team", short: "Team", icon: Users },
   { href: "/health", label: "Health score", short: "Health", icon: HeartPulse, mobile: true },
   { href: "/alerts", label: "Alerts", short: "Alerts", icon: Bell },

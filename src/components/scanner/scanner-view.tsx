@@ -11,6 +11,7 @@ import { hasFeature, planName } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import { ScanProgress } from "./scan-progress";
+import { StatementImport } from "./statement-import";
 import { ScanResults } from "./scan-results";
 
 const ERRORS: Record<string, string> = {
@@ -83,10 +84,10 @@ export function ScannerView({ error }: { error?: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Email scanner</h1>
+        <h1 className="text-2xl font-semibold">Scanner</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Connect an inbox and SpendPilot finds your subscriptions from receipts and payment emails. You review every
-          find before it&apos;s added.
+          Find your subscriptions from email receipts or from a bank statement. You review every find before it&apos;s
+          added.
         </p>
       </div>
 
@@ -217,6 +218,12 @@ export function ScannerView({ error }: { error?: string }) {
           </section>
         )
       )}
+
+      {/* Bank statement */}
+      <section aria-labelledby="statement-h" className="space-y-3">
+        <h2 id="statement-h" className="text-sm font-semibold">From a bank statement</h2>
+        <StatementImport canEdit={canEdit} />
+      </section>
 
       {/* Review */}
       {s && (

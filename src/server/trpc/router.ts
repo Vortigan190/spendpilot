@@ -4,6 +4,7 @@ import { billingRouter } from "./routers/billing";
 import { invoiceRouter } from "./routers/invoice";
 import { organizationRouter } from "./routers/organization";
 import { scannerRouter } from "./routers/scanner";
+import { statementRouter } from "./routers/statement";
 import { subscriptionRouter } from "./routers/subscription";
 import { teamRouter } from "./routers/team";
 
@@ -13,6 +14,7 @@ export const appRouter = router({
   invoice: invoiceRouter,
   organization: organizationRouter,
   scanner: scannerRouter,
+  statement: statementRouter,
   subscription: subscriptionRouter,
   team: teamRouter,
 });
