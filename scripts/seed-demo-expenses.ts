@@ -17,6 +17,7 @@ async function main() {
     await db.budget.deleteMany({ where: { organizationId: org.id } });
     await db.alert.deleteMany({ where: { organizationId: org.id, type: { in: ["BUDGET_WARNING", "BUDGET_EXCEEDED"] } } });
     await db.expense.deleteMany({ where: { organizationId: org.id } });
+    await db.expenseImport.deleteMany({ where: { organizationId: org.id } });
     await db.supplier.deleteMany({ where: { organizationId: org.id } });
     await db.department.deleteMany({ where: { organizationId: org.id } });
   } else if (await db.expense.count({ where: { organizationId: org.id } })) {

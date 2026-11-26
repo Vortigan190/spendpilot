@@ -45,6 +45,7 @@ model Organization {
   suppliers        Supplier[]
   departments      Department[]
   budgets          Budget[]
+  expenseImports   ExpenseImport[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -408,6 +409,8 @@ model Expense {
   description    String
   supplierId     String?
   departmentId   String?
+  /// Set when the expense came from a CSV import (which can be undone).
+  importId       String?
   category       ExpenseCategory      @default(OTHER)
   type           ExpenseType          @default(ONE_TIME)
   /// Gross amount, VAT included.
@@ -434,8 +437,10 @@ model Expense {
   createdBy    Member?      @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
   supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  import       ExpenseImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, expenseDate])
+  @@index([importId])
   @@index([organizationId, supplierId])
   @@index([organizationId, departmentId])
   @@index([organizationId, status])
@@ -567,4 +572,28 @@ enum BudgetPeriod {
   MONTHLY
   QUARTERLY
   YEARLY
+}
+
+// One CSV import of expenses: what was read, how the columns were matched,
+// what came in. Undoing it deletes (softly) the expenses it created.
+model ExpenseImport {
+  id             String    @id @default(cuid())
+  organizationId String
+  fileName       String
+  /// SHA-256 of the file's text, to warn when the same file comes in twice.
+  fileHash       String
+  totalRows      Int
+  importedRows   Int
+  skippedRows    Int
+  /// Column per field and the options used, as chosen on the page.
+  mapping        Json
+  createdById    String?
+  createdAt      DateTime  @default(now())
+  undoneAt       DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expenses     Expense[]
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, fileHash])
 }

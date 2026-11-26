@@ -134,8 +134,12 @@ function utc(y: number, m: number, d: number): Date | null {
   return date.getUTCMonth() === m && date.getUTCDate() === d ? date : null;
 }
 
-/** True when a date column can only be dd/mm (some day is above 12). */
-function isDayFirst(values: string[]): boolean {
+/**
+ * True when a date column reads as dd/mm (some day is above 12). With nothing
+ * to go on it returns `fallback`: statements use the US order most exports use,
+ * the expense import the Italian one.
+ */
+export function isDayFirst(values: string[], fallback = false): boolean {
   let dayFirst = 0;
   let monthFirst = 0;
   for (const v of values) {
@@ -145,7 +149,7 @@ function isDayFirst(values: string[]): boolean {
     else if (+m[2] > 12) monthFirst++;
   }
   if (dayFirst || monthFirst) return dayFirst > monthFirst;
-  return false; // nothing to go on: the US order, which most exports use
+  return fallback;
 }
 
 export function parseStatementCsv(text: string): ParsedStatement {

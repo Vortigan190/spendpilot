@@ -4,6 +4,7 @@ import { billingRouter } from "./routers/billing";
 import { budgetRouter } from "./routers/budget";
 import { departmentRouter } from "./routers/department";
 import { expenseRouter } from "./routers/expense";
+import { expenseImportRouter } from "./routers/expense-import";
 import { invoiceRouter } from "./routers/invoice";
 import { organizationRouter } from "./routers/organization";
 import { scannerRouter } from "./routers/scanner";
@@ -18,6 +19,7 @@ export const appRouter = router({
   budget: budgetRouter,
   department: departmentRouter,
   expense: expenseRouter,
+  expenseImport: expenseImportRouter,
   invoice: invoiceRouter,
   organization: organizationRouter,
   scanner: scannerRouter,

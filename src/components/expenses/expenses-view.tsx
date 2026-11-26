@@ -5,9 +5,9 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Plus, Receipt, Search, X } from "lucide-react";
+import { FileUp, Plus, Receipt, Search, X } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -160,9 +160,14 @@ export function ExpensesView() {
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {canEdit && (
-          <Button onClick={() => setEditing("new")} disabled={limitReached}>
-            <Plus /> {t("add")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/expenses/import" className={buttonVariants({ variant: "outline" })}>
+              <FileUp /> {t("importCsv")}
+            </Link>
+            <Button onClick={() => setEditing("new")} disabled={limitReached}>
+              <Plus /> {t("add")}
+            </Button>
+          </div>
         )}
       </div>
 
