@@ -1,0 +1,332 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { Plus, Receipt, Search } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useOrganization } from "@/hooks/use-organization";
+import { useFormat } from "@/i18n/use-format";
+import { EXPENSE_CATEGORIES, EXPENSE_STATUSES, type ExpenseCategory, type ShownStatus } from "@/server/expenses/rules";
+import type { ExpenseDTO } from "@/server/trpc/routers/expense";
+import { cn } from "@/lib/utils";
+import { useTRPC } from "@/trpc/client";
+import { ExpenseForm, type ExpenseFormValues } from "./expense-form";
+import { ExpenseTable } from "./expense-table";
+
+type Period = "thisMonth" | "lastMonth" | "3m" | "year" | "all";
+const PERIODS: { key: Period; label: string }[] = [
+  { key: "thisMonth", label: "periodThisMonth" },
+  { key: "lastMonth", label: "periodLastMonth" },
+  { key: "3m", label: "period3m" },
+  { key: "year", label: "periodYear" },
+  { key: "all", label: "periodAll" },
+];
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** From/to (inclusive) for a period, as calendar days. */
+function rangeOf(period: Period, now = new Date()): { from?: string; to?: string } {
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  switch (period) {
+    case "thisMonth":
+      return { from: ymd(new Date(y, m, 1)), to: ymd(new Date(y, m + 1, 0)) };
+    case "lastMonth":
+      return { from: ymd(new Date(y, m - 1, 1)), to: ymd(new Date(y, m, 0)) };
+    case "3m":
+      return { from: ymd(new Date(y, m - 2, 1)), to: ymd(new Date(y, m + 1, 0)) };
+    case "year":
+      return { from: ymd(new Date(y, 0, 1)), to: ymd(new Date(y, 11, 31)) };
+    default:
+      return {};
+  }
+}
+
+export function ExpensesView() {
+  const trpc = useTRPC();
+  const t = useTranslations("expenses");
+  const tcat = useTranslations("expenseCategory");
+  const tstatus = useTranslations("expenseStatus");
+  const f = useFormat();
+  const queryClient = useQueryClient();
+  const { org, canEdit } = useOrganization();
+  const canDelete = org?.me.role === "OWNER" || org?.me.role === "ADMIN";
+
+  const [period, setPeriod] = useState<Period>("3m");
+  const [category, setCategory] = useState<ExpenseCategory | "">("");
+  const [status, setStatus] = useState<ShownStatus | "">("");
+  const [q, setQ] = useState("");
+  const [editing, setEditing] = useState<ExpenseDTO | "new" | null>(null);
+
+  const input = useMemo(
+    () => ({ ...rangeOf(period), category: category || undefined, status: status || undefined, q: q.trim() || undefined }),
+    [period, category, status, q],
+  );
+  const list = useQuery(trpc.expense.list.queryOptions(input));
+  const summary = useQuery(trpc.expense.summary.queryOptions());
+  const refresh = () => queryClient.invalidateQueries(trpc.expense.pathFilter());
+  const onError = (e: { message: string }) => toast.error(e.message);
+
+  const create = useMutation(
+    trpc.expense.create.mutationOptions({
+      onSuccess: () => {
+        toast.success(t("created"));
+        setEditing(null);
+        refresh();
+      },
+      onError,
+    }),
+  );
+  const update = useMutation(
+    trpc.expense.update.mutationOptions({
+      onSuccess: () => {
+        toast.success(t("saved"));
+        setEditing(null);
+        refresh();
+      },
+      onError,
+    }),
+  );
+  const markPaid = useMutation(
+    trpc.expense.markPaid.mutationOptions({ onSuccess: () => (toast.success(t("markedPaid")), refresh()), onError }),
+  );
+  const restore = useMutation(
+    trpc.expense.restore.mutationOptions({ onSuccess: () => (toast.success(t("restored")), refresh()), onError }),
+  );
+  const remove = useMutation(
+    trpc.expense.remove.mutationOptions({
+      onSuccess: ({ id }) => {
+        refresh();
+        toast.success(t("deleted"), { action: { label: t("undo"), onClick: () => restore.mutate({ id }) } });
+      },
+      onError,
+    }),
+  );
+
+  function submit(values: ExpenseFormValues) {
+    if (editing && editing !== "new") update.mutate({ ...values, id: editing.id });
+    else create.mutate(values);
+  }
+
+  const s = summary.data;
+  const items = list.data ?? [];
+  const limitReached = !!s?.usage.limit && s.usage.added >= s.usage.limit;
+  const filtered = !!(category || status || q.trim()) || period !== "3m";
+  // Period total in the main currency only: currencies are never added together.
+  const mainCurrency = s?.currency ?? "EUR";
+  const periodTotal = items
+    .filter((e) => e.status !== "CANCELLED" && e.currency === mainCurrency)
+    .reduce((sum, e) => sum + e.amount, 0);
+  const change = s && s.lastMonth > 0 ? (s.thisMonth - s.lastMonth) / s.lastMonth : null;
+  const maxCat = Math.max(1, ...(s?.byCategory.map((c) => c.total) ?? [1]));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        {canEdit && (
+          <Button onClick={() => setEditing("new")} disabled={limitReached}>
+            <Plus /> {t("add")}
+          </Button>
+        )}
+      </div>
+
+      {!canEdit && org && <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {canEdit && limitReached && s?.usage.limit && (
+        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+          {t("limitReached", { limit: s.usage.limit })}{" "}
+          <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
+            {t("seePlans")}
+          </Link>
+        </p>
+      )}
+
+      {/* Summary */}
+      {summary.isPending ? (
+        <Skeleton className="h-28 w-full rounded-xl" />
+      ) : s ? (
+        <>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4">
+            <Stat label={t("thisMonth")} value={f.money(s.thisMonth, s.currency)}>
+              {change === null ? t("noLast") : t("vsLast", { pct: f.percent(change) })}
+            </Stat>
+            <Stat label={t("toPay")} value={f.money(s.toPay, s.currency)}>
+              {t("toPayHint")}
+            </Stat>
+            <Stat label={t("overdue")} value={f.money(s.overdue.total, s.currency)} danger={s.overdue.count > 0}>
+              {s.overdue.count > 0 ? (
+                <button type="button" className="underline-offset-4 hover:underline" onClick={() => (setStatus("OVERDUE"), setPeriod("all"))}>
+                  {t("overdueHint", { count: s.overdue.count })}
+                </button>
+              ) : (
+                t("overdueHint", { count: 0 })
+              )}
+            </Stat>
+            <Stat
+              label={t("allowance")}
+              value={s.usage.limit ? t("allowanceValue", { added: s.usage.added, limit: s.usage.limit }) : String(s.usage.added)}
+            >
+              {s.usage.limit ? t("allowanceHint") : ""}
+            </Stat>
+          </dl>
+          {s.otherCurrencies > 0 && (
+            <p className="text-xs text-muted-foreground">{t("otherCurrencies", { count: s.otherCurrencies })}</p>
+          )}
+          {s.byCategory.length > 0 && (
+            <section aria-labelledby="by-cat" className="rounded-xl border bg-card p-4">
+              <h2 id="by-cat" className="text-sm font-semibold">
+                {t("byCategory")}
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {s.byCategory.map((c) => (
+                  <li key={c.category} className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_auto]">
+                    <button
+                      type="button"
+                      className="truncate text-left text-muted-foreground hover:text-foreground"
+                      onClick={() => (setCategory(c.category), setPeriod("thisMonth"))}
+                    >
+                      {tcat(c.category)}
+                    </button>
+                    <span className="h-2 overflow-hidden rounded-full bg-muted">
+                      <span className="block h-full rounded-full bg-primary" style={{ width: `${(c.total / maxCat) * 100}%` }} />
+                    </span>
+                    <span className="num text-right">{f.money(c.total, s.currency)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      ) : (
+        <p className="text-sm text-danger">{t("loadError")}</p>
+      )}
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-1 basis-56">
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-8" />
+        </div>
+        <NativeSelect aria-label={t("period")} value={period} onChange={(e) => setPeriod(e.target.value as Period)} className="w-auto">
+          {PERIODS.map((p) => (
+            <option key={p.key} value={p.key}>
+              {t(p.label)}
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          aria-label={t("colCategory")}
+          value={category}
+          onChange={(e) => setCategory(e.target.value as ExpenseCategory | "")}
+          className="w-auto"
+        >
+          <option value="">{t("allCategories")}</option>
+          {EXPENSE_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {tcat(c)}
+            </option>
+          ))}
+        </NativeSelect>
+        <NativeSelect
+          aria-label={t("colStatus")}
+          value={status}
+          onChange={(e) => setStatus(e.target.value as ShownStatus | "")}
+          className="w-auto"
+        >
+          <option value="">{t("allStatuses")}</option>
+          {[...EXPENSE_STATUSES, "OVERDUE" as const].map((st) => (
+            <option key={st} value={st}>
+              {tstatus(st)}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+
+      {/* List */}
+      {list.isPending ? (
+        <Skeleton className="h-64 w-full rounded-xl" />
+      ) : items.length === 0 ? (
+        filtered || (s?.total ?? 0) > 0 ? (
+          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
+        ) : (
+          <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <Receipt className="size-5" />
+            </span>
+            <h2 className="mt-4 font-semibold">{t("empty")}</h2>
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t("emptyBody")}</p>
+            {canEdit && (
+              <Button className="mt-5" onClick={() => setEditing("new")}>
+                <Plus /> {t("add")}
+              </Button>
+            )}
+          </div>
+        )
+      ) : (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">
+            {t("periodTotal", { count: items.length, total: f.money(periodTotal, mainCurrency) })}
+          </p>
+          <ExpenseTable
+            items={items}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            onEdit={setEditing}
+            onMarkPaid={(e) => markPaid.mutate({ id: e.id })}
+            onDelete={(e) => remove.mutate({ id: e.id })}
+          />
+        </div>
+      )}
+
+      <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+          <SheetHeader>
+            <SheetTitle>{editing === "new" ? t("newTitle") : t("editTitle")}</SheetTitle>
+            <SheetDescription>{t("formIntro")}</SheetDescription>
+          </SheetHeader>
+          <div className="px-4 pb-6">
+            {editing !== null && (
+              <ExpenseForm
+                key={editing === "new" ? "new" : editing.id}
+                initial={editing === "new" ? undefined : editing}
+                pending={create.isPending || update.isPending}
+                onSubmit={submit}
+                onCancel={() => setEditing(null)}
+              />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  danger,
+  children,
+}: {
+  label: string;
+  value: string;
+  danger?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0 bg-card p-3 sm:p-4">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={cn("num mt-1 text-xl font-semibold tracking-tight break-words sm:text-2xl", danger && "text-danger")}>{value}</dd>
+      {children ? <dd className="mt-1 text-xs text-muted-foreground">{children}</dd> : null}
+    </div>
+  );
+}

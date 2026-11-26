@@ -1,0 +1,299 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  EXPENSE_CATEGORIES,
+  EXPENSE_STATUSES,
+  EXPENSE_TYPES,
+  PAYMENT_METHODS,
+  type ExpenseCategory,
+  type ExpenseStatus,
+  type ExpenseType,
+  type PaymentMethod,
+} from "@/server/expenses/rules";
+import type { ExpenseDTO } from "@/server/trpc/routers/expense";
+
+/** Exactly what expense.create / expense.update take (dates as YYYY-MM-DD). */
+export interface ExpenseFormValues {
+  description: string;
+  supplierName: string | null;
+  category: ExpenseCategory;
+  type: ExpenseType;
+  amount: number;
+  vatAmount: number | null;
+  currency: string;
+  expenseDate: string;
+  dueDate: string | null;
+  paidAt: string | null;
+  status: ExpenseStatus;
+  paymentMethod: PaymentMethod | null;
+  invoiceNumber: string | null;
+  employeeName: string | null;
+  notes: string | null;
+}
+
+const CURRENCIES = ["EUR", "USD", "GBP", "CHF"];
+const toInput = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+const today = () => {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+};
+/** "12,50" and "12.50" both mean twelve fifty. */
+const parseAmount = (s: string) => {
+  const clean = s.trim().replace(/\s/g, "");
+  if (!clean) return null;
+  const normalized = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
+  const n = Number(normalized);
+  return Number.isFinite(n) ? n : NaN;
+};
+
+type Errors = Partial<Record<"description" | "amount" | "vatAmount" | "expenseDate", string>>;
+
+interface Props {
+  initial?: ExpenseDTO;
+  pending: boolean;
+  onSubmit: (values: ExpenseFormValues) => void;
+  onCancel: () => void;
+}
+
+export function ExpenseForm({ initial, pending, onSubmit, onCancel }: Props) {
+  const t = useTranslations("expenses");
+  const tcat = useTranslations("expenseCategory");
+  const ttype = useTranslations("expenseType");
+  const tstatus = useTranslations("expenseStatus");
+  const tmethod = useTranslations("paymentMethod");
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<ExpenseStatus>(initial?.status ?? "PAID");
+  const [type, setType] = useState<ExpenseType>(initial?.type ?? "ONE_TIME");
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const raw = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const amount = parseAmount(raw.amount ?? "");
+    const vat = parseAmount(raw.vatAmount ?? "");
+    const next: Errors = {};
+    if (!raw.description?.trim()) next.description = t("needDescription");
+    if (amount === null || Number.isNaN(amount) || amount <= 0) next.amount = t("needAmount");
+    if (vat !== null && (Number.isNaN(vat) || vat < 0 || (amount !== null && vat > amount))) next.vatAmount = t("vatTooHigh");
+    if (!raw.expenseDate) next.expenseDate = t("needDate");
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    onSubmit({
+      description: raw.description.trim(),
+      supplierName: raw.supplierName?.trim() || null,
+      category: raw.category as ExpenseCategory,
+      type,
+      amount: amount!,
+      vatAmount: vat,
+      currency: raw.currency,
+      expenseDate: raw.expenseDate,
+      dueDate: raw.dueDate || null,
+      paidAt: status === "PAID" ? raw.paidAt || null : null,
+      status,
+      paymentMethod: (raw.paymentMethod || null) as PaymentMethod | null,
+      invoiceNumber: raw.invoiceNumber?.trim() || null,
+      employeeName: type === "REIMBURSEMENT" ? raw.employeeName?.trim() || null : null,
+      notes: raw.notes?.trim() || null,
+    });
+  }
+
+  const err = (k: keyof Errors) =>
+    errors[k] ? (
+      <p id={`${k}-error`} className="text-xs text-danger">
+        {errors[k]}
+      </p>
+    ) : null;
+  const opt = <span className="font-normal text-muted-foreground"> · {t("optional")}</span>;
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="description">{t("fDescription")}</Label>
+        <Input
+          id="description"
+          name="description"
+          defaultValue={initial?.description}
+          placeholder={t("fDescriptionPh")}
+          maxLength={200}
+          aria-invalid={!!errors.description}
+          aria-describedby={errors.description ? "description-error" : undefined}
+          autoFocus
+        />
+        {err("description")}
+      </div>
+
+      <div className="grid grid-cols-[1fr_6.5rem] gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="amount">{t("fAmount")}</Label>
+          <Input
+            id="amount"
+            name="amount"
+            inputMode="decimal"
+            className="num"
+            defaultValue={initial ? String(initial.amount) : ""}
+            aria-invalid={!!errors.amount}
+            aria-describedby={errors.amount ? "amount-error" : undefined}
+          />
+          {err("amount")}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="currency">{t("fCurrency")}</Label>
+          <NativeSelect id="currency" name="currency" defaultValue={initial?.currency ?? "EUR"}>
+            {CURRENCIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </NativeSelect>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="vatAmount">
+            {t("fVat")}
+            {opt}
+          </Label>
+          <Input
+            id="vatAmount"
+            name="vatAmount"
+            inputMode="decimal"
+            className="num"
+            defaultValue={initial?.vatAmount != null ? String(initial.vatAmount) : ""}
+            aria-invalid={!!errors.vatAmount}
+            aria-describedby={errors.vatAmount ? "vatAmount-error" : undefined}
+          />
+          {err("vatAmount")}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="supplierName">
+            {t("fSupplier")}
+            {opt}
+          </Label>
+          <Input id="supplierName" name="supplierName" defaultValue={initial?.supplierName ?? ""} maxLength={120} />
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="category">{t("fCategory")}</Label>
+          <NativeSelect id="category" name="category" defaultValue={initial?.category ?? "OTHER"}>
+            {EXPENSE_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {tcat(c)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="type">{t("fType")}</Label>
+          <NativeSelect id="type" name="type" value={type} onChange={(e) => setType(e.target.value as ExpenseType)}>
+            {EXPENSE_TYPES.map((c) => (
+              <option key={c} value={c}>
+                {ttype(c)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      </div>
+
+      {type === "REIMBURSEMENT" && (
+        <div className="space-y-1.5">
+          <Label htmlFor="employeeName">{t("fEmployee")}</Label>
+          <Input id="employeeName" name="employeeName" defaultValue={initial?.employeeName ?? ""} maxLength={120} />
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="expenseDate">{t("fDate")}</Label>
+          <Input
+            id="expenseDate"
+            name="expenseDate"
+            type="date"
+            defaultValue={initial ? toInput(initial.expenseDate) : today()}
+            aria-invalid={!!errors.expenseDate}
+            aria-describedby={errors.expenseDate ? "expenseDate-error" : undefined}
+          />
+          {err("expenseDate")}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="status">{t("fStatus")}</Label>
+          <NativeSelect id="status" name="status" value={status} onChange={(e) => setStatus(e.target.value as ExpenseStatus)}>
+            {EXPENSE_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {tstatus(s)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {status === "PAID" ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="paidAt">
+              {t("fPaidAt")}
+              {opt}
+            </Label>
+            <Input id="paidAt" name="paidAt" type="date" defaultValue={toInput(initial?.paidAt)} />
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <Label htmlFor="dueDate">
+              {t("fDue")}
+              {opt}
+            </Label>
+            <Input id="dueDate" name="dueDate" type="date" defaultValue={toInput(initial?.dueDate)} />
+          </div>
+        )}
+        <div className="space-y-1.5">
+          <Label htmlFor="paymentMethod">
+            {t("fMethod")}
+            {opt}
+          </Label>
+          <NativeSelect id="paymentMethod" name="paymentMethod" defaultValue={initial?.paymentMethod ?? ""}>
+            <option value="">{t("fNone")}</option>
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m} value={m}>
+                {tmethod(m)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      </div>
+      {/* A paid expense keeps its due date when edited. */}
+      {status === "PAID" && <input type="hidden" name="dueDate" value={toInput(initial?.dueDate)} />}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="invoiceNumber">
+          {t("fInvoice")}
+          {opt}
+        </Label>
+        <Input id="invoiceNumber" name="invoiceNumber" defaultValue={initial?.invoiceNumber ?? ""} maxLength={60} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="notes">
+          {t("fNotes")}
+          {opt}
+        </Label>
+        <Textarea id="notes" name="notes" defaultValue={initial?.notes ?? ""} maxLength={2000} rows={3} />
+      </div>
+
+      <div className="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? t("saving") : t("save")}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, CalendarClock, CreditCard, Inbox, Lock } from "lucide-react";
+import { ArrowRight, CalendarClock, CreditCard, Inbox, Lock, Receipt } from "lucide-react";
 import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { WelcomeBanner } from "@/components/dashboard/welcome";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,9 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const { welcome } = await searchParams;
   const caller = await api();
-  const [o, org, t, f] = await Promise.all([
+  const [o, org, expenses, t, f] = await Promise.all([
     caller.organization.overview(),
     caller.organization.current(),
+    caller.expense.summary(),
     getTranslations("dashboard"),
     getFormat(),
   ]);
@@ -118,6 +119,37 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           warn={o.renewals7 > 0}
         />
       </div>
+
+      {/* One-off and running costs: shown apart, so the SaaS run-rate above stays a run-rate. */}
+      <Link href="/expenses" className="group block">
+        <Card className="transition-shadow group-hover:shadow-md">
+          <CardContent className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <Receipt className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">{t("otherExpenses")}</p>
+              <p className="text-xs text-muted-foreground">
+                {expenses.total === 0
+                  ? t("otherExpensesEmpty")
+                  : [
+                      t("otherExpensesToPay", { amount: f.money(expenses.toPay, expenses.currency) }),
+                      expenses.overdue.count > 0 ? t("otherExpensesOverdue", { count: expenses.overdue.count }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+              </p>
+            </div>
+            {expenses.total > 0 ? (
+              <p className="num text-2xl font-semibold tracking-tight">{f.money(expenses.thisMonth, expenses.currency)}</p>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-sm text-primary">
+                {t("otherExpensesLink")} <ArrowRight className="size-4" />
+              </span>
+            )}
+          </CardContent>
+        </Card>
+      </Link>
 
       <Card>
         <CardHeader>

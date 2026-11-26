@@ -41,6 +41,7 @@ model Organization {
   emailConnections EmailConnection[]
   reports          Report[]
   invitations      Invitation[]
+  expenses         Expense[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -69,6 +70,7 @@ model Member {
   ownedSubscriptions SaasSubscription[] @relation("SubscriptionOwner")
   auditLogs          AuditLog[]
   invitationsSent    Invitation[]
+  expensesCreated    Expense[]          @relation("ExpenseCreator")
 
   @@unique([clerkUserId, organizationId])
   @@index([organizationId])
@@ -390,4 +392,84 @@ enum ReportType {
   QUARTERLY_REVIEW
   ANNUAL_REVIEW
   AUDIT_CHECKLIST
+}
+
+// A business expense that isn't a SaaS subscription: rent, utilities, travel,
+// equipment, a consultant's invoice, a reimbursed lunch. Subscriptions stay in
+// SaasSubscription so a monthly tool is never counted twice.
+model Expense {
+  id             String               @id @default(cuid())
+  organizationId String
+  description    String
+  /// Free text until suppliers get their own table.
+  supplierName   String?
+  category       ExpenseCategory      @default(OTHER)
+  type           ExpenseType          @default(ONE_TIME)
+  /// Gross amount, VAT included.
+  amount         Decimal              @db.Decimal(12, 2)
+  vatAmount      Decimal?             @db.Decimal(12, 2)
+  currency       String               @default("EUR")
+  expenseDate    DateTime             @db.Date
+  dueDate        DateTime?            @db.Date
+  paidAt         DateTime?            @db.Date
+  /// "Overdue" is not stored: it is an open status with a due date in the past.
+  status         ExpenseStatus        @default(PLANNED)
+  paymentMethod  ExpensePaymentMethod?
+  invoiceNumber  String?
+  /// Who to reimburse, for type REIMBURSEMENT.
+  employeeName   String?
+  notes          String?
+  createdById    String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  /// Deleted expenses stay for the audit trail and can be restored.
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    Member?      @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, expenseDate])
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+enum ExpenseCategory {
+  RENT
+  UTILITIES
+  TRAVEL
+  MEALS
+  SUPPLIES
+  EQUIPMENT
+  SERVICES
+  MARKETING
+  INSURANCE
+  TAXES
+  PAYROLL
+  OTHER
+}
+
+enum ExpenseType {
+  ONE_TIME
+  PURCHASE
+  OPERATIONAL
+  REIMBURSEMENT
+  OTHER
+}
+
+enum ExpenseStatus {
+  PLANNED
+  INVOICED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum ExpensePaymentMethod {
+  BANK_TRANSFER
+  CREDIT_CARD
+  DEBIT_CARD
+  CASH
+  CHECK
+  PAYPAL
+  OTHER
 }

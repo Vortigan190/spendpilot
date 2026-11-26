@@ -5,6 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type BillingCycle, type SubscriptionStatus } from "../src/generated/prisma/client";
 import { DEFAULT_CATEGORIES, lookupVendor, logoUrlFor } from "../src/server/lib/constants";
 import { LOCAL_DATABASE_URL } from "../src/server/lib/env";
+import { seedDemoExpenses } from "./demo-expenses";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? LOCAL_DATABASE_URL }),
@@ -147,8 +148,9 @@ async function main() {
     });
   }
 
+  const expenses = await seedDemoExpenses(db, org.id, null);
   const count = await db.saasSubscription.count({ where: { organizationId: org.id } });
-  console.log(`Seeded Acme Corp: ${Object.keys(members).length} members, ${count} subscriptions.`);
+  console.log(`Seeded Acme Corp: ${Object.keys(members).length} members, ${count} subscriptions, ${expenses} expenses.`);
 }
 
 main()
