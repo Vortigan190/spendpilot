@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import { enUS, itIT } from "@clerk/localizations";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -49,8 +50,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
   // Clerk wraps the app only in Clerk mode: in demo mode there are no keys for it.
+  // Its sign-in and sign-up boxes speak the site's language, not Clerk's default English.
   return process.env.AUTH_MODE === "clerk" ? (
-    <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/">
+    <ClerkProvider
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      afterSignOutUrl="/"
+      localization={locale === "it" ? itIT : enUS}
+    >
       {page}
     </ClerkProvider>
   ) : (
