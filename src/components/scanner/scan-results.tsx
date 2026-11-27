@@ -25,7 +25,7 @@ function ConfidenceBadge({ value }: { value: number | null }) {
         : ["confLow", "bg-muted text-muted-foreground"];
   return (
     <span
-      className={cn("rounded-full px-2 py-0.5 text-xs font-medium", style)}
+      className={cn("stamp", style)}
       title={t("confTitle", { percent: Math.round(v * 100) })}
     >
       {t(key)}
@@ -75,7 +75,7 @@ export function ScanResults({ pending, canEdit }: { pending: SubscriptionDTO[]; 
     });
 
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="panel">
       <div className="border-b p-5">
         <p className="text-lg font-semibold">
           {t.rich("foundTotal", {

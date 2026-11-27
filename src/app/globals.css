@@ -4,7 +4,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* SpendPilot design system (spec §3.1) */
+/*
+ * SpendPilot design system: "carta valori".
+ * The look of official money documents: ink navy, cool paper, the blue of
+ * Italian institutions, fine guilloché line work, and a news serif for titles
+ * and headline figures. Semantic colours are deep enough to be read as text.
+ */
 
 @theme inline {
   --color-background: var(--background);
@@ -12,6 +17,7 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains);
   --font-heading: var(--font-inter);
+  --font-display: var(--font-newsreader), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -19,6 +25,7 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -45,91 +52,115 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-brass: var(--brass);
+  --shadow-paper: var(--paper-shadow);
+  --shadow-raised: var(--raised-shadow);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-xl: calc(var(--radius) * 1.25);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-  --background: #fafafa;
-  --foreground: #111827;
+  /* Paper and ink */
+  --background: #f5f6f8;
+  --foreground: #0f1a2e;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #0f1a2e;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #6366f1;
+  --popover-foreground: #0f1a2e;
+  /* Blu Savoia, inked: the one interactive colour */
+  --primary: #3046b4;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --accent: #eef2ff;
-  --accent-foreground: #4338ca;
-  --destructive: #ef4444;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #a5b4fc;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --chart-1: #6366f1;
-  --chart-2: #10b981;
-  --chart-3: #f59e0b;
-  --chart-4: #ec4899;
-  --chart-5: #0ea5e9;
-  /* Forecast colour from the spec's design system. */
-  --forecast: #8b5cf6;
-  --radius: 0.625rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #111827;
-  --sidebar-primary: #6366f1;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef2ff;
-  --sidebar-accent-foreground: #4338ca;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #a5b4fc;
+  --secondary: #eef0f4;
+  --secondary-foreground: #0f1a2e;
+  --muted: #eef0f4;
+  --muted-foreground: #5a6478;
+  --accent: #eceffa;
+  --accent-foreground: #24389a;
+  --destructive: #c93a2e;
+  --border: #e1e4ea;
+  --input: #d6dae3;
+  --ring: #97a5e6;
+  /* Status: bosco, ambra, ceralacca */
+  --success: #0b7f56;
+  --warning: #b86e00;
+  --danger: #c93a2e;
+  /* Charts: validated for colour-blind separation in this order (dataviz checks) */
+  --chart-1: #3046b4;
+  --chart-2: #1b9e77;
+  --chart-3: #c47f06;
+  --chart-4: #c2477f;
+  --chart-5: #2a8fd0;
+  --forecast: #7a63d9;
+  /* Dark "ink" surfaces (sidebar, statement cards) and their brass line work */
+  --ink: #0f1a2e;
+  --ink-foreground: #eef1f7;
+  --ink-muted: #9aa5ba;
+  --brass: #c2a468;
+  --radius: 0.5rem;
+  --paper-shadow: 0 1px 0 rgb(15 26 46 / 0.03), 0 1px 2px rgb(15 26 46 / 0.05);
+  --raised-shadow: 0 1px 0 rgb(15 26 46 / 0.04), 0 8px 24px -8px rgb(15 26 46 / 0.14);
+  --sidebar: #0f1a2e;
+  --sidebar-foreground: #c9d1e0;
+  --sidebar-muted: #7f8ba3;
+  --sidebar-primary: #c2a468;
+  --sidebar-primary-foreground: #0f1a2e;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.09);
+  --sidebar-ring: #97a5e6;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --primary: #818cf8;
-  --primary-foreground: #0f172a;
-  --secondary: #334155;
-  --secondary-foreground: #f1f5f9;
-  --muted: #273449;
-  --muted-foreground: #94a3b8;
-  --accent: #312e81;
-  --accent-foreground: #e0e7ff;
-  --destructive: #f87171;
-  --border: #334155;
-  --input: #334155;
-  --ring: #6366f1;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --chart-1: #818cf8;
-  --chart-2: #34d399;
-  --chart-3: #fbbf24;
-  --chart-4: #f472b6;
-  --chart-5: #38bdf8;
-  --forecast: #a78bfa;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #818cf8;
-  --sidebar-primary-foreground: #0f172a;
-  --sidebar-accent: #312e81;
-  --sidebar-accent-foreground: #e0e7ff;
-  --sidebar-border: #334155;
-  --sidebar-ring: #6366f1;
+  --background: #0a111e;
+  --foreground: #e8ecf4;
+  --card: #121b2d;
+  --card-foreground: #e8ecf4;
+  --popover: #162036;
+  --popover-foreground: #e8ecf4;
+  --primary: #8ea1fa;
+  --primary-foreground: #0a111e;
+  --secondary: #1d2840;
+  --secondary-foreground: #e8ecf4;
+  --muted: #19233a;
+  --muted-foreground: #97a3b8;
+  --accent: #1c2852;
+  --accent-foreground: #cdd6ff;
+  --destructive: #f0766a;
+  --border: #232f49;
+  --input: #2c3956;
+  --ring: #5b74e6;
+  --success: #3cc08c;
+  --warning: #e0a53a;
+  --danger: #f0766a;
+  --chart-1: #5b74e6;
+  --chart-2: #1fa37a;
+  --chart-3: #c08410;
+  --chart-4: #d55c8e;
+  --chart-5: #2b9cd6;
+  --forecast: #8c7ae6;
+  --ink: #070c16;
+  --ink-foreground: #e8ecf4;
+  --ink-muted: #8793ab;
+  --brass: #c9ab6e;
+  --paper-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
+  --raised-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --sidebar: #070c16;
+  --sidebar-foreground: #c3ccdc;
+  --sidebar-muted: #77839b;
+  --sidebar-primary: #c9ab6e;
+  --sidebar-primary-foreground: #070c16;
+  --sidebar-accent: rgb(255 255 255 / 0.07);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #5b74e6;
 }
 
 @layer base {
@@ -141,7 +172,85 @@
   }
   html {
     @apply font-sans;
+    text-rendering: optimizeLegibility;
   }
+  /* Page titles are set in the display serif, with figures that sit on the baseline. */
+  h1 {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.012em;
+  }
+  /* Columns of figures line up everywhere, not only where someone remembered. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+}
+
+/* Financial figures: the text face, with digits of equal width so columns line up. */
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A headline figure: the display serif, as on a statement or a banknote. */
+@utility figure {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Small capitals for labels above a title or a figure. */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* A status, stamped: small capitals in a hairline box of the status colour. */
+@utility stamp {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.65625rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 20%, transparent);
+}
+
+/* A sheet of paper on the desk: every card in the app. */
+@utility panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: var(--paper-shadow);
+}
+
+/*
+ * Guilloché: the engraved line work of banknotes. The drawings live in
+ * public/patterns (scripts/make-guilloche.mjs) and are used as masks, so they
+ * take the element's text colour: `text-primary/20 guilloche-rosette`.
+ */
+@utility guilloche-rosette {
+  background-color: currentColor;
+  mask: url("/patterns/rosette.svg") center / contain no-repeat;
+}
+
+@utility guilloche-band {
+  background-color: currentColor;
+  mask: url("/patterns/band.svg") left center / auto 100% repeat-x;
+}
+
+@utility guilloche-field {
+  background-color: currentColor;
+  mask: url("/patterns/field.svg") 0 0 / 240px 120px repeat;
 }
 
 /* Landing receipt: torn bottom edge + lines feeding out of the printer. */
@@ -186,11 +295,4 @@
   to {
     transform: translateX(300%);
   }
-}
-
-/* Financial figures: monospace, tabular, so columns line up. */
-@utility num {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "zero" 0;
 }

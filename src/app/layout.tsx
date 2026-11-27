@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { enUS, itIT } from "@clerk/localizations";
 import { Analytics } from "@vercel/analytics/next";
@@ -13,6 +13,13 @@ import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+// Display serif for titles and headline figures; the optical-size axis keeps it crisp from 20px to 72px.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing");
@@ -35,7 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrains.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
@@ -57,6 +64,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       signUpUrl="/sign-up"
       afterSignOutUrl="/"
       localization={locale === "it" ? itIT : enUS}
+      // Clerk's own boxes in the site's blue and corner radius.
+      appearance={{ variables: { colorPrimary: "#3046b4", borderRadius: "0.5rem" } }}
     >
       {page}
     </ClerkProvider>

@@ -49,9 +49,9 @@ export function ImportPreview({
         </label>
       </div>
 
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className="overflow-hidden panel">
         <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+          <thead className="border-b bg-muted/50 text-left text-[10.5px] tracking-[0.07em] text-muted-foreground uppercase">
             <tr>
               <th scope="col" className="w-10 px-3 py-2.5">
                 <Checkbox checked={allOn} onCheckedChange={(v) => onToggleAll(!!v)} aria-label={t("selectAll")} />
@@ -129,5 +129,5 @@ const TONE = {
 };
 
 function Chip({ tone, children }: { tone: keyof typeof TONE; children: React.ReactNode }) {
-  return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", TONE[tone])}>{children}</span>;
+  return <span className={cn("stamp", TONE[tone])}>{children}</span>;
 }

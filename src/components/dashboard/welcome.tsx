@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PartyPopper, X } from "lucide-react";
 
-const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#0ea5e9"];
+const COLORS = ["#3046b4", "#1b9e77", "#c47f06", "#c2477f", "#2a8fd0"];
 
 /** One short burst of confetti (canvas, no library). Skipped with reduced motion. */
 function Confetti() {

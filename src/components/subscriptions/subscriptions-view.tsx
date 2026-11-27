@@ -130,7 +130,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("shown", { count: rows.length })} ·{" "}
             {t.rich("activeMonthly", {
@@ -172,7 +172,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       )}
 
       {canEdit && ids.length > 0 && (
-        <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2 shadow-md">
+        <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 panel px-3 py-2 shadow-md">
           <span className="mr-auto text-sm font-medium">{t("selected", { count: ids.length })}</span>
           {can("teamOwnership") && (
             <NativeSelect

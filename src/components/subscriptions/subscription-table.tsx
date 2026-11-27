@@ -34,9 +34,9 @@ export function SubscriptionTable(p: Props) {
   const f = useFormat();
   const allSelected = p.rows.length > 0 && p.rows.every((r) => p.selected.has(r.id));
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto panel">
       <table className="w-full min-w-[760px] text-sm">
-        <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/50 text-left text-[10.5px] tracking-[0.07em] text-muted-foreground uppercase">
           <tr>
             {p.canEdit && (
               <th className="w-10 px-3 py-2.5">
@@ -145,12 +145,12 @@ export function SubscriptionCards({ rows }: { rows: SubscriptionDTO[] }) {
   const tcs = useTranslations("cycleShort");
   const f = useFormat();
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((s) => (
         <li key={s.id}>
           <Link
             href={`/subscriptions/${s.id}`}
-            className="block h-full rounded-xl border bg-card p-4 transition-shadow hover:shadow-md"
+            className="block h-full panel p-4 transition-shadow hover:shadow-md"
           >
             <div className="flex items-start gap-3">
               <SubscriptionLogo name={s.name} logoUrl={s.logoUrl} className="size-10" />
@@ -160,9 +160,9 @@ export function SubscriptionCards({ rows }: { rows: SubscriptionDTO[] }) {
               </div>
               <StatusBadge status={s.status} />
             </div>
-            <div className="mt-4 flex items-end justify-between">
-              <p>
-                <span className="num text-lg font-semibold">{f.money(s.amount, s.currency, { cents: true })}</span>
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+              <p className="whitespace-nowrap">
+                <span className="figure text-xl font-medium">{f.money(s.amount, s.currency, { cents: true })}</span>
                 <span className="text-xs text-muted-foreground">{tcs(s.billingCycle)}</span>
               </p>
               <p className={cn("text-xs", renewalClass(s.nextRenewalDate))}>

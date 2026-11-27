@@ -99,7 +99,7 @@ export function OnboardingWizard() {
                 href="/api/scanner/connect"
                 aria-disabled={!scanner.data.googleConfigured}
                 className={cn(
-                  "flex flex-col gap-2 rounded-xl border bg-card p-5 transition-colors hover:border-primary/40",
+                  "flex flex-col gap-2 panel p-5 transition-colors hover:border-primary/40",
                   !scanner.data.googleConfigured && "pointer-events-none opacity-50",
                 )}
               >
@@ -113,7 +113,7 @@ export function OnboardingWizard() {
                 <button
                   type="button"
                   onClick={() => connectDemo.mutate()}
-                  className="flex flex-col gap-2 rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/40"
+                  className="flex flex-col gap-2 panel p-5 text-left transition-colors hover:border-primary/40"
                 >
                   <Inbox className="size-5 text-primary" />
                   <span className="font-medium">{t("sampleTitle")}</span>
@@ -122,7 +122,7 @@ export function OnboardingWizard() {
               )}
             </div>
           ) : (
-            <div className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3 panel p-5 sm:flex-row sm:items-center">
               <Lock className="size-5 shrink-0 text-muted-foreground" />
               <p className="flex-1 text-sm">
                 {t("lockedScanner")}
@@ -169,7 +169,7 @@ export function OnboardingWizard() {
           {PLAN_LIMITS[plan].users > 1 ? (
             <InvitePanel myRole={org.data.me.role} />
           ) : (
-            <p className="rounded-xl border bg-card p-5 text-sm text-muted-foreground">
+            <p className="panel p-5 text-sm text-muted-foreground">
               {t("onePerson", { plan: planName(plan), users: PLAN_LIMITS.STARTER.users })}
             </p>
           )}

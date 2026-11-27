@@ -6,16 +6,16 @@ import { translatorFor } from "@/i18n/messages";
 import type { MonthlyReport } from "./monthly";
 
 const C = {
-  ink: "#111827",
-  muted: "#6b7280",
-  line: "#e5e7eb",
-  soft: "#f3f4f6",
-  primary: "#6366f1",
-  green: "#10b981",
-  forecast: "#8b5cf6",
-  ok: "#059669",
+  ink: "#0f1a2e",
+  muted: "#5a6478",
+  line: "#e1e4ea",
+  soft: "#eef0f4",
+  primary: "#3046b4",
+  green: "#1b9e77",
+  forecast: "#7a63d9",
+  ok: "#0b7f56",
   warning: "#b45309",
-  over: "#dc2626",
+  over: "#c93a2e",
 };
 
 const s = StyleSheet.create({
@@ -96,7 +96,7 @@ function ReportDocument({ r, locale }: { r: MonthlyReport; locale: Locale }) {
                 <View key={m.month} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
                   <Text style={{ fontSize: 7.5, color: C.muted, marginBottom: 2 }}>{total ? clean(f.money(total, r.currency, { compact: true })) : ""}</Text>
                   <View style={{ width: "70%", height: (m.expenses / max) * 96, backgroundColor: C.green }} />
-                  <View style={{ width: "70%", height: (m.subscriptions / max) * 96, backgroundColor: m.month === r.period ? C.primary : "#a5b4fc" }} />
+                  <View style={{ width: "70%", height: (m.subscriptions / max) * 96, backgroundColor: m.month === r.period ? C.primary : "#97a5e6" }} />
                 </View>
               );
             })}

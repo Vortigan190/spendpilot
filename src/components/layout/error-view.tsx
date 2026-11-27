@@ -17,10 +17,10 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("brokeTitle")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("brokeTitle")}</h1>
       <p className="mt-3 text-muted-foreground">
         {digest
-          ? t.rich("brokeRef", { ref: () => <code className="num text-foreground">{digest}</code> })
+          ? t.rich("brokeRef", { ref: () => <code className="font-mono text-[0.9em] text-foreground">{digest}</code> })
           : t("brokeBody")}
       </p>
       <Button className="mt-6" onClick={() => retry()}>

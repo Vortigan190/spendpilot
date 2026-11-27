@@ -26,7 +26,7 @@ const STATUS_TONE: Record<ShownStatus, string> = {
 export function ExpenseStatusBadge({ status }: { status: ShownStatus }) {
   const t = useTranslations("expenseStatus");
   return (
-    <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", STATUS_TONE[status])}>
+    <span className={cn("stamp", STATUS_TONE[status])}>
       {t(status)}
     </span>
   );
@@ -51,9 +51,9 @@ export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onEdit, on
   const f = useFormat();
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden panel">
       <table className="w-full text-sm">
-        <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/50 text-left text-[10.5px] tracking-[0.07em] text-muted-foreground uppercase">
           <tr>
             <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
               {t("colDate")}

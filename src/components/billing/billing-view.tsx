@@ -81,7 +81,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -101,7 +101,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
       {!onSale && <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">{t("closed")}</p>}
 
       {/* Current plan */}
-      <section className="rounded-xl border bg-card p-5" aria-labelledby="current-h">
+      <section className="panel p-5" aria-labelledby="current-h">
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
             <CreditCard className="size-5" />
@@ -180,7 +180,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
               <li
                 key={p.key}
                 className={cn(
-                  "flex flex-col rounded-xl border bg-card p-5",
+                  "flex flex-col panel p-5",
                   isCurrent && "border-primary",
                   highlight === p.key && !isCurrent && "ring-3 ring-ring/40",
                 )}
@@ -188,7 +188,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
                 <div className="flex items-baseline justify-between">
                   <h3 className="font-semibold">{p.name}</h3>
                   <p>
-                    <span className="num text-xl font-semibold">
+                    <span className="figure text-2xl font-medium">
                       {f.money(perMonth, CURRENCY, { cents: perMonth % 1 !== 0 })}
                     </span>
                     <span className="text-xs text-muted-foreground">{tp("perMonth")}</span>
@@ -238,7 +238,7 @@ function UltraNote() {
   const t = useTranslations("billing");
   const href = ultraContactHref();
   return (
-    <p className="rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+    <p className="panel px-4 py-3 text-sm text-muted-foreground">
       {t.rich("ultraNote", { b: (c) => <span className="font-medium text-foreground">{c}</span> })}{" "}
       {href ? (
         <a href={href} className="font-medium text-primary underline-offset-4 hover:underline">

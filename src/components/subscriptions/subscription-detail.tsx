@@ -105,7 +105,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
         <SubscriptionLogo name={s.name} logoUrl={s.logoUrl} className="size-14 rounded-xl [&_img]:size-8" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{s.name}</h1>
+            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{s.name}</h1>
             <StatusBadge status={s.status} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">

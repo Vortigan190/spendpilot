@@ -107,7 +107,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 panel p-5 sm:flex-row sm:items-center">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           <FileSpreadsheet className="size-4" />
         </span>
@@ -137,7 +137,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
       </div>
 
       {result && (
-        <div className="rounded-xl border bg-card">
+        <div className="panel">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
             <p className="text-sm font-medium">{t("resultCount", { found: result.found.length, lines: result.charges })}</p>
             <p className="text-xs text-muted-foreground">

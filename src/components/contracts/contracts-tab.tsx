@@ -125,7 +125,7 @@ export function ContractsTab() {
             ].map(([label, value], i) => (
               <div key={i} className="min-w-0 bg-card p-3 sm:p-4">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className={cn("num mt-1 text-lg font-semibold sm:text-2xl", i === 2 && due > 0 && "text-amber-700 dark:text-warning")}>
+                <dd className={cn("figure mt-1 text-xl font-medium sm:text-[1.7rem]", i === 2 && due > 0 && "text-amber-700 dark:text-warning")}>
                   {value}
                 </dd>
               </div>
@@ -137,7 +137,7 @@ export function ContractsTab() {
               const term = c.term;
               const renews = c.autoRenew && !c.cancelledAt;
               return (
-                <li key={c.id} className="rounded-xl border bg-card p-4">
+                <li key={c.id} className="panel p-4">
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
@@ -148,7 +148,7 @@ export function ContractsTab() {
                         {[c.supplierName, tcat(c.category), c.departmentName].filter(Boolean).join(" · ")}
                       </p>
                     </div>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[term.state])}>
+                    <span className={cn("stamp shrink-0", TONE[term.state])}>
                       {t(`state_${term.state}`)}
                     </span>
                     {canManage && (

@@ -36,7 +36,7 @@ export function SpendChart({ data, currency }: { data: Point[]; currency: string
             width={56}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 12, fontFamily: "var(--font-jetbrains)" }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             tickFormatter={(v: number) => f.money(v, currency, { compact: true })}
           />
           <Tooltip

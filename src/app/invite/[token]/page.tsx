@@ -42,7 +42,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
         <Link href="/" className="mb-10 flex justify-center">
           <Logo className="text-lg" />
         </Link>
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="panel p-6 shadow-sm">
           {!invite ? (
             <>
               <h1 className="text-xl font-semibold">{t("deadTitle")}</h1>

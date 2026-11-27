@@ -45,7 +45,7 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
   );
 
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y panel">
       {invoices.map((inv) => {
         const Icon = inv.mimeType === "application/pdf" ? FileText : ImageIcon;
         const href = `/api/invoices/${inv.id}/file`;

@@ -35,7 +35,7 @@ export function PricingCards({ renderCta }: PricingCardsProps) {
   return (
     <div>
       <div className="flex justify-center">
-        <div role="group" aria-label={t("billingPeriod")} className="inline-flex rounded-full border bg-card p-1 text-sm">
+        <div role="group" aria-label={t("billingPeriod")} className="inline-flex rounded-full border bg-card p-1 text-sm shadow-paper">
           {[
             { value: false, label: t("monthly") },
             { value: true, label: t("annual"), note: t("twoMonthsFree") },
@@ -47,48 +47,32 @@ export function PricingCards({ renderCta }: PricingCardsProps) {
               onClick={() => setAnnual(o.value)}
               className={cn(
                 "rounded-full px-4 py-1.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                annual === o.value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                annual === o.value ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {o.label}
-              {o.note && (
-                <span className={cn("ml-1.5 text-xs", annual === o.value ? "opacity-70" : "text-primary")}>{o.note}</span>
-              )}
+              {o.note && <span className={cn("ml-1.5 text-xs", annual === o.value ? "text-brass" : "text-primary")}>{o.note}</span>}
             </button>
           ))}
         </div>
       </div>
 
-      <ul className="mt-10 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <ul className="mt-10 grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p) => {
           const perMonth = annual ? p.annual / 12 : p.monthly;
           return (
-            <li
-              key={p.key}
-              className={cn(
-                "relative flex h-full flex-col rounded-2xl border bg-card p-6",
-                p.featured && "border-primary shadow-[0_12px_32px_-12px_color-mix(in_oklab,var(--primary)_45%,transparent)]",
-              )}
-            >
+            <li key={p.key} className={cn("panel relative flex h-full flex-col p-6", p.featured && "border-primary shadow-raised ring-1 ring-primary")}>
               {p.featured && (
-                <span className="absolute -top-3 left-6 rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium text-primary-foreground">
-                  {t("mostTeams")}
-                </span>
+                <span className="eyebrow absolute -top-2.5 left-6 rounded-[5px] bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">{t("mostTeams")}</span>
               )}
-              <h3 className="text-lg font-semibold">{p.name}</h3>
+              <h3 className="font-display text-2xl font-medium">{p.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{t(p.blurb)}</p>
-              <p className="mt-6 flex items-baseline gap-1">
-                <span className="num text-4xl font-semibold tracking-tight">
-                  {f.money(perMonth, CURRENCY, { cents: perMonth % 1 !== 0 })}
-                </span>
+              <p className="mt-6 flex items-baseline gap-1.5">
+                <span className="figure text-5xl font-medium">{f.money(perMonth, CURRENCY, { cents: perMonth % 1 !== 0 })}</span>
                 <span className="text-sm text-muted-foreground">{t("perMonth")}</span>
               </p>
-              <p className="num mt-1 h-5 text-xs text-muted-foreground">
-                {annual
-                  ? t("billedYearly", { amount: f.money(p.annual, CURRENCY) })
-                  : p.key === "SOLO"
-                    ? t("forOnePerson")
-                    : t("flatNotPerSeat")}
+              <p className="mt-1.5 h-5 text-xs text-muted-foreground">
+                {annual ? t("billedYearly", { amount: f.money(p.annual, CURRENCY) }) : p.key === "SOLO" ? t("forOnePerson") : t("flatNotPerSeat")}
               </p>
 
               {renderCta ? (
@@ -104,36 +88,38 @@ export function PricingCards({ renderCta }: PricingCardsProps) {
           );
         })}
 
-        <li className="relative flex h-full flex-col rounded-2xl border border-dashed bg-card p-6">
-          <h3 className="text-lg font-semibold">{ULTRA.name}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{t(ULTRA.blurb)}</p>
-          <p className="mt-6 flex items-baseline gap-1">
-            <span className="text-4xl font-semibold tracking-tight">{t("custom")}</span>
+        <li className="relative flex h-full flex-col overflow-hidden rounded-xl bg-ink p-6 text-ink-foreground shadow-paper">
+          <div aria-hidden className="guilloche-rosette pointer-events-none absolute -top-24 -right-24 size-72 text-brass/25" />
+          <h3 className="relative font-display text-2xl font-medium">{ULTRA.name}</h3>
+          <p className="relative mt-1 text-sm text-ink-muted">{t(ULTRA.blurb)}</p>
+          <p className="relative mt-6 flex items-baseline gap-1">
+            <span className="figure text-[2.6rem] leading-[1.15] font-medium">{t("custom")}</span>
           </p>
-          <p className="mt-1 h-5 text-xs text-muted-foreground">{t("annualContract")}</p>
+          <p className="relative mt-1.5 h-5 text-xs text-ink-muted">{t("annualContract")}</p>
           {ultraHref ? (
-            <a href={ultraHref} className={ctaClass()}>
+            <a
+              href={ultraHref}
+              className="relative mt-6 flex h-10 items-center justify-center rounded-lg bg-white text-sm font-medium text-[#0f1a2e] outline-none transition-colors hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/50"
+            >
               {t(ULTRA.cta)}
             </a>
           ) : (
-            <p className="mt-6 flex h-10 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-              {t("contactSoon")}
-            </p>
+            <p className="relative mt-6 flex h-10 items-center justify-center rounded-lg border border-dashed border-white/25 text-sm text-ink-muted">{t("contactSoon")}</p>
           )}
-          <Features limits={[...ULTRA.limits]} features={[...ULTRA.features]} />
+          <Features limits={[...ULTRA.limits]} features={[...ULTRA.features]} tone="ink" />
         </li>
       </ul>
     </div>
   );
 }
 
-function Features({ limits, features }: { limits: string[]; features: string[] }) {
+function Features({ limits, features, tone = "paper" }: { limits: string[]; features: string[]; tone?: "paper" | "ink" }) {
   const t = useTranslations("plans");
   return (
-    <ul className="mt-6 space-y-2.5 border-t pt-6 text-sm">
+    <ul className={cn("relative mt-6 space-y-2.5 border-t pt-6 text-sm", tone === "ink" && "border-white/10")}>
       {[...limits, ...features].map((key, i) => (
         <li key={key} className={cn("flex gap-2.5", i < limits.length && "font-medium")}>
-          <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+          <Check className={cn("mt-0.5 size-4 shrink-0", tone === "ink" ? "text-brass" : "text-primary")} aria-hidden />
           {t(key)}
         </li>
       ))}

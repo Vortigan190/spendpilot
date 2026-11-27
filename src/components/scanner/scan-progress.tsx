@@ -15,7 +15,7 @@ export function ScanProgress() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <div role="status" aria-live="polite" className="rounded-xl border bg-card p-5">
+    <div role="status" aria-live="polite" className="panel p-5">
       <div className="flex items-center gap-3 text-sm font-medium">
         <Loader2 className="size-4 animate-spin text-primary" />
         {t(STEPS[step])}

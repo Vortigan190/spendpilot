@@ -32,13 +32,13 @@ export default async function MemberToolsPage({ params }: PageProps<"/team/[memb
           {initials(who)}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold">{isMe ? t("yourTools") : t("theirTools", { name: who })}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{isMe ? t("yourTools") : t("theirTools", { name: who })}</h1>
           <p className="text-sm text-muted-foreground">
             {t("memberLine", { role: tr(member.role), email: member.email, date: f.day(member.createdAt, true) })}
           </p>
         </div>
         <div className="text-right">
-          <p className="num text-2xl font-semibold">{f.money(monthly, dominantCurrency(subscriptions))}</p>
+          <p className="figure text-[1.7rem] font-medium">{f.money(monthly, dominantCurrency(subscriptions))}</p>
           <p className="text-xs text-muted-foreground">{t("aMonthAcross", { count: subscriptions.length })}</p>
         </div>
       </div>

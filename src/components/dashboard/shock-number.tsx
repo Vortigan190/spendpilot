@@ -12,15 +12,22 @@ interface ShockNumberProps {
   annual: number;
   mom: number | null;
   currency: string;
+  /** What the last twelve months of cancellations no longer cost a year. */
+  savings: { yearly: number; count: number };
 }
 
-/** "The number you've been avoiding": big, centered, counts up on load. */
-export function ShockNumber({ monthly, annual, mom, currency }: ShockNumberProps) {
+/**
+ * The headline of the dashboard, set like the face of a statement: what the
+ * software costs a month, in ink, over a guilloché rosette. The figure counts
+ * up once on load.
+ */
+export function ShockNumber({ monthly, annual, mom, currency, savings }: ShockNumberProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const f = useFormat();
   const reduce = useReducedMotion();
-  const value = useMotionValue(reduce ? monthly : 0);
+  // Starts at 0 on the server and in the browser alike, so the two renders match.
+  const value = useMotionValue(0);
   const text = useTransform(value, (v) => f.money(Math.round(v), currency));
 
   useEffect(() => {
@@ -28,44 +35,51 @@ export function ShockNumber({ monthly, annual, mom, currency }: ShockNumberProps
       value.set(monthly);
       return;
     }
-    const controls = animate(value, monthly, { duration: 1.4, ease: [0.16, 1, 0.3, 1] });
+    const controls = animate(value, monthly, { duration: 1.1, ease: [0.16, 1, 0.3, 1] });
     return () => controls.stop();
   }, [monthly, reduce, value]);
 
   const up = (mom ?? 0) > 0;
 
   return (
-    <section
-      aria-label={t("shockAria")}
-      className="relative overflow-hidden rounded-2xl border bg-card px-6 py-10 text-center shadow-sm"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent)]"
-      />
-      <p className="relative text-sm text-muted-foreground">{t("shockLabel")}</p>
-      <p className="relative mt-2 flex items-baseline justify-center gap-1">
-        <motion.span className="num text-5xl font-semibold tracking-tight sm:text-6xl">{text}</motion.span>
-        <span className="text-lg text-muted-foreground">{tc("perMonth")}</span>
-      </p>
-      <span className="sr-only">{t("perMonthSpoken", { amount: f.money(monthly, currency) })}</span>
-      <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-        {mom !== null && (
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium",
-              up ? "bg-danger/10 text-danger" : "bg-success/10 text-success",
+    <section aria-label={t("shockAria")} className="relative overflow-hidden rounded-xl bg-ink text-ink-foreground shadow-raised">
+      <div aria-hidden className="guilloche-rosette pointer-events-none absolute -top-36 -right-28 size-[30rem] text-brass/25 sm:-right-16" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--ink)_38%,transparent_100%)] sm:bg-[linear-gradient(90deg,var(--ink)_30%,transparent_78%)]" />
+      <div className="relative grid gap-8 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="min-w-0">
+          <p className="eyebrow text-brass">{t("shockEyebrow")}</p>
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+            <motion.span className="figure text-[3.25rem] leading-none font-medium sm:text-7xl">{text}</motion.span>
+            <span className="text-base text-ink-muted">{tc("perMonth")}</span>
+          </p>
+          <span className="sr-only">{t("perMonthSpoken", { amount: f.money(monthly, currency) })}</span>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            {mom !== null && (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium",
+                  up ? "border-[#ff9d92]/30 bg-[#ff9d92]/10 text-[#ffb3aa]" : "border-[#6fdcae]/30 bg-[#6fdcae]/10 text-[#8ee6c0]",
+                )}
+              >
+                {up ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
+                <span className="num">{f.percent(mom)}</span> {t("vsLastMonth")}
+              </span>
             )}
-          >
-            {up ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
-            <span className="num">{f.percent(mom)}</span> {t("vsLastMonth")}
-          </span>
-        )}
-        <span className="text-muted-foreground">
-          {t.rich("aYear", {
-            amount: () => <span className="num font-medium text-foreground">{f.money(annual, currency)}</span>,
-          })}
-        </span>
+            <span className="text-ink-muted">{t("shockNote")}</span>
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-t border-white/10 pt-5 lg:min-w-64 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+          <div>
+            <dt className="eyebrow text-[10px] text-ink-muted">{t("perYear")}</dt>
+            <dd className="figure mt-1 text-2xl font-medium">{f.money(annual, currency)}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-[10px] text-ink-muted">{t("savedYear")}</dt>
+            <dd className="figure mt-1 text-2xl font-medium text-[#8ee6c0]">{f.money(savings.yearly, currency)}</dd>
+            <dd className="mt-0.5 text-xs text-ink-muted">{savings.count > 0 ? t("savedFrom", { count: savings.count }) : t("savedNone")}</dd>
+          </div>
+        </dl>
       </div>
     </section>
   );

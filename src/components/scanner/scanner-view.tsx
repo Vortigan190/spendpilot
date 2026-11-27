@@ -85,7 +85,7 @@ export function ScannerView({ error }: { error?: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -173,7 +173,7 @@ export function ScannerView({ error }: { error?: string }) {
         s.connections.length > 0 && (
           <section aria-labelledby="inboxes-h" className="space-y-3">
             <h2 id="inboxes-h" className="text-sm font-semibold">{t("connectedInboxes")}</h2>
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y panel">
               {s.connections.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
                   <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
@@ -246,7 +246,7 @@ function ConnectCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl border bg-card p-5">
+    <div className="flex flex-col panel p-5">
       <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">{icon}</span>
       <p className="mt-3 font-medium">{title}</p>
       <p className="mt-1 mb-4 flex-1 text-sm text-muted-foreground">{body}</p>

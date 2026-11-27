@@ -72,7 +72,7 @@ export function ForecastChart({ data, currency }: { data: ChartMonth[]; currency
             width={52}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 11, fontFamily: "var(--font-jetbrains)" }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
             tickFormatter={(v: number) => f.money(v, currency, { compact: true })}
           />
           <Tooltip

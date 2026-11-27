@@ -86,7 +86,7 @@ export function TeamView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("subtitle")}{" "}
             {t.rich("seatsUsed", {
@@ -126,7 +126,7 @@ export function TeamView() {
         <h2 id="members-h" className="text-sm font-semibold">
           {t("members")} <span className="font-normal text-muted-foreground">({team.members.length})</span>
         </h2>
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y panel">
           {team.members.map((m) => {
             const isMe = m.id === me.id;
             const name = m.name ?? m.email;
@@ -232,7 +232,7 @@ export function TeamView() {
           <h2 id="invites-h" className="text-sm font-semibold">
             {t("pendingInvites")} <span className="font-normal text-muted-foreground">({team.invites.length})</span>
           </h2>
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y panel">
             {team.invites.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <Mail className="size-4 shrink-0 text-muted-foreground" />

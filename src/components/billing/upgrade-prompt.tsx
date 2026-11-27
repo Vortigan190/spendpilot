@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { planName, requiredPlan, type Feature } from "@/lib/plans";
+import { isPluralFeature, planName, requiredPlan, type Feature } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 /** Shown in place of a feature the current plan doesn't include. */
@@ -24,10 +24,10 @@ export function UpgradePrompt({
   const tf = useTranslations("feature");
   const required = requiredPlan(feature);
   const plan = planName(required);
-  // "Renewal alerts are…" takes a plural verb; everything else is singular.
+  // "Renewal alerts are…" takes a plural verb; most features are singular.
   const message =
     required === "STARTER"
-      ? t(feature === "renewalAlerts" ? "onStarterAndProPlural" : "onStarterAndPro", { feature: tf(feature) })
+      ? t(isPluralFeature(feature) ? "onStarterAndProPlural" : "onStarterAndPro", { feature: tf(feature) })
       : t("onPlan", { feature: tf(feature), plan });
   return (
     <div

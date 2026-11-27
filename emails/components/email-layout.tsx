@@ -4,12 +4,12 @@ import type { Locale } from "@/i18n/config";
 import { translatorFor } from "@/i18n/messages";
 
 export const COLORS = {
-  ink: "#111827",
-  muted: "#6b7280",
-  border: "#e5e7eb",
-  bg: "#f4f4f6",
-  primary: "#4f46e5",
-  red: "#dc2626",
+  ink: "#0f1a2e",
+  muted: "#5a6478",
+  border: "#e1e4ea",
+  bg: "#f5f6f8",
+  primary: "#3046b4",
+  red: "#c93a2e",
   amber: "#b45309",
 };
 

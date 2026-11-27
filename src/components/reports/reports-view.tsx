@@ -60,7 +60,7 @@ export function ReportsView() {
 
   const header = (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
     </div>
   );
@@ -95,7 +95,7 @@ export function ReportsView() {
           <p className="mt-1 max-w-md text-sm text-muted-foreground">{t("emptyBody")}</p>
         </div>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y panel">
           {list.data.map((r) => (
             <li key={r.period} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">

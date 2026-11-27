@@ -83,7 +83,7 @@ export function AlertsView() {
   if (list.data?.locked) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
         <UpgradePrompt feature="renewalAlerts" pitch={t("lockedPitch")} />
       </div>
     );
@@ -93,7 +93,7 @@ export function AlertsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">

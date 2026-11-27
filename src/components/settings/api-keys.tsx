@@ -86,7 +86,7 @@ export function ApiKeysSection() {
   const atMax = keys.length >= max;
 
   return (
-    <section className="rounded-xl border bg-card p-4 sm:p-5">
+    <section className="panel p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           <KeyRound className="size-5" />

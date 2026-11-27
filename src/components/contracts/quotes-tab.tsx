@@ -126,7 +126,7 @@ export function QuotesTab() {
       ) : (
         <ul className="space-y-4">
           {groups.map((g) => (
-            <li key={g.quotes[0].id} className="overflow-hidden rounded-xl border bg-card">
+            <li key={g.quotes[0].id} className="overflow-hidden panel">
               <div className="flex items-baseline justify-between gap-3 border-b bg-muted/40 px-4 py-2.5">
                 <h3 className="truncate text-sm font-semibold">{g.request ?? t("single")}</h3>
                 <span className="shrink-0 text-xs text-muted-foreground">{t("count", { count: g.quotes.length })}</span>

@@ -53,7 +53,10 @@ export function HealthScoreRing({
         <span className="font-semibold" style={{ fontSize: size / 4, color: TONE_COLOR[tone] }}>
           {grade}
         </span>
-        <span className="num text-xs text-muted-foreground">{score}/100</span>
+        {/* Smaller inside a small ring, so "100/100" never touches the stroke. */}
+        <span className="num text-muted-foreground" style={{ fontSize: Math.min(12, size / 6.2) }}>
+          {score}/100
+        </span>
       </div>
     </div>
   );

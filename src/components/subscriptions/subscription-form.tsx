@@ -15,15 +15,25 @@ const toDateInput = (d: Date | null | undefined) => (d ? new Date(d).toISOString
 
 type Errors = Partial<Record<keyof SubscriptionInput, string>>;
 
+/** Values to start a new subscription from (an approved purchase request, say). */
+export interface SubscriptionPrefill {
+  name?: string;
+  amount?: number;
+  currency?: string;
+  billingCycle?: "MONTHLY" | "ANNUAL";
+}
+
 interface Props {
   initial?: SubscriptionDTO;
+  /** Only for a new subscription: `initial` wins when both are given. */
+  prefill?: SubscriptionPrefill;
   submitLabel: string;
   pending: boolean;
   onSubmit: (data: ReturnType<typeof subscriptionInput.parse>) => void;
   onCancel?: () => void;
 }
 
-export function SubscriptionForm({ initial, submitLabel, pending, onSubmit, onCancel }: Props) {
+export function SubscriptionForm({ initial, prefill, submitLabel, pending, onSubmit, onCancel }: Props) {
   const t = useTranslations("form");
   const ts = useTranslations("status");
   const tcy = useTranslations("cycle");
@@ -77,7 +87,7 @@ export function SubscriptionForm({ initial, submitLabel, pending, onSubmit, onCa
       <fieldset disabled={!canEdit || pending} className="space-y-8">
         <section className="grid gap-4 sm:grid-cols-2">
           <h2 className="text-sm font-semibold sm:col-span-2">{t("serviceSection")}</h2>
-          {field("name", t("name"), <Input id="name" name="name" defaultValue={initial?.name} placeholder={t("namePlaceholder")} required aria-invalid={!!errors.name} />, t("nameHint"))}
+          {field("name", t("name"), <Input id="name" name="name" defaultValue={initial?.name ?? prefill?.name} placeholder={t("namePlaceholder")} required aria-invalid={!!errors.name} />, t("nameHint"))}
           {field("website", t("website"), <Input id="website" name="website" type="url" defaultValue={initial?.website ?? ""} placeholder="https://" aria-invalid={!!errors.website} />)}
           {field(
             "categoryId",
@@ -102,12 +112,12 @@ export function SubscriptionForm({ initial, submitLabel, pending, onSubmit, onCa
 
         <section className="grid gap-4 sm:grid-cols-3">
           <h2 className="text-sm font-semibold sm:col-span-3">{t("costSection")}</h2>
-          {field("amount", t("amount"), <Input id="amount" name="amount" type="number" inputMode="decimal" step="0.01" min="0" defaultValue={initial?.amount ?? ""} className="num" required aria-invalid={!!errors.amount} />)}
-          {field("currency", t("currency"), <Input id="currency" name="currency" defaultValue={initial?.currency ?? "EUR"} maxLength={3} className="num uppercase" aria-invalid={!!errors.currency} />)}
+          {field("amount", t("amount"), <Input id="amount" name="amount" type="number" inputMode="decimal" step="0.01" min="0" defaultValue={initial?.amount ?? prefill?.amount ?? ""} className="num" required aria-invalid={!!errors.amount} />)}
+          {field("currency", t("currency"), <Input id="currency" name="currency" defaultValue={initial?.currency ?? prefill?.currency ?? "EUR"} maxLength={3} className="num uppercase" aria-invalid={!!errors.currency} />)}
           {field(
             "billingCycle",
             t("billingCycle"),
-            <NativeSelect id="billingCycle" name="billingCycle" defaultValue={initial?.billingCycle ?? "MONTHLY"}>
+            <NativeSelect id="billingCycle" name="billingCycle" defaultValue={initial?.billingCycle ?? prefill?.billingCycle ?? "MONTHLY"}>
               {BILLING_CYCLES.map((c) => (
                 <option key={c} value={c}>{tcy(c)}</option>
               ))}

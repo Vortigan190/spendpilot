@@ -60,7 +60,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
   );
 
   return (
-    <section aria-label={t("inviteAria")} className="rounded-xl border bg-card p-5">
+    <section aria-label={t("inviteAria")} className="panel p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();

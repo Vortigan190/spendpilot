@@ -4,7 +4,6 @@ import { SignIn } from "@clerk/nextjs";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { Logo } from "@/components/layout/logo";
 import { initials } from "@/lib/formatters";
 import { db } from "@/server/lib/db";
 import { clerkEnabled } from "@/server/lib/env";
@@ -41,18 +40,15 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
   const nextValue = typeof next === "string" ? next : "";
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <AuthShell>
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-10 flex justify-center">
-          <Logo className="text-lg" />
-        </Link>
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
-          <h1 className="text-xl font-semibold">{t("tryDemo")}</h1>
+        <div className="panel p-6">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("tryDemo")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("tryDemoBody")}</p>
 
           {members.length === 0 ? (
             <p className="mt-6 rounded-lg bg-muted p-4 text-sm">
-              {t.rich("noDemoData", { cmd: () => <code className="num">npm run db:seed</code> })}
+              {t.rich("noDemoData", { cmd: () => <code className="font-mono text-[0.9em]">npm run db:seed</code> })}
             </p>
           ) : (
             <ul className="mt-6 space-y-2">
@@ -123,6 +119,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
           {t("demoNoteSignIn")}
         </p>
       </div>
-    </main>
+    </AuthShell>
   );
 }

@@ -92,7 +92,7 @@ export function BudgetsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {isAdmin && (
@@ -135,7 +135,7 @@ export function BudgetsView() {
             const p = b.progress;
             const money = (n: number) => f.money(n, b.currency);
             return (
-              <li key={b.id} className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-5">
+              <li key={b.id} className="flex min-w-0 flex-col panel p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate font-semibold">{b.name}</h2>

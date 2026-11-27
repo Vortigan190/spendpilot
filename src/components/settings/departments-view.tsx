@@ -52,7 +52,7 @@ export function DepartmentsView() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -84,7 +84,7 @@ export function DepartmentsView() {
       ) : items.length === 0 ? (
         <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y panel">
           {items.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               {renaming?.id === d.id ? (

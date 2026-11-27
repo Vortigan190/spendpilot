@@ -55,7 +55,13 @@ function rangeOf(period: Period, now = new Date()): { from?: string; to?: string
   }
 }
 
+/** Starts over whenever the address changes, so links with filters work from inside the page too. */
 export function ExpensesView() {
+  const params = useSearchParams();
+  return <ExpensesList key={params.toString()} />;
+}
+
+function ExpensesList() {
   const trpc = useTRPC();
   const t = useTranslations("expenses");
   const tcat = useTranslations("expenseCategory");
@@ -65,21 +71,22 @@ export function ExpensesView() {
   const { org, canEdit, canManage, isAdmin, canEditExpense } = useOrganization();
   const canDelete = isAdmin;
 
-  // ?supplier= and ?department= come from the suppliers and departments pages.
+  // ?supplier= and ?department= come from the suppliers and departments pages;
+  // ?q= and ?new=1 from the quick search (a found expense, "Add an expense").
   const params = useSearchParams();
   const [supplierId, setSupplierId] = useState(params.get("supplier") ?? "");
   const [departmentId, setDepartmentId] = useState(params.get("department") ?? "");
   const asPeriod = (p: string | null): Period | null =>
     PERIODS.some((x) => x.key === p) ? (p as Period) : null;
   const [period, setPeriod] = useState<Period>(
-    asPeriod(params.get("period")) ?? (params.get("supplier") || params.get("department") ? "all" : "3m"),
+    asPeriod(params.get("period")) ?? (params.get("supplier") || params.get("department") || params.get("q") ? "all" : "3m"),
   );
   const [category, setCategory] = useState<ExpenseCategory | "">(
     (EXPENSE_CATEGORIES as readonly string[]).includes(params.get("category") ?? "") ? (params.get("category") as ExpenseCategory) : "",
   );
   const [status, setStatus] = useState<ShownStatus | "">("");
-  const [q, setQ] = useState("");
-  const [editing, setEditing] = useState<ExpenseDTO | "new" | null>(null);
+  const [q, setQ] = useState(params.get("q") ?? "");
+  const [editing, setEditing] = useState<ExpenseDTO | "new" | null>(params.get("new") ? "new" : null);
 
   const input = useMemo(
     () => ({
@@ -156,7 +163,7 @@ export function ExpensesView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {canEdit && (
@@ -214,7 +221,7 @@ export function ExpensesView() {
             <p className="text-xs text-muted-foreground">{t("otherCurrencies", { count: s.otherCurrencies })}</p>
           )}
           {s.byCategory.length > 0 && (
-            <section aria-labelledby="by-cat" className="rounded-xl border bg-card p-4">
+            <section aria-labelledby="by-cat" className="panel p-4">
               <h2 id="by-cat" className="text-sm font-semibold">
                 {t("byCategory")}
               </h2>
@@ -398,7 +405,7 @@ function Stat({
   return (
     <div className="min-w-0 bg-card p-3 sm:p-4">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("num mt-1 text-xl font-semibold tracking-tight break-words sm:text-2xl", danger && "text-danger")}>{value}</dd>
+      <dd className={cn("figure mt-1 text-2xl font-medium break-words sm:text-[1.7rem]", danger && "text-danger")}>{value}</dd>
       {children ? <dd className="mt-1 text-xs text-muted-foreground">{children}</dd> : null}
     </div>
   );

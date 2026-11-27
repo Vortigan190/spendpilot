@@ -82,7 +82,7 @@ export function AssistantView() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+          <h1 className="flex items-center gap-2 text-[1.75rem] leading-tight font-semibold tracking-tight">
             <Sparkles className="size-5 text-primary" /> {t("title")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
@@ -97,7 +97,7 @@ export function AssistantView() {
       {status.isPending ? (
         <Skeleton className="h-40 w-full rounded-xl" />
       ) : !s?.configured ? (
-        <section className="rounded-xl border bg-card p-5">
+        <section className="panel p-5">
           <h2 className="font-semibold">{t("offTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("offBody")}</p>
         </section>

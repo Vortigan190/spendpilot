@@ -67,7 +67,7 @@ export function IntegrationsView() {
 
   const header = (
     <div>
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
     </div>
   );
@@ -87,7 +87,7 @@ export function IntegrationsView() {
   return (
     <div className="max-w-3xl space-y-6">
       {header}
-      <section className="rounded-xl border bg-card p-4 sm:p-5">
+      <section className="panel p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <SlackMark />
           <div className="min-w-0 flex-1">

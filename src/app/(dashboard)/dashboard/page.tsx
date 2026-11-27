@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, CalendarClock, CreditCard, Gauge, Inbox, Lock, Receipt } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, CreditCard, Gauge, Inbox, Lock, Plus, Receipt } from "lucide-react";
+import { hasFeature, PLAN_LIMITS } from "@/lib/plans";
 import { BudgetBadge, BudgetBar } from "@/components/budgets/budget-bar";
 import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { WelcomeBanner } from "@/components/dashboard/welcome";
@@ -30,35 +31,91 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     getFormat(),
   ]);
   const isAdmin = org.me.role === "OWNER" || org.me.role === "ADMIN";
+  const canEdit = org.me.role !== "VIEWER";
 
-  // Brand-new workspace: nothing to chart yet, so point at the two ways in.
+  // Brand-new workspace: nothing to chart yet, so the page is the list of first things to do.
   if (o.activeCount === 0 && o.pendingCount === 0) {
+    const members = await caller.organization.members();
+    const steps = [
+      { key: "Subscription", href: "/subscriptions/new", done: false, show: canEdit },
+      { key: "Expense", href: "/expenses", done: expenses.total > 0, show: canEdit },
+      { key: "Scan", href: "/scanner", done: false, show: canEdit && hasFeature(org.plan, "emailScanner") },
+      { key: "Budget", href: "/budgets", done: budgets.budgets.length > 0, show: isAdmin || org.me.role === "MANAGER" },
+      { key: "Team", href: "/team", done: members.length > 1, show: isAdmin && PLAN_LIMITS[org.plan].users > 1 },
+    ].filter((s) => s.show);
     return (
       <div className="space-y-6">
         {welcome && <WelcomeBanner />}
-        <div className="rounded-2xl border border-dashed bg-card px-6 py-16 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("emptyTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-md text-muted-foreground">{t("emptyBody")}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/scanner" className={buttonVariants()}>
-              <Inbox /> {t("scanMyEmail")}
-            </Link>
-            <Link href="/subscriptions/new" className={buttonVariants({ variant: "outline" })}>
-              {t("addSubscription")}
-            </Link>
+        <section className="panel overflow-hidden">
+          <div className="relative overflow-hidden bg-ink px-5 py-8 text-ink-foreground sm:px-8 sm:py-10">
+            <div aria-hidden className="guilloche-rosette pointer-events-none absolute -top-32 -right-24 size-[26rem] text-brass/25" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--ink)_45%,transparent_100%)]" />
+            <div className="relative max-w-xl">
+              <p className="eyebrow text-brass">{t("startEyebrow")}</p>
+              <h1 className="mt-3 text-3xl font-medium tracking-tight text-balance sm:text-4xl">{t("emptyTitle")}</h1>
+              <p className="mt-3 text-pretty text-ink-muted">{t("emptyBody")}</p>
+            </div>
           </div>
-        </div>
+          {steps.length > 0 ? (
+            <ul className="divide-y">
+              {steps.map((s) => (
+                <li key={s.key}>
+                  <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/50 sm:px-8">
+                    <span
+                      aria-hidden
+                      className={
+                        s.done
+                          ? "flex size-6 shrink-0 items-center justify-center rounded-full bg-success text-white"
+                          : "size-6 shrink-0 rounded-full border-2 border-input"
+                      }
+                    >
+                      {s.done && <Check className="size-3.5" strokeWidth={3} />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">
+                        {t(`start${s.key}Title`)}
+                        {s.done && <span className="sr-only"> ({t("startDone")})</span>}
+                      </span>
+                      <span className="block text-sm text-pretty text-muted-foreground">{t(`start${s.key}Body`)}</span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 py-6 text-sm text-muted-foreground sm:px-8">{t("startViewer")}</p>
+          )}
+        </section>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
+          <p className="eyebrow text-muted-foreground">{t("asOf", { date: f.day(new Date(), true) })}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+        </div>
+        {canEdit && (
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+            <Link href="/expenses?new=1" className={buttonVariants({ variant: "outline" })}>
+              <Plus /> <span className="sm:hidden">{t("addExpenseMini")}</span>
+              <span className="max-sm:hidden">{t("addExpense")}</span>
+            </Link>
+            <Link href="/subscriptions/new" className={buttonVariants()}>
+              <Plus /> <span className="sm:hidden">{t("addSubscriptionMini")}</span>
+              <span className="max-sm:hidden">{t("addSubscriptionShort")}</span>
+            </Link>
+          </div>
+        )}
+      </header>
       {welcome && <WelcomeBanner />}
       {!org.onboarded && isAdmin && !welcome && (
         <Link
           href="/onboarding"
-          className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted"
+          className="flex items-center gap-3 panel px-4 py-3 text-sm transition-colors hover:bg-muted"
         >
           <span className="flex-1">
             <strong>{t("finishSetup")}</strong> {t("finishSetupBody")}
@@ -77,81 +134,63 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </Link>
       )}
 
-      <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} currency={o.currency} />
+      <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} currency={o.currency} savings={o.savings} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard
+      {/* The summary line of a statement: four figures, each a way into its page. */}
+      <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+        <Fact
           href="/subscriptions"
-          icon={<CreditCard className="size-4" />}
-          value={String(o.activeCount)}
+          icon={<CreditCard className="size-3.5" />}
           label={t("activeSubscriptions")}
+          value={String(o.activeCount)}
+          hint={o.pendingCount > 0 ? t("factPending", { count: o.pendingCount }) : t("factAllConfirmed")}
         />
-        <Link href={o.health ? "/health" : "/settings/billing"} className="group">
-          <Card className="h-full transition-shadow group-hover:shadow-md">
-            <CardContent className="flex items-center gap-4">
-              {o.health ? (
-                <>
-                  <HealthScoreRing score={o.health.score} grade={o.health.grade} tone={o.health.tone} size={64} />
-                  <div>
-                    <p className="text-sm font-medium">{t("healthScore")}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {o.health.issues === 0 ? t("healthNothing") : t("healthIssues", { count: o.health.issues })}
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Lock className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{t("healthScore")}</p>
-                    <p className="text-xs text-muted-foreground">{t("healthLocked")}</p>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </Link>
-        <StatCard
-          href="/subscriptions"
-          icon={<CalendarClock className="size-4" />}
-          value={String(o.renewals7)}
+        <Fact
+          href="/calendar"
+          icon={<CalendarClock className="size-3.5" />}
           label={t("renewals7")}
-          warn={o.renewals7 > 0}
+          value={String(o.renewals7)}
+          hint={o.renewals7 > 0 ? t("factRenewalsCheck") : t("factRenewalsNone")}
+          tone={o.renewals7 > 0 ? "warning" : undefined}
         />
-      </div>
-
-      {/* One-off and running costs: shown apart, so the SaaS run-rate above stays a run-rate. */}
-      <Link href="/expenses" className="group block">
-        <Card className="transition-shadow group-hover:shadow-md">
-          <CardContent className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-              <Receipt className="size-4" />
+        {/* One-off and running costs: shown apart, so the SaaS run-rate above stays a run-rate. */}
+        <Fact
+          href="/expenses"
+          className="max-lg:col-span-2"
+          icon={<Receipt className="size-3.5" />}
+          label={t("otherExpenses")}
+          value={expenses.total > 0 ? f.money(expenses.thisMonth, expenses.currency) : "—"}
+          hint={
+            expenses.total === 0
+              ? t("otherExpensesEmpty")
+              : [
+                  t("otherExpensesToPay", { amount: f.money(expenses.toPay, expenses.currency) }),
+                  expenses.overdue.count > 0 ? t("otherExpensesOverdue", { count: expenses.overdue.count }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+          }
+          tone={expenses.overdue.count > 0 ? "danger" : undefined}
+        />
+        <Link
+          href={o.health ? "/health" : "/settings/billing"}
+          className="flex items-center gap-4 bg-card p-4 transition-colors hover:bg-muted/50 max-lg:col-span-2 sm:p-5"
+        >
+          {o.health ? (
+            <HealthScoreRing score={o.health.score} grade={o.health.grade} tone={o.health.tone} size={64} />
+          ) : (
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <Lock className="size-5" />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">{t("otherExpenses")}</p>
-              <p className="text-xs text-muted-foreground">
-                {expenses.total === 0
-                  ? t("otherExpensesEmpty")
-                  : [
-                      t("otherExpensesToPay", { amount: f.money(expenses.toPay, expenses.currency) }),
-                      expenses.overdue.count > 0 ? t("otherExpensesOverdue", { count: expenses.overdue.count }) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-              </p>
-            </div>
-            {expenses.total > 0 ? (
-              <p className="num text-2xl font-semibold tracking-tight">{f.money(expenses.thisMonth, expenses.currency)}</p>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-sm text-primary">
-                {t("otherExpensesLink")} <ArrowRight className="size-4" />
-              </span>
-            )}
-          </CardContent>
-        </Card>
-      </Link>
+          )}
+          <span className="min-w-0">
+            <span className="eyebrow block text-[10px] text-muted-foreground">{t("healthScore")}</span>
+            <span className="mt-1 block text-sm text-pretty">
+              {o.health ? (o.health.issues === 0 ? t("healthNothing") : t("healthIssues", { count: o.health.issues })) : t("healthLocked")}
+            </span>
+          </span>
+        </Link>
+      </div>
 
       {/* The budgets closest to their limit. */}
       {(budgets.budgets.length > 0 || isAdmin || org.me.role === "MANAGER") && (
@@ -258,36 +297,34 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   );
 }
 
-function StatCard({
+const FACT_TONE = { warning: "text-amber-800 dark:text-warning", danger: "text-danger" } as const;
+
+/** One cell of the summary line: a label, a headline figure, a line of context. */
+function Fact({
   href,
   icon,
-  value,
   label,
-  warn,
+  value,
+  hint,
+  tone,
+  className = "",
 }: {
   href: string;
   icon: React.ReactNode;
-  value: string;
   label: string;
-  warn?: boolean;
+  value: string;
+  hint: string;
+  tone?: keyof typeof FACT_TONE;
+  className?: string;
 }) {
   return (
-    <Link href={href} className="group">
-      <Card className="h-full transition-shadow group-hover:shadow-md">
-        <CardContent>
-          <span
-            className={
-              warn
-                ? "inline-flex size-8 items-center justify-center rounded-lg bg-warning/15 text-warning"
-                : "inline-flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground"
-            }
-          >
-            {icon}
-          </span>
-          <p className="num mt-3 text-3xl font-semibold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
-        </CardContent>
-      </Card>
+    <Link href={href} className={`group flex min-w-0 flex-col bg-card p-4 transition-colors hover:bg-muted/50 sm:p-5 ${className}`}>
+      <span className="eyebrow flex items-center gap-1.5 text-[10px] text-muted-foreground">
+        {icon}
+        <span className="truncate">{label}</span>
+      </span>
+      <span className="figure mt-2 text-3xl font-medium">{value}</span>
+      <span className={`mt-1 text-xs text-pretty ${tone ? FACT_TONE[tone] : "text-muted-foreground"}`}>{hint}</span>
     </Link>
   );
 }

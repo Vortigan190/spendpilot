@@ -63,7 +63,7 @@ export function BudgetBadge({ level, willExceed }: { level: BudgetLevel; willExc
   const t = useTranslations("budgets");
   const key = level === "ok" && willExceed ? "willExceed" : level;
   return (
-    <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", BADGE[key])}>
+    <span className={cn("stamp", BADGE[key])}>
       {key === "willExceed" ? t("willExceed") : t(`level${key}`)}
     </span>
   );

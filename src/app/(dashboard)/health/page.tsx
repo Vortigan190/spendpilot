@@ -59,7 +59,7 @@ export default async function HealthPage() {
   if (!report) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
         <UpgradePrompt feature="healthScore" pitch={t("lockedPitch")} />
       </div>
     );
@@ -67,7 +67,7 @@ export default async function HealthPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
 
       <Card>
         <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
@@ -100,7 +100,7 @@ export default async function HealthPage() {
       </Card>
 
       {report.issues.length === 0 ? (
-        <div className="flex items-center gap-3 rounded-xl border bg-card p-6 text-success">
+        <div className="flex items-center gap-3 panel p-6 text-success">
           <CheckCircle2 className="size-5" /> {t("allGood")}
         </div>
       ) : (

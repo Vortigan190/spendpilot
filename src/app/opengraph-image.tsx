@@ -27,19 +27,19 @@ export default function OpengraphImage() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0 80px",
-          background: "linear-gradient(135deg, #fafafa 0%, #eef2ff 100%)",
+          background: "linear-gradient(135deg, #f5f6f8 0%, #e6eaf7 100%)",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 560 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 700, color: "#111827" }}>
-            <div style={{ width: 44, height: 44, borderRadius: 11, background: "#6366f1", display: "flex" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 700, color: "#0f1a2e" }}>
+            <div style={{ width: 44, height: 44, borderRadius: 11, background: "#3046b4", display: "flex" }} />
             SpendPilot
           </div>
-          <div style={{ marginTop: 40, fontSize: 68, lineHeight: 1.05, fontWeight: 700, color: "#111827", letterSpacing: -2 }}>
+          <div style={{ marginTop: 40, fontSize: 68, lineHeight: 1.05, fontWeight: 700, color: "#0f1a2e", letterSpacing: -2 }}>
             Scopri quanto spendi davvero in software
           </div>
-          <div style={{ marginTop: 28, fontSize: 28, color: "#6b7280" }}>Per team da 5 a 50 · 19 € al mese, fisso</div>
+          <div style={{ marginTop: 28, fontSize: 28, color: "#5a6478" }}>Per team da 5 a 50 · 19 € al mese, fisso</div>
         </div>
 
         <div
@@ -52,26 +52,26 @@ export default function OpengraphImage() {
             transform: "rotate(-2deg)",
             boxShadow: "0 30px 60px -20px rgba(17,24,39,0.35)",
             fontFamily: "monospace",
-            color: "#111827",
+            color: "#0f1a2e",
           }}
         >
           <div style={{ display: "flex", justifyContent: "center", fontSize: 18, letterSpacing: 4, fontWeight: 700 }}>
             ANALISI SPENDPILOT
           </div>
-          <div style={{ marginTop: 18, borderTop: "2px dashed #d1d5db", display: "flex" }} />
+          <div style={{ marginTop: 18, borderTop: "2px dashed #cfd4de", display: "flex" }} />
           {LINES.map(([name, amount, flag]) => (
             <div key={name} style={{ display: "flex", flexDirection: "column", marginTop: 10 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20 }}>
                 <span>{name}</span>
                 <span>{amount}</span>
               </div>
-              {flag && <div style={{ display: "flex", fontSize: 15, color: "#dc2626", paddingLeft: 14 }}>↳ {flag}</div>}
+              {flag && <div style={{ display: "flex", fontSize: 15, color: "#c93a2e", paddingLeft: 14 }}>↳ {flag}</div>}
             </div>
           ))}
-          <div style={{ marginTop: 18, borderTop: "3px solid #111827", display: "flex" }} />
+          <div style={{ marginTop: 18, borderTop: "3px solid #0f1a2e", display: "flex" }} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 12 }}>
             <span style={{ fontSize: 16, letterSpacing: 2, whiteSpace: "nowrap" }}>TOTALE / MESE</span>
-            <span style={{ fontSize: 44, fontWeight: 700, color: "#4f46e5" }}>4847,00 €</span>
+            <span style={{ fontSize: 44, fontWeight: 700, color: "#3046b4" }}>4847,00 €</span>
           </div>
         </div>
       </div>

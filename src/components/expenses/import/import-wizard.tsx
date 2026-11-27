@@ -144,7 +144,7 @@ export function ImportWizard() {
       <Header />
 
       {done ? (
-        <section className="flex flex-col items-start gap-3 rounded-xl border bg-card p-5">
+        <section className="flex flex-col items-start gap-3 panel p-5">
           <p className="flex items-center gap-2 text-lg font-semibold">
             <CheckCircle2 className="size-5 text-success" /> {t("done", { count: done.imported })}
           </p>
@@ -231,7 +231,7 @@ export function ImportWizard() {
                 </div>
                 {preview.missing.length > 0 && <p className="text-sm text-danger">{t("missing")}</p>}
 
-                <details className="rounded-xl border bg-card p-4">
+                <details className="panel p-4">
                   <summary className="cursor-pointer text-sm font-medium">{t("options")}</summary>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <Select label={t("dateOrder")} id="opt-date" value={options.dateOrder} onChange={(v) => setOption("dateOrder", v as ImportOptions["dateOrder"])}>
@@ -345,7 +345,7 @@ function Header() {
       <Link href="/expenses" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
     </div>
   );

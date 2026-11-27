@@ -118,7 +118,7 @@ export function AuditView() {
 
   const header = (
     <div>
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("intro")}</p>
     </div>
   );
@@ -215,7 +215,7 @@ export function AuditView() {
               <h2 id={`day-${d.day}`} className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {recent(d.at) ? `${f.relativeDays(d.at)} · ${f.day(d.at, true)}` : f.day(d.at, true)}
               </h2>
-              <ol className="divide-y rounded-xl border bg-card">
+              <ol className="divide-y panel">
                 {d.entries.map((e) => (
                   <li key={e.id} className="flex gap-3 px-4 py-3">
                     <time dateTime={new Date(e.at).toISOString()} className="num w-14 shrink-0 pt-0.5 text-xs text-muted-foreground">

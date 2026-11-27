@@ -37,7 +37,7 @@ export function ForecastView() {
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
       {allowed && (
@@ -111,7 +111,7 @@ export function ForecastView() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="num text-3xl font-semibold">{money(now.total)}</p>
+              <p className="figure text-4xl font-medium">{money(now.total)}</p>
               <p className="text-sm text-muted-foreground">{t("expectedTotal")}</p>
             </div>
             <dl className="space-y-1 text-sm">
@@ -127,7 +127,7 @@ export function ForecastView() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="num text-3xl font-semibold">{money(data.ahead.total)}</p>
+              <p className="figure text-4xl font-medium">{money(data.ahead.total)}</p>
               <p className="text-sm text-muted-foreground">
                 {t("aheadScheduled", { amount: money(data.ahead.scheduled) })} · {t("aheadEstimate", { amount: money(data.ahead.estimate) })}
               </p>
@@ -235,7 +235,7 @@ export function ForecastView() {
                         <Link href="/budgets" className="min-w-0 truncate text-sm font-medium hover:underline">
                           {b.name}
                         </Link>
-                        <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", LEVEL[b.level])}>
+                        <span className={cn("stamp shrink-0", LEVEL[b.level])}>
                           {b.level === "over" ? t("level_over", { amount: bm(b.projected - b.amount) }) : t(`level_${b.level}`)}
                         </span>
                       </div>
@@ -266,7 +266,7 @@ export function ForecastView() {
         </Card>
       </div>
 
-      <section className="rounded-xl border bg-card p-4 text-sm">
+      <section className="panel p-4 text-sm">
         <h2 className="font-medium">{t("howTitle")}</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
           <li>{t("how1")}</li>

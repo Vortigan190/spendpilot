@@ -4,7 +4,6 @@ import { SignUp } from "@clerk/nextjs";
 import { getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import { Logo } from "@/components/layout/logo";
 import { clerkEnabled } from "@/server/lib/env";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,13 +24,10 @@ export default async function SignUpPage() {
 
   const t = await getTranslations("auth");
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <AuthShell>
       <div className="w-full max-w-md">
-        <Link href="/" className="mb-10 flex justify-center">
-          <Logo className="text-lg" />
-        </Link>
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
-          <h1 className="text-xl font-semibold">{t("signUpTitle")}</h1>
+        <div className="panel p-6">
+          <h1 className="text-2xl font-semibold tracking-tight">{t("signUpTitle")}</h1>
           <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("signUpBody")}</p>
           <SignUpForm />
         </div>
@@ -45,6 +41,6 @@ export default async function SignUpPage() {
           {t("demoNoteSignUp")}
         </p>
       </div>
-    </main>
+    </AuthShell>
   );
 }
