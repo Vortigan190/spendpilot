@@ -10,6 +10,8 @@ import { audit } from "@/server/services/subscriptions";
 import { resolveSupplier } from "@/server/suppliers/resolve";
 import { syncBudgetAlerts } from "@/server/budgets/status";
 import { duplicateGroups, firstLookAlike, type DupExpense } from "@/server/expenses/duplicates";
+import { EInvoiceError, extractXml, MAX_EINVOICE_BYTES, parseFatturaPA, paymentMethodOf, type EInvoice } from "@/server/einvoice/fatturapa";
+import { normalizeVat } from "@/lib/vat";
 import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 const fields = expenseFields;
@@ -97,6 +99,19 @@ async function assertDepartment(ctx: Context & { orgId: string }, id: string | n
   if (!found) throw new TRPCError({ code: "BAD_REQUEST", message: msgIn(ctx.locale, "departmentNotFound") });
 }
 
+/**
+ * A VAT number read from an e-invoice goes onto the supplier when it has none
+ * and no other supplier already uses it. Anything doubtful is left alone.
+ */
+async function adoptVat(ctx: Context & { orgId: string }, supplierId: string | null, raw: string | null | undefined) {
+  if (!supplierId || !raw) return;
+  const vat = normalizeVat(raw, "IT");
+  if (!vat.ok) return;
+  const taken = await ctx.db.supplier.findFirst({ where: { organizationId: ctx.orgId, vatNumber: vat.value, id: { not: supplierId } }, select: { id: true } });
+  if (taken) return;
+  await ctx.db.supplier.updateMany({ where: { id: supplierId, organizationId: ctx.orgId, vatNumber: null }, data: { vatNumber: vat.value } });
+}
+
 const supplierCtx = (ctx: Context & { orgId: string; member: NonNullable<Context["member"]> }) => ({
   orgId: ctx.orgId,
   locale: ctx.locale,
@@ -172,6 +187,7 @@ export const expenseRouter = router({
     }
     await assertDepartment(ctx, input.departmentId);
     const supplierId = await resolveSupplier(supplierCtx(ctx), input.supplierName);
+    await adoptVat(ctx, supplierId, input.supplierVatNumber);
     const row = await ctx.db.expense.create({
       data: { ...toData(input, supplierId), organizationId: ctx.orgId, createdById: ctx.member.id },
       include,
@@ -191,6 +207,49 @@ export const expenseRouter = router({
     const twin = firstLookAlike(dupOf(row), recent.map(dupOf));
     return { ...toDTO(row), lookAlike: twin ? { id: twin.id, description: twin.description, expenseDate: twin.expenseDate } : null };
   }),
+
+  /**
+   * Reads an Italian e-invoice (.xml or signed .xml.p7m) and returns a new
+   * expense to check and save. Nothing is stored here; the file isn't kept.
+   */
+  readEInvoice: editorProcedure
+    .input(z.object({ fileName: z.string().max(255), base64: z.string().max(Math.ceil((MAX_EINVOICE_BYTES * 4) / 3) + 8) }))
+    .mutation(async ({ ctx, input }) => {
+      let doc: EInvoice;
+      try {
+        doc = parseFatturaPA(extractXml(Uint8Array.from(Buffer.from(input.base64, "base64"))));
+      } catch (err) {
+        const code = err instanceof EInvoiceError ? err.code : "unreadable";
+        throw new TRPCError({ code: "BAD_REQUEST", message: msgIn(ctx.locale, `einvoice_${code}`) });
+      }
+      // A supplier already known by this VAT number keeps its name (and its usual category).
+      const vat = doc.supplier.vatNumber ? normalizeVat(doc.supplier.vatNumber, "IT") : null;
+      const known = vat?.ok
+        ? await ctx.db.supplier.findFirst({ where: { organizationId: ctx.orgId, vatNumber: vat.value }, select: { name: true, defaultCategory: true } })
+        : null;
+      const description = (doc.description ?? (doc.number ? msgIn(ctx.locale, "einvoice_description", { number: doc.number }) : input.fileName)).slice(0, 200);
+      return {
+        kind: doc.kind,
+        documents: doc.documents,
+        supplierKnown: !!known,
+        prefill: {
+          description,
+          supplierName: known?.name ?? doc.supplier.name,
+          supplierVatNumber: doc.supplier.vatNumber,
+          category: known?.defaultCategory ?? undefined,
+          amount: doc.total ?? undefined,
+          vatAmount: doc.vat,
+          currency: doc.currency,
+          // Noon UTC: the same calendar day in every time zone the form may run in.
+          expenseDate: doc.date ? new Date(`${doc.date}T12:00:00Z`) : undefined,
+          dueDate: doc.dueDate ? new Date(`${doc.dueDate}T12:00:00Z`) : null,
+          status: "INVOICED" as const,
+          paymentMethod: paymentMethodOf(doc.paymentCode),
+          invoiceNumber: doc.number,
+          notes: msgIn(ctx.locale, "einvoice_note", { file: input.fileName }),
+        },
+      };
+    }),
 
   /** Look-alike expenses from the last year, grouped, for the page to show and resolve. */
   duplicates: protectedProcedure.query(async ({ ctx }) => {

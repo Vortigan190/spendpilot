@@ -124,7 +124,7 @@ export async function accountantPackage(organizationId: string, period: string, 
   }
 
   const readme = [
-    t("readmeTitle", { org: org.name, month: f.month(start) }),
+    t("readmeTitle", { org: org.name, month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(start) }),
     "",
     t("readmeExpenses", { count: expenses.length }),
     t("readmeSubscriptions", { count: charges.length }),
@@ -134,7 +134,8 @@ export async function accountantPackage(organizationId: string, period: string, 
     "",
     t("readmeFooter", { date: f.day(stamp, true) }),
   ].join("\r\n");
-  entries.unshift({ name: `${t("fileReadme")}.txt`, date: stamp, data: new TextEncoder().encode(readme) });
+  // With the UTF-8 mark, so older Notepads don't garble accents and dashes.
+  entries.unshift({ name: `${t("fileReadme")}.txt`, date: stamp, data: new TextEncoder().encode(BOM + readme) });
 
   return { bytes: zip(entries), fileName: `${safe(org.name).replace(/\s+/g, "-").toLowerCase()}-${period}-${t("fileSuffix")}.zip` };
 }

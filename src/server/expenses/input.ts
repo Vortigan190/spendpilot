@@ -37,6 +37,8 @@ export const expenseFields = z.object({
   invoiceNumber: optionalText(60),
   employeeName: optionalText(120),
   notes: optionalText(2000),
+  /** The supplier's VAT number as read from an e-invoice: saved on the supplier if it has none yet. */
+  supplierVatNumber: optionalText(40),
 });
 
 export type ExpenseFields = z.infer<typeof expenseFields>;
@@ -44,7 +46,10 @@ export type ExpenseFields = z.infer<typeof expenseFields>;
 /** VAT can't exceed the gross amount; a payment date only means something once paid. */
 export function toExpenseData(input: ExpenseFields, supplierId: string | null) {
   // The typed supplier name has become supplierId by now.
-  const f = Object.fromEntries(Object.entries(input).filter(([k]) => k !== "supplierName")) as Omit<ExpenseFields, "supplierName">;
+  const f = Object.fromEntries(Object.entries(input).filter(([k]) => k !== "supplierName" && k !== "supplierVatNumber")) as Omit<
+    ExpenseFields,
+    "supplierName" | "supplierVatNumber"
+  >;
   return {
     ...f,
     supplierId,

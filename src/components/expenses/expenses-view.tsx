@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { CopyCheck, FileUp, Plus, Receipt, Search, X } from "lucide-react";
+import { CopyCheck, FileCode2, FileUp, Plus, Receipt, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ import type { ExpenseDTO } from "@/server/trpc/routers/expense";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import { ExpenseDetail } from "./expense-detail";
-import { ExpenseForm, type ExpenseFormValues } from "./expense-form";
+import { ExpenseForm, type ExpenseFormValues, type ExpensePrefill } from "./expense-form";
 import { ExpenseTable } from "./expense-table";
 
 type Period = "thisMonth" | "lastMonth" | "quarter" | "3m" | "year" | "all";
@@ -119,12 +119,39 @@ function ExpensesList() {
           });
         } else toast.success(t("created"));
         setEditing(null);
+        setPrefill(null);
         refresh();
       },
       onError,
     }),
   );
   const dups = useQuery(trpc.expense.duplicates.queryOptions());
+
+  // E-invoice (.xml / .xml.p7m): read on the server, then the form opens filled in to check.
+  const [prefill, setPrefill] = useState<ExpensePrefill | null>(null);
+  const eInvoiceInput = useRef<HTMLInputElement>(null);
+  const readEInvoice = useMutation(
+    trpc.expense.readEInvoice.mutationOptions({
+      onSuccess: (r) => {
+        if (r.kind === "creditNote") toast.warning(t("einvoiceCreditNote"));
+        else if (r.kind === "other") toast.warning(t("einvoiceOtherType"));
+        if (r.documents > 1) toast.warning(t("einvoiceBatch", { count: r.documents }));
+        setPrefill(r.prefill);
+        setEditing("new");
+      },
+      onError,
+    }),
+  );
+  async function onEInvoice(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return void toast.error(t("einvoiceTooBig"));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    readEInvoice.mutate({ fileName: file.name, base64: btoa(bin) });
+  }
   const notDuplicate = useMutation(
     trpc.expense.markNotDuplicate.mutationOptions({ onSuccess: () => (toast.success(t("notDuplicateDone")), refresh()), onError }),
   );
@@ -185,7 +212,19 @@ function ExpensesList() {
             <Link href="/expenses/import" className={buttonVariants({ variant: "outline" })}>
               <FileUp /> {t("importCsv")}
             </Link>
-            <Button onClick={() => setEditing("new")} disabled={limitReached}>
+            <Button variant="outline" disabled={limitReached || readEInvoice.isPending} onClick={() => eInvoiceInput.current?.click()}>
+              <FileCode2 /> {readEInvoice.isPending ? t("einvoiceReading") : t("einvoiceImport")}
+            </Button>
+            <input
+              ref={eInvoiceInput}
+              type="file"
+              accept=".xml,.p7m,application/xml,text/xml,application/pkcs7-mime"
+              className="sr-only"
+              tabIndex={-1}
+              aria-label={t("einvoiceImport")}
+              onChange={onEInvoice}
+            />
+            <Button onClick={() => (setPrefill(null), setEditing("new"))} disabled={limitReached}>
               <Plus /> {t("add")}
             </Button>
           </div>
@@ -404,18 +443,19 @@ function ExpensesList() {
         busy={markPaid.isPending}
       />
 
-      <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+      <Sheet open={editing !== null} onOpenChange={(open) => !open && (setEditing(null), setPrefill(null))}>
         <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>{editing === "new" ? t("newTitle") : t("editTitle")}</SheetTitle>
-            <SheetDescription>{t("formIntro")}</SheetDescription>
+            <SheetTitle>{editing === "new" ? (prefill ? t("einvoiceTitle") : t("newTitle")) : t("editTitle")}</SheetTitle>
+            <SheetDescription>{prefill ? t("einvoiceIntro") : t("formIntro")}</SheetDescription>
           </SheetHeader>
           <div className="px-4 pb-6">
             {editing !== null && (
               <ExpenseForm
-                key={editing === "new" ? "new" : editing.id}
+                key={editing === "new" ? `new:${prefill?.invoiceNumber ?? ""}:${prefill?.amount ?? ""}` : editing.id}
                 canManageDepartments={canDelete}
                 initial={editing === "new" ? undefined : editing}
+                prefill={editing === "new" ? (prefill ?? undefined) : undefined}
                 pending={create.isPending || update.isPending}
                 onSubmit={submit}
                 onCancel={() => setEditing(null)}

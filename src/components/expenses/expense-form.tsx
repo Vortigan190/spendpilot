@@ -42,6 +42,7 @@ export interface ExpenseFormValues {
   invoiceNumber: string | null;
   employeeName: string | null;
   notes: string | null;
+  supplierVatNumber?: string | null;
 }
 
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF"];
@@ -53,8 +54,17 @@ const today = () => {
 
 type Errors = Partial<Record<"description" | "amount" | "vatAmount" | "expenseDate", string>>;
 
+/** Values to start a new expense from (a read e-invoice); the person checks them and saves. */
+export type ExpensePrefill = Partial<
+  Pick<
+    ExpenseDTO,
+    "description" | "supplierName" | "category" | "type" | "amount" | "vatAmount" | "currency" | "expenseDate" | "dueDate" | "paidAt" | "status" | "paymentMethod" | "invoiceNumber" | "notes"
+  >
+> & { supplierVatNumber?: string | null };
+
 interface Props {
   initial?: ExpenseDTO;
+  prefill?: ExpensePrefill;
   /** Admins get a link to set departments up. */
   canManageDepartments?: boolean;
   pending: boolean;
@@ -62,7 +72,9 @@ interface Props {
   onCancel: () => void;
 }
 
-export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, onCancel }: Props) {
+export function ExpenseForm({ initial, prefill, canManageDepartments, pending, onSubmit, onCancel }: Props) {
+  // Editing shows the expense; a new one may start from read values.
+  const seed: (ExpensePrefill & Partial<Pick<ExpenseDTO, "departmentId" | "employeeName">>) | undefined = initial ?? prefill;
   const trpc = useTRPC();
   const suppliers = useQuery(trpc.supplier.options.queryOptions()).data ?? [];
   const departments = useQuery(trpc.department.list.queryOptions()).data ?? [];
@@ -72,9 +84,9 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
   const tstatus = useTranslations("expenseStatus");
   const tmethod = useTranslations("paymentMethod");
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<ExpenseStatus>(initial?.status ?? "PAID");
-  const [type, setType] = useState<ExpenseType>(initial?.type ?? "ONE_TIME");
-  const [category, setCategory] = useState<ExpenseCategory>(initial?.category ?? "OTHER");
+  const [status, setStatus] = useState<ExpenseStatus>(seed?.status ?? "PAID");
+  const [type, setType] = useState<ExpenseType>(seed?.type ?? "ONE_TIME");
+  const [category, setCategory] = useState<ExpenseCategory>(seed?.category ?? "OTHER");
   // A known supplier's usual category fills in, until the category is picked by hand.
   const [categoryTouched, setCategoryTouched] = useState(!!initial);
 
@@ -114,6 +126,9 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
       invoiceNumber: raw.invoiceNumber?.trim() || null,
       employeeName: type === "REIMBURSEMENT" ? raw.employeeName?.trim() || null : null,
       notes: raw.notes?.trim() || null,
+      // The e-invoice's VAT number belongs to the supplier it named: dropped if the name was changed.
+      supplierVatNumber:
+        prefill?.supplierVatNumber && (raw.supplierName?.trim() || null) === (prefill.supplierName ?? null) ? prefill.supplierVatNumber : null,
     });
   }
 
@@ -132,7 +147,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
         <Input
           id="description"
           name="description"
-          defaultValue={initial?.description}
+          defaultValue={seed?.description}
           placeholder={t("fDescriptionPh")}
           maxLength={200}
           aria-invalid={!!errors.description}
@@ -150,7 +165,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
             name="amount"
             inputMode="decimal"
             className="num"
-            defaultValue={initial ? String(initial.amount) : ""}
+            defaultValue={seed?.amount != null ? String(seed.amount) : ""}
             aria-invalid={!!errors.amount}
             aria-describedby={errors.amount ? "amount-error" : undefined}
           />
@@ -158,7 +173,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="currency">{t("fCurrency")}</Label>
-          <NativeSelect id="currency" name="currency" defaultValue={initial?.currency ?? "EUR"}>
+          <NativeSelect id="currency" name="currency" defaultValue={seed?.currency ?? "EUR"}>
             {CURRENCIES.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -177,7 +192,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
             name="vatAmount"
             inputMode="decimal"
             className="num"
-            defaultValue={initial?.vatAmount != null ? String(initial.vatAmount) : ""}
+            defaultValue={seed?.vatAmount != null ? String(seed.vatAmount) : ""}
             aria-invalid={!!errors.vatAmount}
             aria-describedby={errors.vatAmount ? "vatAmount-error" : undefined}
           />
@@ -193,7 +208,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
             name="supplierName"
             list="supplier-options"
             autoComplete="off"
-            defaultValue={initial?.supplierName ?? ""}
+            defaultValue={seed?.supplierName ?? ""}
             maxLength={120}
             onChange={(e) => onSupplier(e.target.value)}
             aria-describedby="supplier-hint"
@@ -246,7 +261,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
             {t("fDepartment")}
             {opt}
           </Label>
-          <NativeSelect id="departmentId" name="departmentId" defaultValue={initial?.departmentId ?? ""}>
+          <NativeSelect id="departmentId" name="departmentId" defaultValue={seed?.departmentId ?? ""}>
             <option value="">{t("fNone")}</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
@@ -268,7 +283,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
       {type === "REIMBURSEMENT" && (
         <div className="space-y-1.5">
           <Label htmlFor="employeeName">{t("fEmployee")}</Label>
-          <Input id="employeeName" name="employeeName" defaultValue={initial?.employeeName ?? ""} maxLength={120} />
+          <Input id="employeeName" name="employeeName" defaultValue={seed?.employeeName ?? ""} maxLength={120} />
         </div>
       )}
 
@@ -279,7 +294,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
             id="expenseDate"
             name="expenseDate"
             type="date"
-            defaultValue={initial ? toInput(initial.expenseDate) : today()}
+            defaultValue={seed?.expenseDate ? toInput(seed.expenseDate) : today()}
             aria-invalid={!!errors.expenseDate}
             aria-describedby={errors.expenseDate ? "expenseDate-error" : undefined}
           />
@@ -304,7 +319,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
               {t("fPaidAt")}
               {opt}
             </Label>
-            <Input id="paidAt" name="paidAt" type="date" defaultValue={toInput(initial?.paidAt)} />
+            <Input id="paidAt" name="paidAt" type="date" defaultValue={toInput(seed?.paidAt)} />
           </div>
         ) : (
           <div className="space-y-1.5">
@@ -312,7 +327,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
               {t("fDue")}
               {opt}
             </Label>
-            <Input id="dueDate" name="dueDate" type="date" defaultValue={toInput(initial?.dueDate)} />
+            <Input id="dueDate" name="dueDate" type="date" defaultValue={toInput(seed?.dueDate)} />
           </div>
         )}
         <div className="space-y-1.5">
@@ -320,7 +335,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
             {t("fMethod")}
             {opt}
           </Label>
-          <NativeSelect id="paymentMethod" name="paymentMethod" defaultValue={initial?.paymentMethod ?? ""}>
+          <NativeSelect id="paymentMethod" name="paymentMethod" defaultValue={seed?.paymentMethod ?? ""}>
             <option value="">{t("fNone")}</option>
             {PAYMENT_METHODS.map((m) => (
               <option key={m} value={m}>
@@ -331,14 +346,14 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
         </div>
       </div>
       {/* A paid expense keeps its due date when edited. */}
-      {status === "PAID" && <input type="hidden" name="dueDate" value={toInput(initial?.dueDate)} />}
+      {status === "PAID" && <input type="hidden" name="dueDate" value={toInput(seed?.dueDate)} />}
 
       <div className="space-y-1.5">
         <Label htmlFor="invoiceNumber">
           {t("fInvoice")}
           {opt}
         </Label>
-        <Input id="invoiceNumber" name="invoiceNumber" defaultValue={initial?.invoiceNumber ?? ""} maxLength={60} />
+        <Input id="invoiceNumber" name="invoiceNumber" defaultValue={seed?.invoiceNumber ?? ""} maxLength={60} />
       </div>
 
       <div className="space-y-1.5">
@@ -346,7 +361,7 @@ export function ExpenseForm({ initial, canManageDepartments, pending, onSubmit, 
           {t("fNotes")}
           {opt}
         </Label>
-        <Textarea id="notes" name="notes" defaultValue={initial?.notes ?? ""} maxLength={2000} rows={3} />
+        <Textarea id="notes" name="notes" defaultValue={seed?.notes ?? ""} maxLength={2000} rows={3} />
       </div>
 
       <div className="flex justify-end gap-2 pt-2">

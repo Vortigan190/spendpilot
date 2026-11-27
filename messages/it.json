@@ -1101,7 +1101,12 @@
     "requestNotYours": "Solo chi ha fatto la richiesta, o un amministratore, può ritirarla.",
     "requestNotApproved": "Solo una richiesta approvata può essere segnata come acquistata.",
     "handoverSelf": "Scegli una persona diversa da chi esce.",
-    "invoiceAlreadyUploaded": "Questo file è già stato caricato il {date} ({name})."
+    "invoiceAlreadyUploaded": "Questo file è già stato caricato il {date} ({name}).",
+    "einvoice_notFatturaPA": "Questo non è una fattura elettronica (XML FatturaPA). Carica il file .xml o .xml.p7m ricevuto dallo SdI.",
+    "einvoice_unreadable": "Non è stato possibile leggere il file. Se è firmato (.p7m), prova con l'.xml semplice.",
+    "einvoice_tooBig": "File di fattura elettronica fino a 5 MB.",
+    "einvoice_description": "Fattura {number}",
+    "einvoice_note": "Dalla fattura elettronica {file}."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1250,7 +1255,15 @@
     "dupsTitle": "{count, plural, =1 {1 possibile doppione} other {# possibili doppioni}}",
     "dupsIntro": "Stesso importo a pochi giorni di distanza dallo stesso fornitore, o lo stesso numero di fattura. Elimina quella in più, oppure segnala che non è un doppione.",
     "notDuplicate": "Non è un doppione",
-    "notDuplicateDone": "Segnata come non doppione."
+    "notDuplicateDone": "Segnata come non doppione.",
+    "einvoiceImport": "Fattura elettronica (XML)",
+    "einvoiceReading": "Lettura…",
+    "einvoiceTitle": "Spesa da fattura elettronica",
+    "einvoiceIntro": "Letti dall'XML: fornitore, numero, data, totale, IVA e scadenza. Controlla e salva.",
+    "einvoiceCreditNote": "Questa è una nota di credito: è compilata come una fattura, quindi controlla l'importo prima di salvare.",
+    "einvoiceOtherType": "Questo documento non è una fattura ordinaria (autofattura, acconto…): controlla i campi.",
+    "einvoiceBatch": "Il file contiene {count} documenti: è stato letto solo il primo.",
+    "einvoiceTooBig": "File di fattura elettronica fino a 5 MB."
   },
   "expenseCategory": {
     "RENT": "Affitto",
@@ -2345,7 +2358,7 @@
     "readmeTitle": "{org} — {month}, per il commercialista",
     "readmeExpenses": "spese.csv: {count, plural, =1 {1 spesa} other {# spese}} con data nel mese, con fornitore, partita IVA, numero fattura e IVA.",
     "readmeSubscriptions": "addebiti-software.csv: {count, plural, =1 {1 addebito software previsto} other {# addebiti software previsti}} nel mese.",
-    "readmeInvoices": "fatture/: {count, plural, =0 {nessun file di fattura} =1 {1 file di fattura} other {# file di fattura}}, con la data nel nome.",
+    "readmeInvoices": "{count, plural, =0 {Nessuna fattura caricata per questo mese.} =1 {fatture/: 1 file di fattura, con la data nel nome.} other {fatture/: # file di fattura, con la data nel nome.}}",
     "readmeSummary": "riepilogo-per-categoria.csv: totali per categoria e valuta (le valute non vengono mai sommate tra loro).",
     "readmeMissing": "File che non è stato possibile leggere dall'archivio: {names}.",
     "readmeFooter": "Preparato con SpendPilot il {date}."

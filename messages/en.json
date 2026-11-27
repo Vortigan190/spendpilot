@@ -1101,7 +1101,12 @@
     "requestNotYours": "Only whoever made the request, or an admin, can withdraw it.",
     "requestNotApproved": "Only an approved request can be marked as bought.",
     "handoverSelf": "Pick someone other than the person leaving.",
-    "invoiceAlreadyUploaded": "This file was already uploaded on {date} ({name})."
+    "invoiceAlreadyUploaded": "This file was already uploaded on {date} ({name}).",
+    "einvoice_notFatturaPA": "This isn't an Italian e-invoice (FatturaPA XML). Upload the .xml or .xml.p7m file from the SdI.",
+    "einvoice_unreadable": "The file couldn't be read. If it's signed (.p7m), try the plain .xml.",
+    "einvoice_tooBig": "E-invoice files up to 5 MB.",
+    "einvoice_description": "Invoice {number}",
+    "einvoice_note": "From the e-invoice {file}."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1250,7 +1255,15 @@
     "dupsTitle": "{count, plural, =1 {1 possible duplicate} other {# possible duplicates}}",
     "dupsIntro": "Same amount within a few days from the same supplier, or the same invoice number. Delete the extra one, or say it isn't a duplicate.",
     "notDuplicate": "Not a duplicate",
-    "notDuplicateDone": "Marked as not a duplicate."
+    "notDuplicateDone": "Marked as not a duplicate.",
+    "einvoiceImport": "E-invoice (XML)",
+    "einvoiceReading": "Reading…",
+    "einvoiceTitle": "Expense from an e-invoice",
+    "einvoiceIntro": "Read from the XML: supplier, number, date, total, VAT and due date. Check it and save.",
+    "einvoiceCreditNote": "This is a credit note: it's filled in like an invoice, so check the amount before saving.",
+    "einvoiceOtherType": "This document isn't an ordinary invoice (self-billing, an advance…): check the fields.",
+    "einvoiceBatch": "The file holds {count} documents: only the first one was read.",
+    "einvoiceTooBig": "E-invoice files up to 5 MB."
   },
   "expenseCategory": {
     "RENT": "Rent",
@@ -2345,7 +2358,7 @@
     "readmeTitle": "{org} — {month}, for the accountant",
     "readmeExpenses": "expenses.csv: {count, plural, =1 {1 expense} other {# expenses}} dated in the month, with supplier, VAT number, invoice number and VAT.",
     "readmeSubscriptions": "software-charges.csv: {count, plural, =1 {1 software charge} other {# software charges}} expected in the month.",
-    "readmeInvoices": "invoices/: {count, plural, =0 {no invoice files} =1 {1 invoice file} other {# invoice files}}, named by date.",
+    "readmeInvoices": "{count, plural, =0 {No invoice uploaded for this month.} =1 {invoices/: 1 invoice file, named by date.} other {invoices/: # invoice files, named by date.}}",
     "readmeSummary": "summary-by-category.csv: totals by category and currency (currencies are never added together).",
     "readmeMissing": "Files that could not be read from storage: {names}.",
     "readmeFooter": "Made with SpendPilot on {date}."
