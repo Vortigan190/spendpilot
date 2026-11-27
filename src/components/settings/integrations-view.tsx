@@ -15,6 +15,7 @@ import { useOrganization } from "@/hooks/use-organization";
 import { LOCALES, type Locale } from "@/i18n/config";
 import { useFormat } from "@/i18n/use-format";
 import { useTRPC } from "@/trpc/client";
+import { ApiKeysSection } from "./api-keys";
 
 const OAUTH_ERRORS = ["access_denied", "state_mismatch", "exchange_failed", "not_configured", "forbidden", "plan"] as const;
 const SEND = ["sendAlerts", "sendDigest", "sendReport"] as const;
@@ -219,6 +220,7 @@ export function IntegrationsView() {
           )}
         </div>
       </section>
+      <ApiKeysSection />
     </div>
   );
 }

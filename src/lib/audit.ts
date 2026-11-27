@@ -32,7 +32,7 @@ const PREFIXES: Record<AuditArea, readonly string[]> = {
   subscriptions: ["subscription"],
   team: ["member"],
   scanner: ["scanner", "statement"],
-  integrations: ["slack"],
+  integrations: ["slack", "apiKey"],
   account: ["organization", "billing", "alert"],
 };
 
@@ -76,6 +76,7 @@ export function entityHref(action: string, entityType: string, entityId: string)
     case "emailConnection":
       return "/scanner";
     case "slackConnection":
+    case "apiKey":
       return "/settings/integrations";
     case "organization":
       return action.startsWith("billing.") ? "/settings/billing" : null;

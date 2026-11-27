@@ -52,7 +52,7 @@ export function useAuditText() {
   const key = (e: AuditEntry) => `act.${actionKey(e.action)}`;
 
   return {
-    who: (e: AuditEntry) => (e.actor === null ? t("system") : e.actorId ? e.actor : t("left", { name: e.actor })),
+    who: (e: AuditEntry) => (e.actor === null ? t("system") : e.actorId || e.viaApi ? e.actor : t("left", { name: e.actor })),
 
     /** For the page: the thing it was about links to its page while it exists. */
     rich: (e: AuditEntry) =>

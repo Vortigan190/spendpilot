@@ -12,6 +12,8 @@ export interface AuditEntry {
   actor: string | null;
   /** Set while that person is still in the workspace. */
   actorId: string | null;
+  /** Done through an API key: the actor is the key, not a person who left. */
+  viaApi: boolean;
   action: string;
   area: AuditArea | null;
   entityType: string;
@@ -131,6 +133,7 @@ export async function listEntries(
       at: r.createdAt,
       actor: r.actorName ?? (r.member ? (r.member.name ?? r.member.email) : null),
       actorId: r.memberId,
+      viaApi: meta.via === "api",
       action: r.action,
       area: areaOf(r.action),
       entityType: r.entityType,

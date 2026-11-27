@@ -40,6 +40,7 @@ model Organization {
   auditLogs        AuditLog[]
   emailConnections EmailConnection[]
   slackConnection  SlackConnection?
+  apiKeys          ApiKey[]
   reports          Report[]
   invitations      Invitation[]
   expenses         Expense[]
@@ -264,6 +265,34 @@ model SlackConnection {
   updatedAt        DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+// ============================================
+// PUBLIC API
+// ============================================
+
+// A key for /api/v1 (Pro). Shown once when created; only its SHA-256 is kept,
+// so a leaked database doesn't leak working keys.
+model ApiKey {
+  id             String    @id @default(cuid())
+  organizationId String
+  name           String
+  /// The first characters ("sp_AbCdEfGh"), to tell keys apart.
+  prefix         String
+  hash           String    @unique
+  /// "read", or "write" (read and add expenses).
+  scope          String    @default("read")
+  createdById    String?
+  createdAt      DateTime  @default(now())
+  lastUsedAt     DateTime?
+  revokedAt      DateTime?
+  /// Rate limit: requests counted in the current one-minute window.
+  windowStart    DateTime?
+  windowCount    Int       @default(0)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
 
 // ============================================

@@ -2,78 +2,17 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { PLAN_LIMITS } from "@/lib/plans";
-import {
-  EXPENSE_CATEGORIES,
-  EXPENSE_STATUSES,
-  EXPENSE_TYPES,
-  PAYMENT_METHODS,
-  canAddExpense,
-  paidFields,
-  shownStatus,
-  summarize,
-} from "@/server/expenses/rules";
+import { EXPENSE_CATEGORIES, EXPENSE_STATUSES, canAddExpense, paidFields, shownStatus, summarize } from "@/server/expenses/rules";
 import { canEditExpense } from "@/server/auth/permissions";
+import { day, expenseFields, toExpenseData, vatFits } from "@/server/expenses/input";
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { resolveSupplier } from "@/server/suppliers/resolve";
 import { syncBudgetAlerts } from "@/server/budgets/status";
 import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
 
-/** A calendar day from <input type="date">, kept as UTC midnight. */
-const day = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .transform((s) => new Date(`${s}T00:00:00Z`))
-  .refine((d) => !Number.isNaN(d.getTime()));
-
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .nullable()
-    .optional()
-    .transform((v) => (v ? v : null));
-
-const fields = z.object({
-  description: z.string().trim().min(1).max(200),
-  /** Typed name: an existing supplier, or a new one created on save. */
-  supplierName: optionalText(120),
-  departmentId: z.string().cuid().nullable().optional(),
-  category: z.enum(EXPENSE_CATEGORIES),
-  type: z.enum(EXPENSE_TYPES),
-  amount: z.number().positive().max(100_000_000),
-  vatAmount: z.number().nonnegative().max(100_000_000).nullable().optional(),
-  currency: z.string().regex(/^[A-Z]{3}$/),
-  expenseDate: day,
-  dueDate: day.nullable().optional(),
-  paidAt: day.nullable().optional(),
-  status: z.enum(EXPENSE_STATUSES),
-  paymentMethod: z.enum(PAYMENT_METHODS).nullable().optional(),
-  invoiceNumber: optionalText(60),
-  employeeName: optionalText(120),
-  notes: optionalText(2000),
-});
-
-type Fields = z.infer<typeof fields>;
-
-/** VAT can't exceed the gross amount; a payment date only means something once paid. */
-function toData(input: Fields, supplierId: string | null) {
-  // The typed supplier name has become supplierId by now.
-  const f = Object.fromEntries(Object.entries(input).filter(([k]) => k !== "supplierName")) as Omit<Fields, "supplierName">;
-  return {
-    ...f,
-    supplierId,
-    departmentId: f.departmentId ?? null,
-    vatAmount: f.vatAmount ?? null,
-    dueDate: f.dueDate ?? null,
-    paymentMethod: f.paymentMethod ?? null,
-    // Logged as paid with no date: it was paid when it happened.
-    paidAt: f.status === "PAID" ? (f.paidAt ?? f.expenseDate) : null,
-  };
-}
-
-const vatFits = (f: { amount: number; vatAmount?: number | null }) => f.vatAmount == null || f.vatAmount <= f.amount;
+const fields = expenseFields;
+const toData = toExpenseData;
 
 /** Editors change only the expenses they added; managers and up, any. */
 function assertCanEdit(ctx: Context & { member: NonNullable<Context["member"]> }, row: { createdById: string | null }) {
