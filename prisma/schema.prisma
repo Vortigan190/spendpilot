@@ -51,6 +51,8 @@ model Organization {
   aiUsage          AiUsage[]
   contracts        Contract[]
   quotes           Quote[]
+  purchaseRequests PurchaseRequest[]
+  calendarFeeds    CalendarFeed[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -81,6 +83,8 @@ model Member {
   invitationsSent    Invitation[]
   contractsOwned     Contract[]         @relation("ContractOwner")
   expensesCreated    Expense[]          @relation("ExpenseCreator")
+  purchaseRequests   PurchaseRequest[]  @relation("RequestRequester")
+  calendarFeed       CalendarFeed?
 
   @@unique([clerkUserId, organizationId])
   @@index([organizationId])
@@ -610,6 +614,7 @@ model Department {
   budgets      Budget[]
   contracts    Contract[]
   quotes       Quote[]
+  requests     PurchaseRequest[]
 
   @@unique([organizationId, name])
 }
@@ -802,4 +807,80 @@ enum QuoteStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+// ============================================
+// PURCHASE REQUESTS
+// ============================================
+
+// Someone asks to buy something and a manager decides. Once approved it is
+// bought and tracked like everything else (a subscription or an expense);
+// "bought" is a date, not a status (src/server/requests/rules.ts).
+model PurchaseRequest {
+  id             String         @id @default(cuid())
+  organizationId String
+  requesterId    String?
+  /// Kept as text too, so the history still reads after someone leaves.
+  requesterName  String
+  title          String
+  vendor         String?
+  /// What it is for.
+  reason         String?
+  /// VAT included, per payment (see cadence).
+  amount         Decimal        @db.Decimal(12, 2)
+  currency       String         @default("EUR")
+  cadence        RequestCadence @default(ONE_TIME)
+  neededBy       DateTime?      @db.Date
+  departmentId   String?
+  status         RequestStatus  @default(PENDING)
+  decidedById    String?
+  decidedByName  String?
+  decidedAt      DateTime?
+  decisionNote   String?
+  purchasedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requester    Member?      @relation("RequestRequester", fields: [requesterId], references: [id], onDelete: SetNull)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+enum RequestCadence {
+  ONE_TIME
+  MONTHLY
+  YEARLY
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+// ============================================
+// CALENDAR FEED
+// ============================================
+
+// A private calendar address (.ics) that Google Calendar, Outlook or Apple
+// Calendar subscribe to. One per person; only the SHA-256 of its token is
+// stored, so the address is shown once and can be replaced, never read back.
+model CalendarFeed {
+  id             String    @id @default(cuid())
+  organizationId String
+  memberId       String    @unique
+  tokenHash      String    @unique
+  /// "it" or "en": the language of the event titles.
+  locale         String    @default("it")
+  createdAt      DateTime  @default(now())
+  lastFetchedAt  DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  member       Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
