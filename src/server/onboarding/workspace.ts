@@ -46,6 +46,7 @@ export async function createWorkspace(input: z.infer<typeof signUpInput>, clerkU
       data: {
         organizationId: org.id,
         memberId: owner.id,
+        actorName: owner.name ?? owner.email,
         action: "organization.created",
         entityType: "organization",
         entityId: org.id,

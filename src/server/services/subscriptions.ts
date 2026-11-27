@@ -66,7 +66,9 @@ export async function audit(
   entityId: string,
   metadata?: Prisma.InputJsonValue,
 ) {
+  // The name is copied so the entry still says who it was after they leave.
+  const actor = memberId ? await db.member.findUnique({ where: { id: memberId }, select: { name: true, email: true } }) : null;
   await db.auditLog.create({
-    data: { organizationId, memberId, action, entityType, entityId, metadata },
+    data: { organizationId, memberId, actorName: actor ? (actor.name ?? actor.email) : null, action, entityType, entityId, metadata },
   });
 }

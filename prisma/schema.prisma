@@ -370,6 +370,9 @@ model AuditLog {
   id             String   @id @default(cuid())
   organizationId String
   memberId       String?
+  /// Who acted, copied at write time: memberId goes null when that person
+  /// leaves, and the log must still say who it was. Null with no member = the app.
+  actorName      String?
   action         String // "subscription.created", "member.invited", ...
   entityType     String
   entityId       String

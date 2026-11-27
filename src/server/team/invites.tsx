@@ -170,6 +170,7 @@ export async function acceptInvite(token: string, name: string | null, identity?
       data: {
         organizationId: invite.organizationId,
         memberId: member.id,
+        actorName: member.name ?? member.email,
         action: "member.joined",
         entityType: "member",
         entityId: member.id,

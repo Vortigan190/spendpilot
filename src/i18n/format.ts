@@ -71,6 +71,13 @@ export function dayNumeric(locale: Locale, date: Date | string | null | undefine
   return Number.isNaN(d.getTime()) ? "—" : dateFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
 }
 
+/** The time of day, in the reader's time zone: 09:05, 14:05. */
+export function time(locale: Locale, date: Date | string | null | undefined): string {
+  if (!date) return "—";
+  const d = asDate(date);
+  return Number.isNaN(d.getTime()) ? "—" : dateFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(d);
+}
+
 export function month(locale: Locale, date: Date | string): string {
   return dateFormat(locale, { month: "short" }).format(asDate(date));
 }
@@ -117,6 +124,7 @@ export function formatFor(locale: Locale) {
     decimal: (value: number, digits = 0) => decimal(locale, value, digits),
     day: (date: Date | string | null | undefined, withYear = false) => day(locale, date, withYear),
     dayNumeric: (date: Date | string | null | undefined) => dayNumeric(locale, date),
+    time: (date: Date | string | null | undefined) => time(locale, date),
     month: (date: Date | string) => month(locale, date),
     relativeDays: (date: Date | string | null | undefined, now?: Date) => relativeDays(locale, date, now),
   };

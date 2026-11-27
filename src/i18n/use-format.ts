@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
 import { DEFAULT_LOCALE, isLocale } from "./config";
-import { day, dayNumeric, decimal, money, month, percent, relativeDays, type MoneyOptions } from "./format";
+import { day, dayNumeric, decimal, money, month, percent, relativeDays, time, type MoneyOptions } from "./format";
 
 /**
  * Money and dates in the language the person chose. One hook instead of a
@@ -23,6 +23,7 @@ export function useFormat() {
       decimal: (value: number, digits = 0) => decimal(locale, value, digits),
       day: (date: Date | string | null | undefined, withYear = false) => day(locale, date, withYear),
       dayNumeric: (date: Date | string | null | undefined) => dayNumeric(locale, date),
+      time: (date: Date | string | null | undefined) => time(locale, date),
       month: (date: Date | string) => month(locale, date),
       relativeDays: (date: Date | string | null | undefined, now?: Date) => relativeDays(locale, date, now),
     }),

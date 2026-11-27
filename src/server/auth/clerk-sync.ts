@@ -57,6 +57,7 @@ export async function removeClerkUser(userId: string): Promise<RemovalResult> {
       await tx.auditLog.create({
         data: {
           organizationId: m.organizationId,
+          actorName: m.name ?? m.email,
           action: "member.account_deleted",
           entityType: "member",
           entityId: m.id,

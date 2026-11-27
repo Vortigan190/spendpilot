@@ -3,19 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useOrganization } from "@/hooks/use-organization";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/settings/billing", key: "billing" },
-  { href: "/settings/departments", key: "departments" },
+  { href: "/settings/billing", key: "billing", adminOnly: false },
+  { href: "/settings/departments", key: "departments", adminOnly: false },
+  { href: "/settings/audit", key: "audit", adminOnly: true },
 ] as const;
 
 export function SettingsTabs() {
   const t = useTranslations("settings");
   const pathname = usePathname();
+  const { isAdmin } = useOrganization();
   return (
-    <nav aria-label={t("nav")} className="flex gap-1 border-b">
-      {TABS.map((tab) => {
+    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto border-b [scrollbar-width:none]">
+      {TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
           <Link
@@ -23,7 +26,7 @@ export function SettingsTabs() {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground",
+              "-mb-px shrink-0 border-b-2 px-2.5 py-2 text-sm sm:px-3 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground",
               active ? "border-primary font-medium text-foreground" : "border-transparent",
             )}
           >
