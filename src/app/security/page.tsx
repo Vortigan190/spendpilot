@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, CreditCard, FileLock2, Globe, KeyRound, MailCheck, UsersRound } from "lucide-react";
+import { ArrowRight, CreditCard, FileLock2, Globe, KeyRound, MailCheck, Sparkles, UsersRound } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
 
@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Each section: its icon and the message keys of its paragraphs. Only things the code actually does. */
 const SECTIONS = [
   { key: "s1", icon: MailCheck, paragraphs: ["s1a", "s1b"] },
+  { key: "ai", icon: Sparkles, paragraphs: ["aiA", "aiB"] },
   { key: "s2", icon: KeyRound, paragraphs: ["s2a", "s2b"] },
   { key: "s3", icon: UsersRound, paragraphs: ["s3a", "s3b"] },
   { key: "s4", icon: FileLock2, paragraphs: ["s4a"] },
