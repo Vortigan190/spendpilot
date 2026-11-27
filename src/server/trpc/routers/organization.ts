@@ -2,7 +2,7 @@ import { z } from "zod";
 import { hasFeature } from "@/lib/plans";
 import { computeHealth } from "@/server/services/health-scorer";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
-import { categoryBreakdown, dominantCurrency, monthlyTotal, monthOverMonth, round2, spendSeries, upcomingRenewals } from "@/server/services/spend";
+import { cancelledSavings, categoryBreakdown, dominantCurrency, monthlyTotal, monthOverMonth, round2, spendSeries, upcomingRenewals } from "@/server/services/spend";
 import { adminProcedure, editorProcedure, protectedProcedure, router } from "../trpc";
 
 export const organizationRouter = router({
@@ -30,9 +30,12 @@ export const organizationRouter = router({
     const series = spendSeries(subs, 6, now);
     const monthly = monthlyTotal(subs, now);
     const health = computeHealth(subs, now);
+    const currency = dominantCurrency(subs);
     return {
       monthly,
-      currency: dominantCurrency(subs),
+      currency,
+      // What the last twelve months of cancellations no longer cost.
+      savings: cancelledSavings(subs, currency, 365, now),
       annual: round2(monthly * 12),
       mom: monthOverMonth(series),
       series,
@@ -83,7 +86,7 @@ export const organizationRouter = router({
     .input(
       z.object({
         name: z.string().trim().min(1).max(40),
-        color: z.string().regex(/^#[0-9a-f]{6}$/i).default("#6366f1"),
+        color: z.string().regex(/^#[0-9a-f]{6}$/i).default("#3046b4"),
       }),
     )
     .mutation(async ({ ctx, input }) => {

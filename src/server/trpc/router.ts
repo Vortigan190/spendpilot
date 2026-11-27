@@ -5,6 +5,7 @@ import { assistantRouter } from "./routers/assistant";
 import { auditRouter } from "./routers/audit";
 import { billingRouter } from "./routers/billing";
 import { budgetRouter } from "./routers/budget";
+import { calendarRouter } from "./routers/calendar";
 import { contractRouter } from "./routers/contract";
 import { departmentRouter } from "./routers/department";
 import { expenseRouter } from "./routers/expense";
@@ -14,7 +15,9 @@ import { invoiceRouter } from "./routers/invoice";
 import { organizationRouter } from "./routers/organization";
 import { quoteRouter } from "./routers/quote";
 import { reportRouter } from "./routers/report";
+import { requestRouter } from "./routers/request";
 import { scannerRouter } from "./routers/scanner";
+import { searchRouter } from "./routers/search";
 import { slackRouter } from "./routers/slack";
 import { statementRouter } from "./routers/statement";
 import { subscriptionRouter } from "./routers/subscription";
@@ -28,6 +31,7 @@ export const appRouter = router({
   audit: auditRouter,
   billing: billingRouter,
   budget: budgetRouter,
+  calendar: calendarRouter,
   contract: contractRouter,
   department: departmentRouter,
   expense: expenseRouter,
@@ -37,7 +41,9 @@ export const appRouter = router({
   organization: organizationRouter,
   quote: quoteRouter,
   report: reportRouter,
+  request: requestRouter,
   scanner: scannerRouter,
+  search: searchRouter,
   slack: slackRouter,
   statement: statementRouter,
   subscription: subscriptionRouter,

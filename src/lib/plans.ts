@@ -14,11 +14,15 @@ export type Feature =
   | "api"
   | "slack"
   | "forecast"
-  | "auditLog";
+  | "auditLog"
+  | "requests"
+  | "calendarSync";
 
 // Forecast and activity log: the Business Expense Intelligence spec puts them
 // on its middle plan (hasForecast, auditLogDays), which is Starter here.
-const STARTER: Feature[] = ["emailScanner", "renewalAlerts", "teamOwnership", "healthScore", "forecast", "auditLog"];
+// Purchase requests need a team, and the calendar feed goes with the renewal
+// alerts: both start on Starter (Solo is one person, and sees the calendar page).
+const STARTER: Feature[] = ["emailScanner", "renewalAlerts", "teamOwnership", "healthScore", "forecast", "auditLog", "requests", "calendarSync"];
 const PRO: Feature[] = [...STARTER, "invoiceStorage", "bankStatements", "priceHikes", "reports", "api", "slack"];
 
 export const PLAN_FEATURES: Record<Plan, readonly Feature[]> = {
@@ -74,6 +78,8 @@ export const FEATURE_LABEL: Record<Feature, string> = {
   slack: "The Slack integration",
   forecast: "The spending forecast",
   auditLog: "The activity log",
+  requests: "Purchase requests",
+  calendarSync: "The calendar feed",
 };
 
 const ORDER: Plan[] = ["FREE", "SOLO", "STARTER", "PRO", "ULTRA"];
@@ -92,7 +98,10 @@ export const planName = (plan: Plan) => (plan === "FREE" ? "No plan" : plan.char
 /** Every plan that includes the feature (e.g. which orgs a cron job should visit). */
 export const plansWith = (feature: Feature): Plan[] => ORDER.filter((p) => hasFeature(p, feature));
 
-const PLURAL_LABELS = new Set<Feature>(["renewalAlerts"]);
+const PLURAL_LABELS = new Set<Feature>(["renewalAlerts", "requests"]);
+
+/** "Renewal alerts are…", "Purchase requests are…": features named in the plural. */
+export const isPluralFeature = (feature: Feature) => PLURAL_LABELS.has(feature);
 
 export function upgradeMessage(feature: Feature): string {
   const plan = requiredPlan(feature);

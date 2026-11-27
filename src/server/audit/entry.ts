@@ -45,6 +45,7 @@ export function metaOf(raw: unknown): Record<string, unknown> {
 export function entryValues(action: string, meta: Record<string, unknown>): EntryValues {
   switch (action) {
     case "expense.created":
+    case "request.created":
       return { amount: num(meta.amount), currency: text(meta.currency) };
     case "expense.imported":
     case "scanner.completed":

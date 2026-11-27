@@ -22,7 +22,7 @@ function sourceFiles(dir: string): string[] {
 /** Every action the code records, read from the source like the grep that built the messages. */
 function recordedActions(): string[] {
   const found = new Set<string>();
-  const literal = /"((?:expense|supplier|budget|department|contract|quote|invoice|subscription|scanner|member|statement|organization|billing|alert|slack|apiKey)\.[a-zA-Z_.]+)"/g;
+  const literal = /"((?:expense|supplier|budget|department|contract|quote|invoice|subscription|scanner|member|statement|organization|billing|alert|slack|apiKey|calendarFeed|request)\.[a-zA-Z_.]+)"/g;
   for (const file of sourceFiles(join(ROOT, "src"))) {
     const code = readFileSync(file, "utf8");
     if (!code.includes("audit(") && !code.includes("auditLog.create")) continue;

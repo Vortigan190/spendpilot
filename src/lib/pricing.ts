@@ -23,7 +23,7 @@ export const PLANS: PricingPlan[] = [
     annual: 90,
     blurb: "soloBlurb",
     limits: ["lim5subs", "lim1user"],
-    features: ["fManual", "fBasicDash"],
+    features: ["fManual", "fBasicDash", "fExpensesBasic", "fCalendarView"],
     cta: "soloCta",
   },
   {
@@ -33,7 +33,7 @@ export const PLANS: PricingPlan[] = [
     annual: 190,
     blurb: "starterBlurb",
     limits: ["limUnlimited", "lim30"],
-    features: ["fScanner", "fFullDash", "fAlerts", "fOwnership", "fHealth"],
+    features: ["fScanner", "fFullDash", "fAlerts", "fOwnership", "fHealth", "fForecast", "fRequests", "fCalendarSync", "fAudit"],
     cta: "starterCta",
     featured: true,
   },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cancelledSavings,
   categoryBreakdown,
   isCountedAt,
   monthOverMonth,
@@ -90,5 +91,30 @@ describe("upcomingRenewals", () => {
     // Renews on day 7 at 23:00; it's 12:00 now. Still "in 7 days".
     const lateOnDay7 = item({ nextRenewalDate: new Date(2026, 10, 22, 23, 0) });
     expect(upcomingRenewals([lateOnDay7], 7, NOW)).toEqual([lateOnDay7]);
+  });
+});
+
+describe("cancelledSavings", () => {
+  const cancelled = (daysAgo: number, over: Parameters<typeof item>[0] = {}) => item({ status: "CANCELLED", cancelledAt: daysFromNow(-daysAgo), ...over });
+
+  it("adds up a year of what was cancelled in the last twelve months", () => {
+    const savings = cancelledSavings([cancelled(30, { amount: 50 }), cancelled(200, { amount: 1200, billingCycle: "ANNUAL" }), item({ amount: 999 })], "EUR", 365, NOW);
+    // 50 a month is 600 a year; the yearly one counts its 1200 once.
+    expect(savings).toEqual({ yearly: 1800, count: 2 });
+  });
+
+  it("leaves out what was cancelled longer ago, or only scheduled to end", () => {
+    const old = cancelled(400, { amount: 50 });
+    const future = item({ status: "CANCELLED", cancelledAt: daysFromNow(10), amount: 50 });
+    const noDate = item({ status: "CANCELLED", cancelledAt: null, amount: 50 });
+    expect(cancelledSavings([old, future, noDate], "EUR", 365, NOW)).toEqual({ yearly: 0, count: 0 });
+  });
+
+  it("never counts one-off purchases, paused tools or another currency", () => {
+    const oneOff = cancelled(10, { amount: 500, billingCycle: "ONE_TIME" });
+    const paused = item({ status: "PAUSED", cancelledAt: daysFromNow(-10), amount: 50 });
+    const dollars = { ...cancelled(10, { amount: 50 }), currency: "USD" };
+    expect(cancelledSavings([oneOff, paused, dollars], "EUR", 365, NOW)).toEqual({ yearly: 0, count: 0 });
+    expect(cancelledSavings([dollars], "usd", 365, NOW)).toEqual({ yearly: 600, count: 1 });
   });
 });

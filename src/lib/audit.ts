@@ -8,6 +8,7 @@ export const AUDIT_AREAS = [
   "departments",
   "contracts",
   "quotes",
+  "requests",
   "invoices",
   "subscriptions",
   "team",
@@ -28,11 +29,12 @@ const PREFIXES: Record<AuditArea, readonly string[]> = {
   departments: ["department"],
   contracts: ["contract"],
   quotes: ["quote"],
+  requests: ["request"],
   invoices: ["invoice"],
   subscriptions: ["subscription"],
   team: ["member"],
   scanner: ["scanner", "statement"],
-  integrations: ["slack", "apiKey"],
+  integrations: ["slack", "apiKey", "calendarFeed"],
   account: ["organization", "billing", "alert"],
 };
 
@@ -78,6 +80,10 @@ export function entityHref(action: string, entityType: string, entityId: string)
     case "slackConnection":
     case "apiKey":
       return "/settings/integrations";
+    case "calendarFeed":
+      return "/calendar";
+    case "purchaseRequest":
+      return "/requests";
     case "organization":
       return action.startsWith("billing.") ? "/settings/billing" : null;
     default:

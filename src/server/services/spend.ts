@@ -110,6 +110,39 @@ export function categoryBreakdown(
   return [...map.values()].sort((a, b) => b.total - a.total);
 }
 
+export interface CancelledSavings {
+  /** What the cancelled subscriptions used to cost in a year, added up. */
+  yearly: number;
+  count: number;
+}
+
+/**
+ * What cancelling has saved: subscriptions cancelled in the last `days` days,
+ * at what they cost a year. One-off purchases were never a running cost and
+ * rows in another currency are never converted, so neither counts.
+ */
+export function cancelledSavings(
+  items: (Pick<SpendItem, "amount" | "billingCycle" | "status" | "cancelledAt"> & { currency?: string })[],
+  currency: string,
+  days = 365,
+  now: Date = new Date(),
+): CancelledSavings {
+  const since = now.getTime() - days * 86_400_000;
+  let yearly = 0;
+  let count = 0;
+  for (const i of items) {
+    if (i.status !== "CANCELLED" || !i.cancelledAt) continue;
+    const at = i.cancelledAt.getTime();
+    if (at > now.getTime() || at <= since) continue;
+    if ((i.currency ?? currency).toUpperCase() !== currency.toUpperCase()) continue;
+    const monthly = toMonthly(i.amount, i.billingCycle);
+    if (monthly <= 0) continue;
+    yearly += monthly * 12;
+    count += 1;
+  }
+  return { yearly: round2(yearly), count };
+}
+
 /** Active subscriptions renewing today or in the next `days` calendar days, soonest first. */
 export function upcomingRenewals<T extends SpendItem>(
   items: T[],
