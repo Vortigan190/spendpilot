@@ -14,16 +14,18 @@ export interface OutgoingEmail {
   text: string;
   /** Same key = Resend sends at most once, even if a cron run is retried. */
   idempotencyKey: string;
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 /** Sends through Resend; without RESEND_API_KEY it only logs (demo mode). */
 export async function sendEmail(email: OutgoingEmail): Promise<{ delivered: boolean; id: string | null }> {
   if (!emailConfigured()) {
-    console.info(`[mail:demo] not sent (no RESEND_API_KEY) to=${email.to} subject="${email.subject}"`);
+    const files = email.attachments?.length ? ` attachments=${email.attachments.map((a) => a.filename).join(",")}` : "";
+    console.info(`[mail:demo] not sent (no RESEND_API_KEY) to=${email.to} subject="${email.subject}"${files}`);
     return { delivered: false, id: null };
   }
   const { data, error } = await resend().emails.send(
-    { from: env.EMAIL_FROM, to: email.to, subject: email.subject, html: email.html, text: email.text },
+    { from: env.EMAIL_FROM, to: email.to, subject: email.subject, html: email.html, text: email.text, attachments: email.attachments },
     { idempotencyKey: email.idempotencyKey },
   );
   if (error) throw new Error(`Resend: ${error.message}`);

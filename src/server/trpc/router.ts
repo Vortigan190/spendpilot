@@ -12,6 +12,7 @@ import { forecastRouter } from "./routers/forecast";
 import { invoiceRouter } from "./routers/invoice";
 import { organizationRouter } from "./routers/organization";
 import { quoteRouter } from "./routers/quote";
+import { reportRouter } from "./routers/report";
 import { scannerRouter } from "./routers/scanner";
 import { statementRouter } from "./routers/statement";
 import { subscriptionRouter } from "./routers/subscription";
@@ -32,6 +33,7 @@ export const appRouter = router({
   invoice: invoiceRouter,
   organization: organizationRouter,
   quote: quoteRouter,
+  report: reportRouter,
   scanner: scannerRouter,
   statement: statementRouter,
   subscription: subscriptionRouter,

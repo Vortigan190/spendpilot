@@ -397,6 +397,8 @@ model Report {
   data           Json
   fileUrl        String?
   createdAt      DateTime   @default(now())
+  /// When the monthly email with this report went out; the cron sends once.
+  emailedAt      DateTime?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

@@ -42,6 +42,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/health", key: "health", icon: HeartPulse },
   { href: "/alerts", key: "alerts", icon: Bell },
   { href: "/invoices", key: "invoices", icon: FileText, pro: true },
-  { href: "/reports", key: "reports", icon: PieChart, soon: true, pro: true },
+  { href: "/reports", key: "reports", icon: PieChart, pro: true },
   { href: "/settings", key: "settings", icon: Settings },
 ];
