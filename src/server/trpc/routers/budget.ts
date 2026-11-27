@@ -6,7 +6,7 @@ import { budgetStatuses, syncBudgetAlerts } from "@/server/budgets/status";
 import { EXPENSE_CATEGORIES } from "@/server/expenses/rules";
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
-import { adminProcedure, protectedProcedure, router, type Context } from "../trpc";
+import { managerProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 const fields = z
   .object({
@@ -76,7 +76,7 @@ export const budgetRouter = router({
     };
   }),
 
-  create: adminProcedure.input(fields).mutation(async ({ ctx, input }) => {
+  create: managerProcedure.input(fields).mutation(async ({ ctx, input }) => {
     const count = await ctx.db.budget.count({ where: { organizationId: ctx.orgId } });
     const limit = PLAN_LIMITS[ctx.member.organization.plan].budgets;
     if (!canAddBudget(count, limit)) {
@@ -90,7 +90,7 @@ export const budgetRouter = router({
     return { id: row.id };
   }),
 
-  update: adminProcedure.input(fields.and(z.object({ id: z.string().cuid() }))).mutation(async ({ ctx, input }) => {
+  update: managerProcedure.input(fields.and(z.object({ id: z.string().cuid() }))).mutation(async ({ ctx, input }) => {
     const { id, ...rest } = input;
     const before = await findOwn(ctx, id);
     const row = await ctx.db.budget.update({ where: { id: before.id }, data: await toData(ctx, rest) });
@@ -103,7 +103,7 @@ export const budgetRouter = router({
     return { id: row.id };
   }),
 
-  remove: adminProcedure.input(z.object({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
+  remove: managerProcedure.input(z.object({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
     const before = await findOwn(ctx, input.id);
     await ctx.db.budget.delete({ where: { id: before.id } });
     await audit(ctx.orgId, ctx.member.id, "budget.deleted", "budget", before.id, { name: before.name });

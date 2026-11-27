@@ -42,8 +42,8 @@ export function BudgetsView() {
   const tcat = useTranslations("expenseCategory");
   const f = useFormat();
   const queryClient = useQueryClient();
-  const { org } = useOrganization();
-  const isAdmin = org?.me.role === "OWNER" || org?.me.role === "ADMIN";
+  // Managers and up set budgets.
+  const { org, canManage: isAdmin } = useOrganization();
   const [editing, setEditing] = useState<BudgetRow | "new" | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
 

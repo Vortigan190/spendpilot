@@ -136,7 +136,8 @@
     "OWNER": "Owner",
     "ADMIN": "Admin",
     "EDITOR": "Editor",
-    "VIEWER": "Viewer"
+    "VIEWER": "Viewer",
+    "MANAGER": "Manager"
   },
   "subs": {
     "title": "Subscriptions",
@@ -494,7 +495,7 @@
     "emailsHint": "Separate with commas or new lines.",
     "role": "Role",
     "roleViewer": "Viewer: sees everything",
-    "roleEditor": "Editor: adds and edits",
+    "roleEditor": "Editor: adds expenses, changes their own",
     "roleAdmin": "Admin: manages the team",
     "sending": "Sending…",
     "sendInvites": "Send invites",
@@ -515,7 +516,8 @@
     "memberLine": "{role} · {email} · joined {date}",
     "aMonthAcross": "a month across {count, plural, =1 {# tool} other {# tools}}",
     "noToolsMe": "You don't own any tools yet. Owners are set on each subscription.",
-    "noToolsThem": "{name} doesn't own any tools yet. Owners are set on each subscription."
+    "noToolsThem": "{name} doesn't own any tools yet. Owners are set on each subscription.",
+    "roleManager": "Manager: runs expenses, suppliers and budgets"
   },
   "feature": {
     "emailScanner": "The email scanner",
@@ -636,7 +638,7 @@
     "noDemoData": "No demo data yet. Run <cmd></cmd> and reload.",
     "hintOWNER": "Billing, members, everything",
     "hintADMIN": "Members and all subscriptions",
-    "hintEDITOR": "Add and edit subscriptions",
+    "hintEDITOR": "Adds expenses and subscriptions",
     "hintVIEWER": "Read-only",
     "yourWorkspaces": "Workspaces you created",
     "newHere": "New here?",
@@ -656,7 +658,8 @@
     "welcomeName": "Welcome, {name}. ",
     "whatsCompany": "What's your company name?",
     "namesWorkspace": "It names your workspace. You can invite the team in a minute.",
-    "findSubs": "Let's find your subscriptions →"
+    "findSubs": "Let's find your subscriptions →",
+    "hintMANAGER": "Expenses, suppliers and budgets"
   },
   "onboarding": {
     "title": "Set up your workspace",
@@ -712,7 +715,8 @@
     "yourName": "Your name",
     "join": "Join {org}",
     "expires": "Expires {date}.",
-    "demoJoin": " Demo mode: joining signs you in right away."
+    "demoJoin": " Demo mode: joining signs you in right away.",
+    "invitedAsMANAGER": "{who} invited <b>{email}</b> as a manager, so you can run the expenses, suppliers and budgets."
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -839,7 +843,7 @@
     "seeAll": "See all alerts",
     "subjectRenewals": "{count} SaaS renewals coming up",
     "subjectMixed": "{count} things to check in your SaaS stack",
-    "reasonAdmin": "You get this as an owner or admin of {org}.",
+    "reasonAdmin": "You get this as an owner, admin or manager of {org}.",
     "reasonOwner": "You get this because you own these tools at {org}.",
     "heading": "{count, plural, =1 {One thing to check} other {# things to check}}",
     "headingNamed": "{name}, {count, plural, =1 {one thing to check} other {# things to check}}",
@@ -856,7 +860,7 @@
     "inviteExpiry": "The link works once and expires in {days} days.",
     "digestSubjectQuiet": "Your SaaS week: {monthly}/mo, nothing renews",
     "digestSubject": "Your SaaS week: {count, plural, =1 {1 renewal} other {# renewals}}, {total} due",
-    "digestReason": "You get the weekly digest as an owner or admin of {org}.",
+    "digestReason": "You get the weekly digest as an owner, admin or manager of {org}.",
     "digestWeek": "{org} · this week",
     "perMonth": "/mo",
     "digestHealth": "Health score {score}/100 ({grade})",
@@ -864,7 +868,8 @@
     "digestRenewing": "Renewing in the next 7 days",
     "digestQuiet": "Nothing. Quiet week.",
     "digestFix": "Worth fixing",
-    "digestOpen": "Open the dashboard"
+    "digestOpen": "Open the dashboard",
+    "inviteAsMANAGER": "{inviter} invited you as a manager, so you can run the expenses, suppliers and budgets."
   },
   "serverErrors": {
     "signInFirst": "Sign in first.",
@@ -937,7 +942,10 @@
     "assistantBusy": "The assistant is busy right now: try again in a minute.",
     "assistantKey": "The assistant's API key isn't working: check ANTHROPIC_API_KEY on the server.",
     "assistantOffline": "The assistant can't be reached right now: try again.",
-    "assistantFailed": "Something went wrong with the answer: try again."
+    "assistantFailed": "Something went wrong with the answer: try again.",
+    "managersOnly": "Only managers and admins can do this.",
+    "expenseNotYours": "You can change only the expenses you added. Ask a manager for the others.",
+    "importNotYours": "Only whoever ran this import, or a manager, can undo it."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1071,7 +1079,8 @@
     "clearFilter": "Remove filter {name}",
     "manageDepartments": "Manage departments",
     "periodQuarter": "This quarter",
-    "importCsv": "Import CSV"
+    "importCsv": "Import CSV",
+    "editorNote": "You can change the expenses you added; a manager changes the others."
   },
   "expenseCategory": {
     "RENT": "Rent",
@@ -1145,7 +1154,7 @@
     "deleted": "Supplier deleted",
     "created": "Supplier added",
     "saved": "Supplier saved",
-    "viewerNote": "You can see suppliers; an editor or admin adds and changes them.",
+    "viewerNote": "You can see suppliers; a manager or admin adds and changes them. New names typed on an expense are added too.",
     "newTitle": "New supplier",
     "editTitle": "Edit supplier",
     "fName": "Name",
@@ -1220,7 +1229,7 @@
     "usage": "{count} of {limit} budgets on your plan",
     "limitReached": "You've used your plan's {limit} budgets.",
     "seePlans": "See plans",
-    "viewerNote": "Only owners and admins set budgets.",
+    "viewerNote": "Managers, admins and the owner set budgets.",
     "empty": "No budgets yet",
     "emptyBody": "A monthly limit for marketing, a yearly one for the whole company: you get an alert at the threshold and when it's passed.",
     "whatALL": "Expenses and subscriptions",

@@ -35,6 +35,8 @@ export function ExpenseStatusBadge({ status }: { status: ShownStatus }) {
 interface Props {
   items: ExpenseDTO[];
   canEdit: boolean;
+  /** Editors change only the expenses they added. */
+  canEditRow: (e: ExpenseDTO) => boolean;
   canDelete: boolean;
   onEdit: (e: ExpenseDTO) => void;
   onMarkPaid: (e: ExpenseDTO) => void;
@@ -43,7 +45,7 @@ interface Props {
 
 const OPEN = new Set(["PLANNED", "INVOICED", "PARTIALLY_PAID"]);
 
-export function ExpenseTable({ items, canEdit, canDelete, onEdit, onMarkPaid, onDelete }: Props) {
+export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onEdit, onMarkPaid, onDelete }: Props) {
   const t = useTranslations("expenses");
   const tcat = useTranslations("expenseCategory");
   const f = useFormat();
@@ -78,13 +80,14 @@ export function ExpenseTable({ items, canEdit, canDelete, onEdit, onMarkPaid, on
         <tbody className="divide-y">
           {items.map((e) => {
             const open = OPEN.has(e.status);
+            const mine = canEditRow(e);
             return (
               <tr key={e.id} className="align-top">
                 <td className="num hidden px-4 py-3 whitespace-nowrap text-muted-foreground sm:table-cell">
                   {f.day(e.expenseDate)}
                 </td>
                 <td className="w-full max-w-0 px-4 py-3 break-words">
-                  {canEdit ? (
+                  {mine ? (
                     <button
                       type="button"
                       onClick={() => onEdit(e)}
@@ -125,7 +128,8 @@ export function ExpenseTable({ items, canEdit, canDelete, onEdit, onMarkPaid, on
                 >
                   {f.money(e.amount, e.currency, { cents: true })}
                 </td>
-                {canEdit && (
+                {canEdit && !mine && !canDelete && <td />}
+                {canEdit && (mine || canDelete) && (
                   <td className="px-2 py-2">
                     <DropdownMenu>
                       <DropdownMenuTrigger
@@ -134,14 +138,16 @@ export function ExpenseTable({ items, canEdit, canDelete, onEdit, onMarkPaid, on
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        {open && (
+                        {mine && open && (
                           <DropdownMenuItem onClick={() => onMarkPaid(e)}>
                             <Check /> {t("markPaid")}
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem onClick={() => onEdit(e)}>
-                          <Pencil /> {t("edit")}
-                        </DropdownMenuItem>
+                        {mine && (
+                          <DropdownMenuItem onClick={() => onEdit(e)}>
+                            <Pencil /> {t("edit")}
+                          </DropdownMenuItem>
+                        )}
                         {canDelete && (
                           <DropdownMenuItem variant="destructive" onClick={() => onDelete(e)}>
                             <Trash2 /> {t("delete")}

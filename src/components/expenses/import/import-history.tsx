@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useOrganization } from "@/hooks/use-organization";
 import { useFormat } from "@/i18n/use-format";
 import { useTRPC } from "@/trpc/client";
 
@@ -15,6 +16,9 @@ export function ImportHistory({ canEdit, onUndone }: { canEdit: boolean; onUndon
   const f = useFormat();
   const queryClient = useQueryClient();
   const list = useQuery(trpc.expenseImport.list.queryOptions());
+  const { org, canManage } = useOrganization();
+  // Whoever ran an import can undo it; managers can undo any.
+  const canUndo = (createdById: string | null) => canEdit && (canManage || createdById === org?.me.id);
   const [confirming, setConfirming] = useState<string | null>(null);
   const undo = useMutation(
     trpc.expenseImport.undo.mutationOptions({
@@ -61,7 +65,7 @@ export function ImportHistory({ canEdit, onUndone }: { canEdit: boolean; onUndon
                   </Button>
                 </div>
               ) : (
-                canEdit && (
+                canUndo(r.createdById) && (
                   <Button size="sm" variant="outline" onClick={() => setConfirming(r.id)}>
                     <Undo2 /> {t("undo")}
                   </Button>

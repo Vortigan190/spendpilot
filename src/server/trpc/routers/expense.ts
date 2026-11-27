@@ -12,6 +12,7 @@ import {
   shownStatus,
   summarize,
 } from "@/server/expenses/rules";
+import { canEditExpense } from "@/server/auth/permissions";
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { resolveSupplier } from "@/server/suppliers/resolve";
@@ -74,6 +75,13 @@ function toData(input: Fields, supplierId: string | null) {
 
 const vatFits = (f: { amount: number; vatAmount?: number | null }) => f.vatAmount == null || f.vatAmount <= f.amount;
 
+/** Editors change only the expenses they added; managers and up, any. */
+function assertCanEdit(ctx: Context & { member: NonNullable<Context["member"]> }, row: { createdById: string | null }) {
+  if (!canEditExpense(ctx.member.role, ctx.member.id, row.createdById)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "expenseNotYours") });
+  }
+}
+
 const include = {
   createdBy: { select: { name: true } },
   supplier: { select: { id: true, name: true } },
@@ -100,6 +108,7 @@ function toDTO(r: Row, now = new Date()) {
     paidAt: r.paidAt,
     status: r.status,
     shownStatus: shownStatus(r, now),
+    createdById: r.createdById,
     paymentMethod: r.paymentMethod,
     invoiceNumber: r.invoiceNumber,
     employeeName: r.employeeName,
@@ -227,6 +236,7 @@ export const expenseRouter = router({
     .mutation(async ({ ctx, input }) => {
       const { id, ...rest } = input;
       const before = await findOwn(ctx, id);
+      assertCanEdit(ctx, before);
       await assertDepartment(ctx, rest.departmentId);
       const data = toData(rest, await resolveSupplier(supplierCtx(ctx), rest.supplierName));
       const row = await ctx.db.expense.update({ where: { id: before.id }, data, include });
@@ -240,6 +250,7 @@ export const expenseRouter = router({
 
   markPaid: editorProcedure.input(z.object({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
     const before = await findOwn(ctx, input.id);
+    assertCanEdit(ctx, before);
     const row = await ctx.db.expense.update({ where: { id: before.id }, data: paidFields(), include });
     await audit(ctx.orgId, ctx.member.id, "expense.paid", "expense", row.id, { from: before.status });
     return toDTO(row);

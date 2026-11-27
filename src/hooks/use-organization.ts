@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { hasFeature, type Feature } from "@/lib/plans";
+import { canEditExpense, canManageMembers, canManageSpend, canEdit as canEditRole } from "@/server/auth/permissions";
 import { useTRPC } from "@/trpc/client";
 
 /** Org metadata every subscription screen needs: me, role, plan, categories, members. */
@@ -19,7 +20,12 @@ export function useOrganization() {
     can: (feature: Feature) => !plan || hasFeature(plan, feature),
     categories: categories.data ?? [],
     members: members.data ?? [],
-    canEdit: role === "OWNER" || role === "ADMIN" || role === "EDITOR",
+    canEdit: !!role && canEditRole(role),
+    /** Managers and up: every expense, suppliers, budgets. */
+    canManage: !!role && canManageSpend(role),
+    isAdmin: !!role && canManageMembers(role),
+    /** Whether I may change this expense (editors: only the ones they added). */
+    canEditExpense: (createdById: string | null) => !!role && !!org.data && canEditExpense(role, org.data.me.id, createdById),
     isLoading: org.isLoading || categories.isLoading || members.isLoading,
   };
 }

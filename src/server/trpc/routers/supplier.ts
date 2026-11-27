@@ -7,7 +7,7 @@ import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { activeSuppliers, assertSupplierRoom } from "@/server/suppliers/resolve";
 import { findByName } from "@/server/suppliers/rules";
-import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
+import { adminProcedure, managerProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 const optionalText = (max: number) =>
   z
@@ -127,7 +127,7 @@ export const supplierRouter = router({
     }),
   ),
 
-  create: editorProcedure.input(fields).mutation(async ({ ctx, input }) => {
+  create: managerProcedure.input(fields).mutation(async ({ ctx, input }) => {
     const data = await checked(ctx, input);
     assertSupplierRoom(await activeSuppliers(ctx.orgId), ctx.member.organization.plan, ctx.locale);
     const row = await ctx.db.supplier.create({ data: { ...data, organizationId: ctx.orgId } });
@@ -135,7 +135,7 @@ export const supplierRouter = router({
     return row;
   }),
 
-  update: editorProcedure.input(fields.extend({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
+  update: managerProcedure.input(fields.extend({ id: z.string().cuid() })).mutation(async ({ ctx, input }) => {
     const { id, ...rest } = input;
     const before = await findOwn(ctx, id);
     const data = await checked(ctx, rest, before.id);
@@ -144,8 +144,8 @@ export const supplierRouter = router({
     return row;
   }),
 
-  /** Admins: archived suppliers keep their expenses but leave the pickers and the plan count. */
-  setArchived: adminProcedure
+  /** Managers: archived suppliers keep their expenses but leave the pickers and the plan count. */
+  setArchived: managerProcedure
     .input(z.object({ id: z.string().cuid(), archived: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
       const before = await findOwn(ctx, input.id);

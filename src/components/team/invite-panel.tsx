@@ -44,7 +44,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
   const t = useTranslations("team");
   const queryClient = useQueryClient();
   const [emails, setEmails] = useState("");
-  const [role, setRole] = useState<"ADMIN" | "EDITOR" | "VIEWER">("EDITOR");
+  const [role, setRole] = useState<"ADMIN" | "MANAGER" | "EDITOR" | "VIEWER">("EDITOR");
   const [result, setResult] = useState<Result | null>(null);
 
   const invite = useMutation(
@@ -85,6 +85,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
           <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
             <option value="VIEWER">{t("roleViewer")}</option>
             <option value="EDITOR">{t("roleEditor")}</option>
+            <option value="MANAGER">{t("roleManager")}</option>
             {myRole === "OWNER" && <option value="ADMIN">{t("roleAdmin")}</option>}
           </NativeSelect>
           <div className="flex gap-2 pt-2">

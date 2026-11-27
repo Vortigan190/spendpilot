@@ -83,6 +83,7 @@ async function main() {
   const people = {
     alex: { name: "Alex Rivera", email: "alex@acme.test", role: "OWNER" as const },
     jordan: { name: "Jordan Lee", email: "jordan@acme.test", role: "ADMIN" as const },
+    casey: { name: "Casey Morgan", email: "casey@acme.test", role: "MANAGER" as const },
     sam: { name: "Sam Patel", email: "sam@acme.test", role: "EDITOR" as const },
     taylor: { name: "Taylor Kim", email: "taylor@acme.test", role: "VIEWER" as const },
   };

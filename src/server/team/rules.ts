@@ -35,10 +35,10 @@ export function canRemove(actor: Who, target: Who): Verdict {
 
 /**
  * When the owner deletes their account, ownership passes to the longest-standing
- * admin, else editor, else viewer. null = nobody left: the workspace goes too.
+ * admin, else manager, else editor, else viewer. null = nobody left: the workspace goes too.
  */
 export function pickNewOwner<M extends { id: string; role: Role; createdAt: Date }>(remaining: M[]): M | null {
-  for (const role of ["ADMIN", "EDITOR", "VIEWER"] as const) {
+  for (const role of ["ADMIN", "MANAGER", "EDITOR", "VIEWER"] as const) {
     const candidates = remaining.filter((m) => m.role === role).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
     if (candidates[0]) return candidates[0];
   }
@@ -46,7 +46,7 @@ export function pickNewOwner<M extends { id: string; role: Role; createdAt: Date
 }
 
 /** Roles an admin may hand out in an invite (ownership is never invited). */
-export const INVITABLE_ROLES = ["ADMIN", "EDITOR", "VIEWER"] as const satisfies readonly Role[];
+export const INVITABLE_ROLES = ["ADMIN", "MANAGER", "EDITOR", "VIEWER"] as const satisfies readonly Role[];
 
 export function canInviteAs(actor: Who, role: Role): Verdict {
   if (!isAdmin(actor.role)) return no("Only owners and admins can invite people.");

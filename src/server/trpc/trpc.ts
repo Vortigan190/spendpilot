@@ -3,7 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 import { getCurrentMember } from "@/server/auth/session";
-import { canEdit, canManageMembers } from "@/server/auth/permissions";
+import { canEdit, canManageMembers, canManageSpend } from "@/server/auth/permissions";
 import { db } from "@/server/lib/db";
 import { currentLocale } from "@/i18n/server";
 import { msgIn } from "@/server/lib/server-messages";
@@ -41,6 +41,14 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 export const editorProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (!canEdit(ctx.member.role)) {
     throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "viewersNoChanges") });
+  }
+  return next();
+});
+
+/** Managers and up: every expense, suppliers, budgets. */
+export const managerProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (!canManageSpend(ctx.member.role)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "managersOnly") });
   }
   return next();
 });

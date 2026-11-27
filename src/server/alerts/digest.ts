@@ -13,8 +13,8 @@ export interface Recipient {
 }
 
 /**
- * One email a day at most per person (spec §1.2): owners and admins get
- * every alert, everyone else only the ones about tools they own.
+ * One email a day at most per person (spec §1.2): owners, admins and managers
+ * get every alert, everyone else only the ones about tools they own.
  */
 export function groupForRecipients<A extends { subscriptionOwnerId: string | null }>(
   alerts: A[],
@@ -24,7 +24,9 @@ export function groupForRecipients<A extends { subscriptionOwnerId: string | nul
     .map((m) => ({
       recipient: m,
       alerts:
-        m.role === "OWNER" || m.role === "ADMIN" ? alerts : alerts.filter((a) => a.subscriptionOwnerId === m.id),
+        m.role === "OWNER" || m.role === "ADMIN" || m.role === "MANAGER"
+          ? alerts
+          : alerts.filter((a) => a.subscriptionOwnerId === m.id),
     }))
     .filter((g) => g.alerts.length > 0);
 }

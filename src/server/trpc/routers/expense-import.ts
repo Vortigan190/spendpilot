@@ -18,6 +18,7 @@ import {
   type Mapping,
   type RowResult,
 } from "@/server/imports/expense-csv";
+import { canManageSpend } from "@/server/auth/permissions";
 import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { findByName, nameKey } from "@/server/suppliers/rules";
@@ -251,6 +252,9 @@ export const expenseImportRouter = router({
     const record = await ctx.db.expenseImport.findFirst({ where: { id: input.id, organizationId: ctx.orgId } });
     if (!record) throw new TRPCError({ code: "NOT_FOUND", message: msgIn(ctx.locale, "importNotFound") });
     if (record.undoneAt) throw new TRPCError({ code: "PRECONDITION_FAILED", message: msgIn(ctx.locale, "importAlreadyUndone") });
+    if (record.createdById !== ctx.member.id && !canManageSpend(ctx.member.role)) {
+      throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "importNotYours") });
+    }
     const now = new Date();
     const [removed] = await ctx.db.$transaction([
       ctx.db.expense.updateMany({ where: { importId: record.id, deletedAt: null }, data: { deletedAt: now } }),

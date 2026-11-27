@@ -13,7 +13,7 @@ import { canInviteAs, INVITE_TTL_DAYS, seatCheck } from "./rules";
 import { hashInviteToken, newInviteToken } from "./tokens";
 
 type Actor = { id: string; role: Role; name: string | null; email: string };
-type InvitableRole = "ADMIN" | "EDITOR" | "VIEWER";
+type InvitableRole = "ADMIN" | "MANAGER" | "EDITOR" | "VIEWER";
 
 const inviteUrl = (token: string) => `${env.NEXT_PUBLIC_APP_URL}/invite/${token}`;
 const expiry = () => new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000);

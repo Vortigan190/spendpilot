@@ -104,7 +104,8 @@ model Invitation {
 enum Role {
   OWNER // Can manage billing, delete org
   ADMIN // Can manage members, all subscriptions
-  EDITOR // Can add/edit subscriptions
+  MANAGER // Runs the spending: every expense, suppliers, budgets; not people or billing
+  EDITOR // Can add/edit subscriptions; expenses: adds them, changes only their own
   VIEWER // Can only view
 }
 

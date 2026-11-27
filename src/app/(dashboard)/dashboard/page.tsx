@@ -154,7 +154,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       </Link>
 
       {/* The budgets closest to their limit. */}
-      {(budgets.budgets.length > 0 || isAdmin) && (
+      {(budgets.budgets.length > 0 || isAdmin || org.me.role === "MANAGER") && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <CardTitle className="flex items-center gap-2">

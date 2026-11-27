@@ -136,7 +136,8 @@
     "OWNER": "Titolare",
     "ADMIN": "Amministratore",
     "EDITOR": "Redattore",
-    "VIEWER": "Osservatore"
+    "VIEWER": "Osservatore",
+    "MANAGER": "Manager"
   },
   "subs": {
     "title": "Abbonamenti",
@@ -494,7 +495,7 @@
     "emailsHint": "Separali con una virgola o andando a capo.",
     "role": "Ruolo",
     "roleViewer": "Osservatore: vede tutto",
-    "roleEditor": "Redattore: aggiunge e modifica",
+    "roleEditor": "Redattore: aggiunge spese, modifica le sue",
     "roleAdmin": "Amministratore: gestisce il team",
     "sending": "Invio…",
     "sendInvites": "Invia gli inviti",
@@ -515,7 +516,8 @@
     "memberLine": "{role} · {email} · nel team dal {date}",
     "aMonthAcross": "al mese su {count, plural, =1 {# strumento} other {# strumenti}}",
     "noToolsMe": "Non sei ancora responsabile di nessuno strumento. Il responsabile si sceglie su ogni abbonamento.",
-    "noToolsThem": "{name} non è ancora responsabile di nessuno strumento. Il responsabile si sceglie su ogni abbonamento."
+    "noToolsThem": "{name} non è ancora responsabile di nessuno strumento. Il responsabile si sceglie su ogni abbonamento.",
+    "roleManager": "Manager: gestisce spese, fornitori e budget"
   },
   "feature": {
     "emailScanner": "Il rilevatore email",
@@ -636,7 +638,7 @@
     "noDemoData": "Ancora nessun dato di prova. Lancia <cmd></cmd> e ricarica.",
     "hintOWNER": "Pagamenti, membri, tutto",
     "hintADMIN": "Membri e tutti gli abbonamenti",
-    "hintEDITOR": "Aggiunge e modifica abbonamenti",
+    "hintEDITOR": "Aggiunge spese e abbonamenti",
     "hintVIEWER": "Sola lettura",
     "yourWorkspaces": "Spazi che hai creato",
     "newHere": "Sei nuovo?",
@@ -656,7 +658,8 @@
     "welcomeName": "Benvenuto, {name}. ",
     "whatsCompany": "Come si chiama la tua azienda?",
     "namesWorkspace": "Diventa il nome del tuo spazio. Il team lo inviti tra un attimo.",
-    "findSubs": "Troviamo i tuoi abbonamenti →"
+    "findSubs": "Troviamo i tuoi abbonamenti →",
+    "hintMANAGER": "Spese, fornitori e budget"
   },
   "onboarding": {
     "title": "Configura il tuo spazio",
@@ -702,7 +705,7 @@
     "invitedAsOWNER": "{who} ha invitato <b>{email}</b> come proprietario, per gestire lo spazio.",
     "invitedAsADMIN": "{who} ha invitato <b>{email}</b> come amministratore, per gestire il team e tutti gli abbonamenti.",
     "invitedAsEDITOR": "{who} ha invitato <b>{email}</b> come redattore, per aggiungere e modificare abbonamenti.",
-    "invitedAsVIEWER": "{who} ha invitato <b>{email}</b> come lettore, per vedere ogni abbonamento e quanto costa.",
+    "invitedAsVIEWER": "{who} ha invitato <b>{email}</b> come osservatore, per vedere ogni abbonamento e quanto costa.",
     "signInFirst": "Accedi, o crea il tuo account, con <b>{email}</b>. Tornerai subito qui.",
     "createAccount": "Crea il tuo account",
     "haveAccount": "Ho già un account",
@@ -712,7 +715,8 @@
     "yourName": "Il tuo nome",
     "join": "Entra in {org}",
     "expires": "Scade il {date}.",
-    "demoJoin": " Modalità prova: entrando fai subito l'accesso."
+    "demoJoin": " Modalità prova: entrando fai subito l'accesso.",
+    "invitedAsMANAGER": "{who} ha invitato <b>{email}</b> come manager, per gestire spese, fornitori e budget."
   },
   "errors": {
     "notFoundTitle": "Pagina non trovata",
@@ -839,7 +843,7 @@
     "seeAll": "Vedi tutti gli avvisi",
     "subjectRenewals": "{count} rinnovi software in arrivo",
     "subjectMixed": "{count} cose da controllare nei tuoi abbonamenti",
-    "reasonAdmin": "Ricevi questa email come proprietario o amministratore di {org}.",
+    "reasonAdmin": "Ricevi questa email come proprietario, amministratore o manager di {org}.",
     "reasonOwner": "Ricevi questa email perché sei responsabile di questi strumenti in {org}.",
     "heading": "{count, plural, =1 {Una cosa da controllare} other {# cose da controllare}}",
     "headingNamed": "{name}, {count, plural, =1 {una cosa da controllare} other {# cose da controllare}}",
@@ -850,13 +854,13 @@
     "inviteHeading": "Entra in {org} su SpendPilot",
     "inviteAsADMIN": "{inviter} ti ha invitato come amministratore, per gestire il team e tutti gli abbonamenti.",
     "inviteAsEDITOR": "{inviter} ti ha invitato come redattore, per aggiungere e modificare abbonamenti.",
-    "inviteAsVIEWER": "{inviter} ti ha invitato come lettore, per vedere ogni abbonamento e quanto costa.",
+    "inviteAsVIEWER": "{inviter} ti ha invitato come osservatore, per vedere ogni abbonamento e quanto costa.",
     "inviteAbout": "SpendPilot mostra al team ogni abbonamento software che paga, chi ne è responsabile e quando si rinnova.",
     "inviteAccept": "Accetta l'invito",
     "inviteExpiry": "Il link funziona una sola volta e scade tra {days} giorni.",
     "digestSubjectQuiet": "La tua settimana software: {monthly} al mese, nessun rinnovo",
     "digestSubject": "La tua settimana software: {count, plural, =1 {1 rinnovo} other {# rinnovi}}, {total} in scadenza",
-    "digestReason": "Ricevi il riepilogo settimanale come proprietario o amministratore di {org}.",
+    "digestReason": "Ricevi il riepilogo settimanale come proprietario, amministratore o manager di {org}.",
     "digestWeek": "{org} · questa settimana",
     "perMonth": "/mese",
     "digestHealth": "Punteggio di salute {score}/100 ({grade})",
@@ -864,14 +868,15 @@
     "digestRenewing": "Si rinnovano nei prossimi 7 giorni",
     "digestQuiet": "Niente. Settimana tranquilla.",
     "digestFix": "Da sistemare",
-    "digestOpen": "Apri il cruscotto"
+    "digestOpen": "Apri il cruscotto",
+    "inviteAsMANAGER": "{inviter} ti ha invitato come manager, per gestire spese, fornitori e budget."
   },
   "serverErrors": {
     "signInFirst": "Accedi prima.",
     "choosePlanFirst": "Scegli prima un piano.",
-    "viewersNoUpload": "Chi ha il ruolo di lettore non può caricare fatture.",
-    "viewersNoStatements": "Chi ha il ruolo di lettore non può importare estratti conto.",
-    "viewersNoChanges": "Chi ha il ruolo di lettore non può fare modifiche.",
+    "viewersNoUpload": "Chi ha il ruolo di osservatore non può caricare fatture.",
+    "viewersNoStatements": "Chi ha il ruolo di osservatore non può importare estratti conto.",
+    "viewersNoChanges": "Chi ha il ruolo di osservatore non può fare modifiche.",
     "adminsOnly": "Solo gli amministratori possono farlo.",
     "storageMissing": "L'archivio dei file non è ancora collegato su questo server.",
     "invoiceTooBig": "Il file è troppo grande: fatture fino a 4 MB.",
@@ -937,7 +942,10 @@
     "assistantBusy": "L'assistente è occupato in questo momento: riprova tra un minuto.",
     "assistantKey": "La chiave API dell'assistente non funziona: controlla ANTHROPIC_API_KEY sul server.",
     "assistantOffline": "L'assistente non è raggiungibile in questo momento: riprova.",
-    "assistantFailed": "Qualcosa è andato storto con la risposta: riprova."
+    "assistantFailed": "Qualcosa è andato storto con la risposta: riprova.",
+    "managersOnly": "Solo manager e amministratori possono farlo.",
+    "expenseNotYours": "Puoi modificare solo le spese che hai inserito tu. Per le altre chiedi a un manager.",
+    "importNotYours": "Può annullare questa importazione solo chi l'ha fatta, o un manager."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1071,7 +1079,8 @@
     "clearFilter": "Togli il filtro {name}",
     "manageDepartments": "Gestisci i reparti",
     "periodQuarter": "Questo trimestre",
-    "importCsv": "Importa CSV"
+    "importCsv": "Importa CSV",
+    "editorNote": "Puoi modificare le spese che hai inserito tu; le altre le modifica un manager."
   },
   "expenseCategory": {
     "RENT": "Affitto",
@@ -1145,7 +1154,7 @@
     "deleted": "Fornitore eliminato",
     "created": "Fornitore aggiunto",
     "saved": "Fornitore salvato",
-    "viewerNote": "Puoi vedere i fornitori; un redattore o un amministratore li aggiunge e li modifica.",
+    "viewerNote": "Puoi vedere i fornitori; un manager o un amministratore li aggiunge e li modifica. Anche i nomi nuovi scritti su una spesa vengono aggiunti.",
     "newTitle": "Nuovo fornitore",
     "editTitle": "Modifica fornitore",
     "fName": "Nome",
@@ -1220,7 +1229,7 @@
     "usage": "{count} budget su {limit} del tuo piano",
     "limitReached": "Hai usato i {limit} budget del tuo piano.",
     "seePlans": "Vedi i piani",
-    "viewerNote": "Solo proprietari e amministratori impostano i budget.",
+    "viewerNote": "I budget li impostano manager, amministratori e proprietario.",
     "empty": "Ancora nessun budget",
     "emptyBody": "Un limite mensile per il marketing, uno annuale per tutta l'azienda: ricevi un avviso alla soglia e quando viene superato.",
     "whatALL": "Spese e abbonamenti",

@@ -62,8 +62,8 @@ export function ExpensesView() {
   const tstatus = useTranslations("expenseStatus");
   const f = useFormat();
   const queryClient = useQueryClient();
-  const { org, canEdit } = useOrganization();
-  const canDelete = org?.me.role === "OWNER" || org?.me.role === "ADMIN";
+  const { org, canEdit, canManage, isAdmin, canEditExpense } = useOrganization();
+  const canDelete = isAdmin;
 
   // ?supplier= and ?department= come from the suppliers and departments pages.
   const params = useSearchParams();
@@ -172,6 +172,7 @@ export function ExpensesView() {
       </div>
 
       {!canEdit && org && <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {canEdit && !canManage && <p className="text-sm text-muted-foreground">{t("editorNote")}</p>}
       {canEdit && limitReached && s?.usage.limit && (
         <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
           {t("limitReached", { limit: s.usage.limit })}{" "}
@@ -334,6 +335,7 @@ export function ExpensesView() {
           <ExpenseTable
             items={items}
             canEdit={canEdit}
+            canEditRow={(e) => canEditExpense(e.createdById)}
             canDelete={canDelete}
             onEdit={setEditing}
             onMarkPaid={(e) => markPaid.mutate({ id: e.id })}

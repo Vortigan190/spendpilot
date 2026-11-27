@@ -22,7 +22,7 @@ export const SUBSCRIPTION_STATUSES = [
 ] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 
-export const ROLES = ["OWNER", "ADMIN", "EDITOR", "VIEWER"] as const;
+export const ROLES = ["OWNER", "ADMIN", "MANAGER", "EDITOR", "VIEWER"] as const;
 export type Role = (typeof ROLES)[number];
 
 /**

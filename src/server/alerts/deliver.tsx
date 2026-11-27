@@ -69,7 +69,7 @@ async function renderDaily(orgName: string, r: Recipient, stored: StoredAlert[])
     appUrl: env.NEXT_PUBLIC_APP_URL,
     orgName,
     recipientName: r.name,
-    isAdmin: r.role === "OWNER" || r.role === "ADMIN",
+    isAdmin: r.role === "OWNER" || r.role === "ADMIN" || r.role === "MANAGER",
     alerts,
   };
   const element = <RenewalReminderEmail {...props} />;
@@ -164,7 +164,7 @@ export async function sendWeeklyDigest(orgId: string, now: Date = new Date()) {
   const already = await db.alert.findFirst({ where: { organizationId: orgId, dedupeKey: key } });
   if (already) return { skipped: true, emails: 0 };
 
-  const admins = (await orgRecipients(orgId)).filter((m) => m.role === "OWNER" || m.role === "ADMIN");
+  const admins = (await orgRecipients(orgId)).filter((m) => m.role === "OWNER" || m.role === "ADMIN" || m.role === "MANAGER");
   // One rendering per language, each admin gets theirs.
   const byLocale = new Map<Locale, Awaited<ReturnType<typeof digestFor>>>();
   let delivered = 0;

@@ -8,7 +8,7 @@ export interface TeamInviteProps {
   appUrl: string;
   orgName: string;
   inviterName: string;
-  role: "ADMIN" | "EDITOR" | "VIEWER";
+  role: "ADMIN" | "MANAGER" | "EDITOR" | "VIEWER";
   inviteUrl: string;
   expiresInDays: number;
 }

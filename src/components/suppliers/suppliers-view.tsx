@@ -28,8 +28,8 @@ export function SuppliersView() {
   const t = useTranslations("suppliers");
   const f = useFormat();
   const queryClient = useQueryClient();
-  const { org, canEdit } = useOrganization();
-  const isAdmin = org?.me.role === "OWNER" || org?.me.role === "ADMIN";
+  // Managers run suppliers; deleting one (only without expenses) is for admins.
+  const { org, canManage: canEdit, isAdmin } = useOrganization();
   const [archived, setArchived] = useState(false);
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<SupplierInitial | "new" | null>(null);
@@ -205,7 +205,7 @@ export function SuppliersView() {
                               <Pencil /> {t("edit")}
                             </DropdownMenuItem>
                           )}
-                          {isAdmin && (
+                          {canEdit && (
                             <DropdownMenuItem onClick={() => setArchivedM.mutate({ id: s.id, archived: !archived })}>
                               {archived ? <ArchiveRestore /> : <Archive />} {archived ? t("unarchive") : t("archive")}
                             </DropdownMenuItem>
