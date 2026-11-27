@@ -963,7 +963,11 @@
     "quoteNotYours": "Puoi modificare solo i preventivi che hai inserito tu. Per gli altri chiedi a un manager.",
     "filesPro": "Allegare i file è nel piano Pro.",
     "up_forecast": "La previsione delle spese è {plans}.",
-    "up_auditLog": "Il registro attività è {plans}."
+    "up_auditLog": "Il registro attività è {plans}.",
+    "slackBadUrl": "Questo non è l'URL di un webhook di Slack: deve iniziare con https://hooks.slack.com/services/.",
+    "slackRejected": "Slack non ha accettato il messaggio ({error}). Controlla l'URL del webhook.",
+    "slackUnreachable": "Slack non risponde. Riprova tra poco.",
+    "slackNotConnected": "Slack non è collegato."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1220,7 +1224,8 @@
     "nav": "Sezioni delle impostazioni",
     "billing": "Pagamenti",
     "departments": "Reparti",
-    "audit": "Attività"
+    "audit": "Attività",
+    "integrations": "Integrazioni"
   },
   "departments": {
     "title": "Reparti",
@@ -1702,11 +1707,15 @@
       "member_account_deleted": "ha eliminato il proprio account",
       "organization_created": "ha creato lo spazio di lavoro",
       "billing_plan_changed": "ha cambiato il piano da {from} a {to}",
-      "alert_dismissed": "ha chiuso un avviso"
+      "alert_dismissed": "ha chiuso un avviso",
+      "slack_connected": "ha collegato Slack (<e>{name}</e>)",
+      "slack_updated": "ha cambiato cosa arriva su Slack (<e>{name}</e>)",
+      "slack_disconnected": "ha scollegato Slack (<e>{name}</e>)"
     },
     "pitch": "Vedi chi ha cambiato cosa e quando, ed esportalo per il commercialista.",
     "planDays": "Il tuo piano mostra gli ultimi {days} giorni.",
-    "planDaysUpgrade": "Il tuo piano mostra gli ultimi {days} giorni. Le voci più vecchie restano salvate e compaiono con il piano Pro."
+    "planDaysUpgrade": "Il tuo piano mostra gli ultimi {days} giorni. Le voci più vecchie restano salvate e compaiono con il piano Pro.",
+    "area_integrations": "Integrazioni"
   },
   "forecast": {
     "title": "Previsioni",
@@ -1817,5 +1826,67 @@
     "nothing": "Niente da segnalare.",
     "footer": "{org} · pagina {page} di {pages}",
     "fileName": "resoconto"
+  },
+  "slack": {
+    "welcomeTitle": "SpendPilot ora scrive qui per {org}",
+    "welcomeBody": "In questo canale arriveranno gli avvisi su rinnovi, aumenti di prezzo, budget e contratti, il riepilogo del lunedì e il resoconto di ogni mese.",
+    "welcomeOpen": "{count, plural, =0 {Nessun avviso aperto ora.} one {C'è # avviso aperto.} other {Ci sono # avvisi aperti.}}",
+    "openAlerts": "Apri gli avvisi",
+    "testTitle": "Messaggio di prova da SpendPilot",
+    "testBody": "Se lo leggi, il collegamento con {org} funziona.",
+    "alertsTitle": "{count, plural, one {# nuovo avviso} other {# nuovi avvisi}} per {org}",
+    "alertsMore": "…e altri {count}",
+    "digestTitle": "Riepilogo settimanale di {org}",
+    "digestLine": "Spesa software *{monthly}* al mese · stato di salute *{score}* ({grade})",
+    "digestRenewals": "Rinnovi di questa settimana ({total}):",
+    "digestQuiet": "Nessun rinnovo questa settimana.",
+    "digestPending": "{count, plural, one {# abbonamento} other {# abbonamenti}} da confermare nel rilevatore",
+    "openDashboard": "Apri il cruscotto",
+    "reportTitle": "Il resoconto di {month} è pronto ({org})",
+    "reportLine": "Uscite: *{total}*. {change}",
+    "reportOpen": "Scarica il PDF"
+  },
+  "integrations": {
+    "title": "Integrazioni",
+    "subtitle": "Collega SpendPilot agli strumenti che il team usa già.",
+    "adminOnly": "Solo il titolare e gli amministratori possono gestire le integrazioni.",
+    "slackTitle": "Slack",
+    "slackIntro": "Avvisi su rinnovi, aumenti di prezzo, budget e contratti, il riepilogo del lunedì e il resoconto mensile, in un canale del vostro Slack.",
+    "pitch": "Ricevi rinnovi, aumenti di prezzo e avvisi sui budget dove il team già parla.",
+    "addToSlack": "Aggiungi a Slack",
+    "orWebhook": "Oppure incolla l'URL di un webhook in arrivo",
+    "webhookOnly": "Incolla l'URL di un webhook in arrivo di Slack",
+    "webhookHelp": "In Slack aggiungi l'app Incoming Webhooks a un canale e copia l'URL che inizia con https://hooks.slack.com/services/.",
+    "webhookHowTo": "Come si crea",
+    "webhookLabel": "URL del webhook",
+    "webhookPh": "https://hooks.slack.com/services/…",
+    "languageLabel": "Lingua dei messaggi",
+    "lang_it": "Italiano",
+    "lang_en": "Inglese",
+    "connect": "Collega",
+    "connected": "Collegato a {channel}",
+    "connectedNoChannel": "Collegato a Slack",
+    "team": "in {team}",
+    "since": "dal giorno {date}",
+    "lastPosted": "Ultimo messaggio il giorno {date}",
+    "errorNote": "Slack non ha accettato l'ultimo messaggio ({error}). Se il webhook è stato rimosso, scollega e ricollega.",
+    "whatToSend": "Cosa pubblicare",
+    "sendAlerts": "Gli avvisi nuovi, una volta al giorno",
+    "sendDigest": "Il riepilogo del lunedì",
+    "sendReport": "Il resoconto mensile, il giorno 1",
+    "test": "Invia un messaggio di prova",
+    "testSent": "Messaggio inviato: controlla il canale.",
+    "disconnect": "Scollega",
+    "disconnectConfirm": "Scollegare Slack? I messaggi si fermano subito.",
+    "disconnected": "Slack scollegato.",
+    "manageOnSlack": "Gestisci su Slack",
+    "saved": "Impostazioni salvate",
+    "connectedToast": "Slack collegato: nel canale c'è un messaggio di benvenuto.",
+    "oauth_access_denied": "Il collegamento è stato annullato su Slack.",
+    "oauth_state_mismatch": "La richiesta è scaduta. Riprova.",
+    "oauth_exchange_failed": "Slack non ha completato il collegamento. Riprova.",
+    "oauth_not_configured": "Il pulsante Aggiungi a Slack non è ancora attivo: usa l'URL di un webhook.",
+    "oauth_forbidden": "Solo il titolare e gli amministratori possono collegare Slack.",
+    "oauth_plan": "Slack è nel piano Pro."
   }
 }

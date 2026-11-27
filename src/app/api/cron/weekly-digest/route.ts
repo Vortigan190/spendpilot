@@ -4,6 +4,7 @@ import { sendWeeklyDigest } from "@/server/alerts/deliver";
 import { syncAlerts } from "@/server/alerts/sync";
 import { cronAuthorized } from "@/server/lib/cron";
 import { db } from "@/server/lib/db";
+import { postSlackDigest } from "@/server/slack/deliver";
 
 // Mondays: the week's renewals, the total and the top fixes, to owners and admins.
 
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   for (const org of orgs) {
     try {
       await syncAlerts(org.id, { force: true });
-      results.push({ org: org.id, ...(await sendWeeklyDigest(org.id)) });
+      results.push({ org: org.id, ...(await sendWeeklyDigest(org.id)), ...(await postSlackDigest(org.id)) });
     } catch (err) {
       results.push({ org: org.id, error: err instanceof Error ? err.message : "failed" });
     }

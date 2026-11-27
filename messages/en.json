@@ -963,7 +963,11 @@
     "quoteNotYours": "You can change only the quotes you added. Ask a manager for the others.",
     "filesPro": "Attaching files is on the Pro plan.",
     "up_forecast": "The spending forecast is {plans}.",
-    "up_auditLog": "The activity log is {plans}."
+    "up_auditLog": "The activity log is {plans}.",
+    "slackBadUrl": "That isn't a Slack webhook URL: it starts with https://hooks.slack.com/services/.",
+    "slackRejected": "Slack didn't accept the message ({error}). Check the webhook URL.",
+    "slackUnreachable": "Slack isn't answering. Try again in a moment.",
+    "slackNotConnected": "Slack isn't connected."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1220,7 +1224,8 @@
     "nav": "Settings sections",
     "billing": "Billing",
     "departments": "Departments",
-    "audit": "Activity log"
+    "audit": "Activity log",
+    "integrations": "Integrations"
   },
   "departments": {
     "title": "Departments",
@@ -1702,11 +1707,15 @@
       "member_account_deleted": "deleted their account",
       "organization_created": "created the workspace",
       "billing_plan_changed": "changed the plan from {from} to {to}",
-      "alert_dismissed": "dismissed an alert"
+      "alert_dismissed": "dismissed an alert",
+      "slack_connected": "connected Slack (<e>{name}</e>)",
+      "slack_updated": "changed what goes to Slack (<e>{name}</e>)",
+      "slack_disconnected": "disconnected Slack (<e>{name}</e>)"
     },
     "pitch": "See who changed what and when, and export it for your accountant.",
     "planDays": "Your plan shows the last {days} days.",
-    "planDaysUpgrade": "Your plan shows the last {days} days. Older entries are kept and show up on the Pro plan."
+    "planDaysUpgrade": "Your plan shows the last {days} days. Older entries are kept and show up on the Pro plan.",
+    "area_integrations": "Integrations"
   },
   "forecast": {
     "title": "Forecast",
@@ -1817,5 +1826,67 @@
     "nothing": "Nothing to report.",
     "footer": "{org} · page {page} of {pages}",
     "fileName": "report"
+  },
+  "slack": {
+    "welcomeTitle": "SpendPilot will post here for {org}",
+    "welcomeBody": "This channel will get alerts on renewals, price increases, budgets and contracts, the Monday summary and the monthly report.",
+    "welcomeOpen": "{count, plural, =0 {No open alerts right now.} one {There is # open alert.} other {There are # open alerts.}}",
+    "openAlerts": "Open the alerts",
+    "testTitle": "Test message from SpendPilot",
+    "testBody": "If you can read this, the connection with {org} works.",
+    "alertsTitle": "{count, plural, one {# new alert} other {# new alerts}} for {org}",
+    "alertsMore": "…and {count} more",
+    "digestTitle": "Weekly summary for {org}",
+    "digestLine": "Software spend *{monthly}* a month · health score *{score}* ({grade})",
+    "digestRenewals": "Renewing this week ({total}):",
+    "digestQuiet": "Nothing renews this week.",
+    "digestPending": "{count, plural, one {# subscription} other {# subscriptions}} to confirm in the scanner",
+    "openDashboard": "Open the dashboard",
+    "reportTitle": "The report for {month} is ready ({org})",
+    "reportLine": "*{total}* went out. {change}",
+    "reportOpen": "Download the PDF"
+  },
+  "integrations": {
+    "title": "Integrations",
+    "subtitle": "Connect SpendPilot to the tools your team already uses.",
+    "adminOnly": "Only the owner and admins can manage integrations.",
+    "slackTitle": "Slack",
+    "slackIntro": "Alerts on renewals, price increases, budgets and contracts, the Monday summary and the monthly report, in a channel of your Slack.",
+    "pitch": "Get renewals, price increases and budget alerts where the team already talks.",
+    "addToSlack": "Add to Slack",
+    "orWebhook": "Or paste the URL of an incoming webhook",
+    "webhookOnly": "Paste the URL of a Slack incoming webhook",
+    "webhookHelp": "In Slack, add the Incoming Webhooks app to a channel and copy the URL that starts with https://hooks.slack.com/services/.",
+    "webhookHowTo": "How to create one",
+    "webhookLabel": "Webhook URL",
+    "webhookPh": "https://hooks.slack.com/services/…",
+    "languageLabel": "Language of the messages",
+    "lang_it": "Italian",
+    "lang_en": "English",
+    "connect": "Connect",
+    "connected": "Connected to {channel}",
+    "connectedNoChannel": "Connected to Slack",
+    "team": "in {team}",
+    "since": "since {date}",
+    "lastPosted": "Last message on {date}",
+    "errorNote": "Slack didn't accept the last message ({error}). If the webhook was removed, disconnect and connect again.",
+    "whatToSend": "What to post",
+    "sendAlerts": "New alerts, once a day",
+    "sendDigest": "The Monday summary",
+    "sendReport": "The monthly report, on the 1st",
+    "test": "Send a test message",
+    "testSent": "Message sent: check the channel.",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "Disconnect Slack? Messages stop right away.",
+    "disconnected": "Slack disconnected.",
+    "manageOnSlack": "Manage in Slack",
+    "saved": "Settings saved",
+    "connectedToast": "Slack connected: a welcome message is in the channel.",
+    "oauth_access_denied": "The connection was cancelled in Slack.",
+    "oauth_state_mismatch": "The request expired. Try again.",
+    "oauth_exchange_failed": "Slack didn't complete the connection. Try again.",
+    "oauth_not_configured": "Add to Slack isn't set up yet: use a webhook URL.",
+    "oauth_forbidden": "Only the owner and admins can connect Slack.",
+    "oauth_plan": "Slack is on the Pro plan."
   }
 }

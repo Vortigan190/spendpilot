@@ -39,6 +39,7 @@ model Organization {
   alerts           Alert[]
   auditLogs        AuditLog[]
   emailConnections EmailConnection[]
+  slackConnection  SlackConnection?
   reports          Report[]
   invitations      Invitation[]
   expenses         Expense[]
@@ -233,6 +234,39 @@ model Category {
 }
 
 // ============================================
+// SLACK
+// ============================================
+
+// One Slack channel per workspace, reached through an incoming webhook (from
+// "Add to Slack" or pasted). The webhook URL is a secret: stored encrypted,
+// never sent to the browser.
+model SlackConnection {
+  id               String    @id @default(cuid())
+  organizationId   String    @unique
+  webhookUrl       String // encrypted (token-crypto)
+  channel          String? // "#spese", when Slack told us
+  teamName         String?
+  /// Slack's page to remove or change the webhook (from "Add to Slack").
+  configurationUrl String?
+  /// Language of the messages: one channel, one language.
+  locale           String    @default("it")
+  sendAlerts       Boolean   @default(true)
+  sendDigest       Boolean   @default(true)
+  sendReport       Boolean   @default(true)
+  /// Idempotence: the ISO week and the month already posted.
+  lastDigestKey    String?
+  lastReportPeriod String?
+  lastPostedAt     DateTime?
+  /// Slack's answer when a post failed ("no_service" = the webhook was removed); null after a success.
+  lastError        String?
+  connectedById    String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+// ============================================
 // EMAIL SCANNING
 // ============================================
 
@@ -322,6 +356,8 @@ model Alert {
   // Identifies the condition ("renewal7:<subId>:2026-12-01"), so the daily
   // check never creates the same alert twice (enforced in alerts/sync.ts).
   dedupeKey      String?
+  /// When it went to the workspace's Slack channel (posted once, daily).
+  slackAt        DateTime?
   createdAt      DateTime      @default(now())
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)

@@ -12,6 +12,7 @@ export const AUDIT_AREAS = [
   "subscriptions",
   "team",
   "scanner",
+  "integrations",
   "account",
 ] as const;
 export type AuditArea = (typeof AUDIT_AREAS)[number];
@@ -31,6 +32,7 @@ const PREFIXES: Record<AuditArea, readonly string[]> = {
   subscriptions: ["subscription"],
   team: ["member"],
   scanner: ["scanner", "statement"],
+  integrations: ["slack"],
   account: ["organization", "billing", "alert"],
 };
 
@@ -73,6 +75,8 @@ export function entityHref(action: string, entityType: string, entityId: string)
       return "/invoices";
     case "emailConnection":
       return "/scanner";
+    case "slackConnection":
+      return "/settings/integrations";
     case "organization":
       return action.startsWith("billing.") ? "/settings/billing" : null;
     default:

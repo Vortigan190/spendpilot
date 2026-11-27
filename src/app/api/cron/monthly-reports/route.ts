@@ -3,6 +3,7 @@ import { plansWith } from "@/lib/plans";
 import { cronAuthorized } from "@/server/lib/cron";
 import { db } from "@/server/lib/db";
 import { sendMonthlyReport } from "@/server/reports/send";
+import { postSlackReport } from "@/server/slack/deliver";
 
 // The 1st of each month: last month's report to owners, admins and managers of Pro workspaces.
 
@@ -16,7 +17,10 @@ export async function GET(request: Request) {
   const results = [];
   for (const org of orgs) {
     try {
-      results.push({ org: org.id, ...(await sendMonthlyReport(org.id)) });
+      const mail = await sendMonthlyReport(org.id);
+      // The Slack post needs a report: skipped when the month had no data.
+      const slack = "skipped" in mail && mail.skipped === "no data" ? {} : await postSlackReport(org.id, mail.period);
+      results.push({ org: org.id, ...mail, ...slack });
     } catch (err) {
       results.push({ org: org.id, error: err instanceof Error ? err.message : "failed" });
     }
