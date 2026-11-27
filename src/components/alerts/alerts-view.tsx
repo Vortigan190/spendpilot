@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useTranslations } from "next-intl";
-import { BellOff, CalendarClock, Copy, ExternalLink, FileSignature, Gauge, Inbox, Mail, Send, TrendingUp, UserX, X, type LucideIcon } from "lucide-react";
+import { BellOff, CalendarClock, Copy, ExternalLink, FileSignature, FileWarning, Gauge, Inbox, Mail, Send, TrendingUp, UserX, UsersRound, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { UpgradePrompt } from "@/components/billing/upgrade-prompt";
 import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
@@ -31,6 +31,8 @@ const ICON: Record<string, LucideIcon> = {
   PRICE_INCREASE: TrendingUp,
   NEW_SUBSCRIPTION_FOUND: Inbox,
   WEEKLY_DIGEST: Mail,
+  UNUSED_SEATS: UsersRound,
+  MISSING_INVOICE: FileWarning,
 };
 
 const TONE: Record<string, string> = {

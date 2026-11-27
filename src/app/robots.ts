@@ -10,6 +10,7 @@ const APP_ROUTES = [
   "/budgets",
   "/forecast",
   "/calendar",
+  "/renewals",
   "/requests",
   "/assistant",
   "/invoices",

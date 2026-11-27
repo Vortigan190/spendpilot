@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useTranslations } from "next-intl";
-import { Download, FileText, ImageIcon, Trash2 } from "lucide-react";
+import { Download, FileText, ImageIcon, PanelRightOpen, Trash2 } from "lucide-react";
+import { DetailSheet } from "@/components/detail/detail-sheet";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
   const queryClient = useQueryClient();
   const subs = useQuery({ ...trpc.subscription.list.queryOptions(), enabled: !subscriptionId && canEdit });
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries(trpc.invoice.pathFilter());
   const onError = (e: { message: string }) => toast.error(e.message);
@@ -44,7 +46,11 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
     }),
   );
 
+  const viewed = invoices.find((i) => i.id === viewing) ?? null;
+
   return (
+    <>
+    <InvoiceDetail invoice={viewed} onClose={() => setViewing(null)} />
     <ul className="divide-y panel">
       {invoices.map((inv) => {
         const Icon = inv.mimeType === "application/pdf" ? FileText : ImageIcon;
@@ -121,6 +127,9 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
             )}
 
             <div className="flex items-center gap-1 self-end lg:self-auto">
+              <Button size="icon" variant="ghost" aria-label={t("openOne", { name: inv.fileName })} onClick={() => setViewing(inv.id)}>
+                <PanelRightOpen className="size-4" />
+              </Button>
               <a
                 href={`${href}?download`}
                 className="flex size-8 items-center justify-center rounded-lg hover:bg-muted"
@@ -148,5 +157,52 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
         );
       })}
     </ul>
+    </>
+  );
+}
+
+/** An invoice in the side panel: the document itself next to what was read from it. */
+function InvoiceDetail({ invoice: inv, onClose }: { invoice: Invoice | null; onClose: () => void }) {
+  const t = useTranslations("invoices");
+  const td = useTranslations("detailSheet");
+  const f = useFormat();
+  const href = inv ? `/api/invoices/${inv.id}/file` : "";
+
+  return (
+    <DetailSheet
+      open={!!inv}
+      onOpenChange={(open) => !open && onClose()}
+      eyebrow={td("invoice")}
+      title={inv?.fileName ?? ""}
+      amount={inv?.amount != null ? f.money(inv.amount, inv.currency ?? "EUR", { cents: true }) : undefined}
+      facts={
+        inv
+          ? [
+              { label: td("invoiceDate"), value: inv.invoiceDate ? <span className="num">{f.day(inv.invoiceDate, true)}</span> : t("noDate") },
+              { label: td("subscription"), value: inv.subscription?.name ?? t("notLinked") },
+              { label: td("readVendor"), value: inv.vendor ?? "—" },
+              { label: td("uploaded"), value: t("uploadedOn", { size: kb(inv.fileSize), date: f.day(inv.createdAt, true) }) },
+            ]
+          : []
+      }
+      body={
+        inv && (
+          <div className="overflow-hidden rounded-lg border bg-muted/40">
+            {inv.mimeType === "application/pdf" ? (
+              <iframe src={href} title={inv.fileName} className="h-[28rem] w-full bg-white" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- served by our own route, after the access check
+              <img src={href} alt={inv.fileName} className="max-h-[28rem] w-full object-contain" />
+            )}
+            <div className="flex justify-end border-t bg-card px-3 py-2">
+              <a href={`${href}?download`} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                <Download className="size-4" /> {td("download")}
+              </a>
+            </div>
+          </div>
+        )
+      }
+      entity={inv ? { type: "invoice", id: inv.id } : null}
+    />
   );
 }

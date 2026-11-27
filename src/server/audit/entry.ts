@@ -9,6 +9,8 @@ export interface AuditFilters {
   area?: AuditArea;
   from?: Date;
   to?: Date;
+  /** One record's history (the detail panel of an expense, invoice or request). */
+  entity?: { type: string; id: string };
 }
 
 /** The figures a sentence needs, picked out of the stored details. */
@@ -27,6 +29,7 @@ export function auditWhere(organizationId: string, f: AuditFilters): Prisma.Audi
     // "system": nobody acted. A person who has since left keeps their name.
     ...(f.actor === "system" ? { memberId: null, actorName: null } : f.actor ? { memberId: f.actor } : {}),
     ...(f.area && { OR: areaPrefixes(f.area).map((p) => ({ action: { startsWith: p } })) }),
+    ...(f.entity && { entityType: f.entity.type, entityId: f.entity.id }),
     ...((f.from || f.to) && { createdAt: { ...(f.from && { gte: f.from }), ...(f.to && { lte: f.to }) } }),
   };
 }
@@ -63,6 +66,8 @@ export function entryValues(action: string, meta: Record<string, unknown>): Entr
     case "member.role_changed":
     case "billing.plan_changed":
       return { from: text(meta.from), to: text(meta.to) };
+    case "member.handover":
+      return { count: num(meta.count), to: text(meta.to) };
     case "member.invited":
     case "member.joined":
       return { role: text(meta.role) };

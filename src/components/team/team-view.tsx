@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Crown, Mail, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/i18n/use-format";
@@ -47,7 +48,21 @@ export function TeamView() {
   const remove = useMutation(
     trpc.team.removeMember.mutationOptions({
       onSuccess: (r) => {
-        toast.success(r.unownedTools ? t("removedUnowned", { count: r.unownedTools }) : t("removed"));
+        toast.success(
+          r.handedOver && r.handedOver.tools + r.handedOver.contracts > 0
+            ? t("removedHandedOver", {
+                what: [
+                  r.handedOver.tools ? t("handedTools", { count: r.handedOver.tools }) : null,
+                  r.handedOver.contracts ? t("handedContracts", { count: r.handedOver.contracts }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(t("and")),
+                name: r.handedOver.to,
+              })
+            : r.unownedTools
+              ? t("removedUnowned", { count: r.unownedTools })
+              : t("removed"),
+        );
         setConfirmRemove(null);
         refresh();
       },
@@ -181,27 +196,11 @@ export function TeamView() {
                 </div>
 
                 <div className="w-28 text-right">
-                  {isAdmin &&
-                    removable &&
-                    (confirmRemove === m.id ? (
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        disabled={remove.isPending}
-                        onClick={() => remove.mutate({ memberId: m.id })}
-                      >
-                        {t("confirmRemove")}
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setConfirmRemove(m.id)}
-                        aria-label={t("removeOne", { name })}
-                      >
-                        {t("remove")}
-                      </Button>
-                    ))}
+                  {isAdmin && removable && (
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(m.id)} aria-label={t("removeOne", { name })}>
+                      {t("remove")}
+                    </Button>
+                  )}
                 </div>
               </li>
             );
@@ -265,6 +264,108 @@ export function TeamView() {
           {!team.emailConfigured && <p className="text-xs text-muted-foreground">{t("noEmailResend")}</p>}
         </section>
       )}
+
+      {(() => {
+        const leaving = team.members.find((m) => m.id === confirmRemove);
+        return (
+          <Dialog open={!!leaving} onOpenChange={(open) => !open && setConfirmRemove(null)}>
+            <DialogContent className="sm:max-w-md">
+              {leaving && (
+                <RemoveMember
+                  key={leaving.id}
+                  leaving={leaving}
+                  others={team.members.filter((m) => m.id !== leaving.id)}
+                  meId={me.id}
+                  pending={remove.isPending}
+                  onCancel={() => setConfirmRemove(null)}
+                  onConfirm={(transferToId) => remove.mutate({ memberId: leaving.id, transferToId })}
+                />
+              )}
+            </DialogContent>
+          </Dialog>
+        );
+      })()}
     </div>
+  );
+}
+
+interface TeamMember {
+  id: string;
+  name: string | null;
+  email: string;
+  toolCount: number;
+  contractCount: number;
+  monthly: number;
+}
+
+/**
+ * Removing someone: say what they look after, and hand it to a colleague in
+ * the same step, so nothing is left without an owner by accident.
+ */
+function RemoveMember({
+  leaving,
+  others,
+  meId,
+  pending,
+  onCancel,
+  onConfirm,
+}: {
+  leaving: TeamMember;
+  others: TeamMember[];
+  meId: string;
+  pending: boolean;
+  onCancel: () => void;
+  onConfirm: (transferToId: string | null) => void;
+}) {
+  const t = useTranslations("team");
+  const tc = useTranslations("common");
+  const f = useFormat();
+  const name = leaving.name ?? leaving.email;
+  const owns = leaving.toolCount + leaving.contractCount > 0;
+  const [heir, setHeir] = useState<string>(owns ? (others.some((o) => o.id === meId) ? meId : (others[0]?.id ?? "")) : "");
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t("removeTitle", { name })}</DialogTitle>
+        <DialogDescription>{t("removeIntro")}</DialogDescription>
+      </DialogHeader>
+      {owns ? (
+        <div className="space-y-3 text-sm">
+          <p className="rounded-lg border bg-muted/40 px-3 py-2.5">
+            {t("removeOwns", { tools: leaving.toolCount, contracts: leaving.contractCount })}
+            {leaving.toolCount > 0 && (
+              <span className="block text-xs text-muted-foreground">
+                <span className="num">{f.money(leaving.monthly, "EUR")}</span>
+                {tc("perMonth")}
+              </span>
+            )}
+          </p>
+          <label className="block space-y-1.5">
+            <span className="font-medium">{t("handoverTo")}</span>
+            <NativeSelect value={heir} onChange={(e) => setHeir(e.target.value)} className="w-full">
+              {others.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name ?? o.email}
+                  {o.id === meId ? ` ${t("you")}` : ""}
+                </option>
+              ))}
+              <option value="">{t("handoverNobody")}</option>
+            </NativeSelect>
+          </label>
+          {!heir && <p className="text-xs text-warning">{t("handoverNobodyNote")}</p>}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("removeOwnsNothing")}</p>
+      )}
+      <DialogFooter>
+        <Button variant="outline" onClick={onCancel}>
+          {tc("cancel")}
+        </Button>
+        <Button variant="destructive" disabled={pending} onClick={() => onConfirm(heir || null)}>
+          {t("confirmRemove")}
+        </Button>
+      </DialogFooter>
+    </>
   );
 }

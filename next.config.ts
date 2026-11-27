@@ -23,7 +23,18 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // An invoice's file is previewed inside the app's own detail panel: only
+      // the app itself may frame it (the later rule overrides the DENY above).
+      {
+        source: "/api/invoices/:id/file",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

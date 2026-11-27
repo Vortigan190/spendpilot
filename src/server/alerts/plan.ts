@@ -5,6 +5,7 @@ import { addMonths } from "date-fns";
 import { formatDate, formatMoney } from "@/lib/formatters";
 import { date, group as groupName, list, money, type AlertCopy } from "./copy";
 import { findDuplicates } from "@/server/services/duplicate-detector";
+import { idleSeats } from "@/server/services/seats";
 import { isReviewed } from "@/server/services/health-scorer";
 import {
   daysUntil,
@@ -21,7 +22,9 @@ export type AlertKind =
   | "RENEWAL_1_DAY"
   | "DUPLICATE_DETECTED"
   | "NO_OWNER_ASSIGNED"
-  | "SPEND_SPIKE";
+  | "SPEND_SPIKE"
+  | "UNUSED_SEATS"
+  | "MISSING_INVOICE";
 
 export interface PlannedAlert {
   dedupeKey: string;
@@ -36,7 +39,7 @@ export interface PlannedAlert {
   email: boolean;
 }
 
-export type AlertSub = SpendItem & { currency: string };
+export type AlertSub = SpendItem & { currency: string; seats?: number | null; seatsUsed?: number | null };
 
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -48,6 +51,8 @@ export const CONDITION_KINDS: AlertKind[] = [
   "DUPLICATE_DETECTED",
   "NO_OWNER_ASSIGNED",
   "SPEND_SPIKE",
+  "UNUSED_SEATS",
+  "MISSING_INVOICE",
 ];
 
 export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAlert[] {
@@ -124,6 +129,25 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
       title: `Nobody owns ${s.name}`,
       message: "Assign an owner, so someone can answer: do we still need it, and who can cancel it?",
       copy: { key: "noOwner", params: { name: s.name } },
+      subscriptionId: s.id,
+      email: false,
+    });
+  }
+
+  for (const s of active) {
+    const idle = idleSeats({ amount: s.amount, billingCycle: s.billingCycle, seats: s.seats ?? null, seatsUsed: s.seatsUsed ?? null });
+    if (!idle) continue;
+    plan.push({
+      // The counts are in the key: a new seat count is a new finding.
+      dedupeKey: `seats:${s.id}:${idle.seats}:${idle.seats - idle.unused}`,
+      type: "UNUSED_SEATS",
+      severity: "INFO",
+      title: `${s.name}: ${idle.unused} of ${idle.seats} seats unused`,
+      message: `About ${formatMoney(idle.yearly, s.currency)} a year for seats nobody uses. Lower the seat count before the next renewal.`,
+      copy: {
+        key: "unusedSeats",
+        params: { name: s.name, unused: idle.unused, seats: idle.seats, yearly: money(idle.yearly, s.currency, false) },
+      },
       subscriptionId: s.id,
       email: false,
     });

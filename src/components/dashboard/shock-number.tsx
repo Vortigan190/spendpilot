@@ -2,6 +2,7 @@
 
 import { animate, useMotionValue, useReducedMotion, useTransform, motion } from "motion/react";
 import { useEffect } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { useFormat } from "@/i18n/use-format";
@@ -14,6 +15,8 @@ interface ShockNumberProps {
   currency: string;
   /** What the last twelve months of cancellations no longer cost a year. */
   savings: { yearly: number; count: number };
+  /** Seats paid for and not used, on tools still running: what they cost a year. */
+  idleSeats: { yearly: number; seats: number; tools: number };
 }
 
 /**
@@ -21,7 +24,7 @@ interface ShockNumberProps {
  * software costs a month, in ink, over a guilloché rosette. The figure counts
  * up once on load.
  */
-export function ShockNumber({ monthly, annual, mom, currency, savings }: ShockNumberProps) {
+export function ShockNumber({ monthly, annual, mom, currency, savings, idleSeats }: ShockNumberProps) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const f = useFormat();
@@ -79,6 +82,17 @@ export function ShockNumber({ monthly, annual, mom, currency, savings }: ShockNu
             <dd className="figure mt-1 text-2xl font-medium text-[#8ee6c0]">{f.money(savings.yearly, currency)}</dd>
             <dd className="mt-0.5 text-xs text-ink-muted">{savings.count > 0 ? t("savedFrom", { count: savings.count }) : t("savedNone")}</dd>
           </div>
+          {idleSeats.yearly > 0 && (
+            <div className="col-span-2 lg:col-span-1">
+              <dt className="eyebrow text-[10px] text-ink-muted">{t("idleSeatsYear")}</dt>
+              <dd className="figure mt-1 text-2xl font-medium text-brass">{f.money(idleSeats.yearly, currency)}</dd>
+              <dd className="mt-0.5 text-xs text-ink-muted">
+                <Link href="/alerts" className="underline-offset-2 hover:text-ink-foreground hover:underline">
+                  {t("idleSeatsFrom", { seats: idleSeats.seats, tools: idleSeats.tools })}
+                </Link>
+              </dd>
+            </div>
+          )}
         </dl>
       </div>
     </section>

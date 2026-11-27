@@ -58,7 +58,9 @@
     "group_spend": "Spend",
     "group_planning": "Planning",
     "group_control": "Control",
-    "group_tools": "Tools"
+    "group_tools": "Tools",
+    "renewals": "Renewals",
+    "renewalsShort": "Renewals"
   },
   "header": {
     "plan": "{plan} plan",
@@ -138,7 +140,9 @@
     "startTeamBody": "So every tool has someone responsible, and everyone sees what they use.",
     "startViewer": "Nothing here yet. Whoever manages this workspace will add the first subscriptions and expenses.",
     "addExpenseMini": "Expense",
-    "addSubscriptionMini": "Subscription"
+    "addSubscriptionMini": "Subscription",
+    "idleSeatsYear": "Seats nobody uses",
+    "idleSeatsFrom": "{seats, plural, =1 {1 seat} other {# seats}} in {tools, plural, =1 {1 tool} other {# tools}}, a year"
   },
   "cycle": {
     "MONTHLY": "Monthly",
@@ -306,7 +310,8 @@
     "sinceFirstDown": "Down {percent}% since first tracked",
     "fromReceipt": "from a receipt",
     "fromStatement": "from a statement",
-    "activity": "Activity"
+    "activity": "Activity",
+    "seatsIdleCost": "About {amount} a year for the unused ones"
   },
   "activity": {
     "subscription_created": "added it",
@@ -489,7 +494,8 @@
     "deleteForGood": "Delete for good",
     "onSubscriptionPro": "Keep this subscription's invoices here on the Pro plan.",
     "seePro": "See Pro",
-    "none": "No invoices yet."
+    "none": "No invoices yet.",
+    "openOne": "Open {name}"
   },
   "team": {
     "title": "Team",
@@ -551,7 +557,18 @@
     "aMonthAcross": "a month across {count, plural, =1 {# tool} other {# tools}}",
     "noToolsMe": "You don't own any tools yet. Owners are set on each subscription.",
     "noToolsThem": "{name} doesn't own any tools yet. Owners are set on each subscription.",
-    "roleManager": "Manager: runs expenses, suppliers and budgets"
+    "roleManager": "Manager: runs expenses, suppliers and budgets",
+    "removeTitle": "Remove {name} from the team",
+    "removeIntro": "They lose access straight away. What they added stays.",
+    "removeOwns": "Looks after {tools, plural, =0 {no tools} =1 {1 tool} other {# tools}}{contracts, plural, =0 {} =1 { and 1 contract} other { and # contracts}}.",
+    "removeOwnsNothing": "They don't look after any tool or contract.",
+    "handoverTo": "Hand them over to",
+    "handoverNobody": "Nobody for now",
+    "handoverNobodyNote": "They'll be left without an owner, and show up in the alerts until someone takes them.",
+    "removedHandedOver": "Removed. Handed to {name}: {what}.",
+    "handedTools": "{count, plural, =1 {1 tool} other {# tools}}",
+    "handedContracts": "{count, plural, =1 {1 contract} other {# contracts}}",
+    "and": " and "
   },
   "feature": {
     "emailScanner": "The email scanner",
@@ -1081,7 +1098,8 @@
     "requestDecided": "This request has already been decided.",
     "requestOwn": "Someone else has to decide your own request.",
     "requestNotYours": "Only whoever made the request, or an admin, can withdraw it.",
-    "requestNotApproved": "Only an approved request can be marked as bought."
+    "requestNotApproved": "Only an approved request can be marked as bought.",
+    "handoverSelf": "Pick someone other than the person leaving."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1118,7 +1136,11 @@
     "contractNotice_title": "{name}: decide by {date} whether to keep it",
     "contractNotice_body": "It renews by itself unless notice is given by {date} ({days, plural, =0 {today} =1 {tomorrow} other {in # days}}).",
     "contractEnding_title": "{name} ends on {date}",
-    "contractEnding_body": "It won't renew. Replace it or let it end."
+    "contractEnding_body": "It won't renew. Replace it or let it end.",
+    "unusedSeats_title": "{name}: {unused, plural, =1 {1 seat} other {# seats}} of {seats} unused",
+    "unusedSeats_body": "About {yearly} a year for seats nobody uses. Lower the seat count before the next renewal.",
+    "missingInvoice_title": "No invoice for {name} ({date})",
+    "missingInvoice_body": "{price} was charged on {date} and no invoice is on file. Upload it, or ask whoever has the vendor login."
   },
   "dupGroups": {
     "chat": "team chat",
@@ -1833,7 +1855,8 @@
       "request_approved": "approved the request <e>{name}</e>",
       "request_rejected": "declined the request <e>{name}</e>",
       "request_cancelled": "withdrew the request <e>{name}</e>",
-      "request_purchased": "marked the request <e>{name}</e> as bought"
+      "request_purchased": "marked the request <e>{name}</e> as bought",
+      "member_handover": "handed <e>{name}</e>'s tools and contracts ({count}) to {to}"
     },
     "pitch": "See who changed what and when, and export it for your accountant.",
     "planDays": "Your plan shows the last {days} days.",
@@ -2229,5 +2252,60 @@
     "markedPurchased": "Marked as bought.",
     "addSubscription": "Add it as a subscription",
     "addExpense": "Add it as an expense"
+  },
+  "renewals": {
+    "title": "Renewals",
+    "subtitle": "Quarterly, half-yearly and yearly plans for the next twelve months: the renewals worth deciding on before they charge.",
+    "toCalendar": "See the calendar",
+    "next12": "Next 12 months",
+    "next30": "Next 30 days",
+    "renewalsCount": "{count, plural, =0 {No renewals} =1 {1 renewal} other {# renewals}}",
+    "toReview": "Still to decide",
+    "toReviewNote": "Renewing within {days} days, not reviewed yet",
+    "toReviewNone": "Everything renewing soon has been reviewed",
+    "emptyTitle": "No quarterly or yearly plans with a renewal date",
+    "emptyBody": "Add the renewal date to your yearly subscriptions and they'll show up here, month by month.",
+    "emptyCta": "Go to subscriptions",
+    "byMonth": "Renewals by month",
+    "byMonthAria": "Amount renewing in each of the next twelve months",
+    "barsNote": "Each bar is what renews that month. The figure above it is how many renewals.",
+    "byCategory": "By category",
+    "noCategory": "No category",
+    "decideTitle": "To decide in the next {days} days",
+    "decideNone": "Nothing renews in this window.",
+    "noOwner": "no owner",
+    "reviewed": "Reviewed",
+    "notReviewed": "To review",
+    "monthsTitle": "Month by month",
+    "noneThisMonth": "Nothing renews",
+    "monthlyNote": "Plus {count, plural, =1 {1 monthly plan} other {# monthly plans}} that renew every month, {amount} a month in all: <a>see subscriptions</a>."
+  },
+  "detailSheet": {
+    "description": "Details, approval and history of this record.",
+    "details": "Details",
+    "approval": "Approval",
+    "activity": "Activity",
+    "activityOff": "The history of each record comes with the activity log, on the Starter plan and up.",
+    "activityNone": "Nothing recorded yet.",
+    "expense": "Expense",
+    "request": "Purchase request",
+    "invoice": "Invoice",
+    "addedBy": "Added by",
+    "requestedBy": "Requested by",
+    "perYear": "In a year",
+    "stepAsked": "Request sent",
+    "stepDecision": "Decision",
+    "stepDecisionWaiting": "Waiting for whoever holds the budget",
+    "stepApproved": "Approved",
+    "stepRejected": "Declined",
+    "stepWithdrawn": "Withdrawn by whoever asked",
+    "stepBuy": "Purchase",
+    "stepBuyWaiting": "Approved, not bought yet",
+    "stepBought": "Bought",
+    "invoiceDate": "Invoice date",
+    "subscription": "Subscription",
+    "readVendor": "Read as",
+    "uploaded": "Uploaded",
+    "download": "Download"
   }
 }

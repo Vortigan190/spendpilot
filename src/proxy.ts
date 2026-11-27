@@ -13,6 +13,7 @@ const APP_PATHS = [
   "/budgets",
   "/forecast",
   "/calendar",
+  "/renewals",
   "/requests",
   "/assistant",
   "/scanner",

@@ -2,6 +2,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import "server-only";
 import { syncBudgetAlerts } from "@/server/budgets/status";
 import { syncContractAlerts } from "@/server/contracts/alerts";
+import { planMissingInvoices } from "@/server/invoices/missing";
+import { hasFeature } from "@/lib/plans";
 import { db } from "@/server/lib/db";
 import { startOfDay } from "@/server/services/spend";
 import { audit, listOrgSubscriptions } from "@/server/services/subscriptions";
@@ -43,7 +45,16 @@ async function rollRenewals(orgId: string, now: Date) {
 async function runSync(orgId: string, now: Date) {
   const rolled = await rollRenewals(orgId, now);
   const subs = await listOrgSubscriptions(orgId);
-  const plan = planAlerts(subs, now);
+  const org = await db.organization.findUnique({ where: { id: orgId }, select: { plan: true } });
+  // Missing invoices only where invoices are kept (Pro and up); on other plans the alerts resolve.
+  const invoices = org && hasFeature(org.plan, "invoiceStorage")
+    ? await db.invoice.findMany({
+        // All of them: an old invoice says this tool's invoices are kept here.
+        where: { organizationId: orgId, subscriptionId: { not: null } },
+        select: { subscriptionId: true, invoiceDate: true, createdAt: true },
+      })
+    : null;
+  const plan = [...planAlerts(subs, now), ...(invoices ? planMissingInvoices(subs, invoices, now) : [])];
   const planned = new Set(plan.map((p) => p.dedupeKey));
 
   const existing = await db.alert.findMany({

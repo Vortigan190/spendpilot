@@ -19,6 +19,7 @@ import type { AppRouter } from "@/server/trpc/router";
 import { subscriptionCycle, yearlyCost, type ShownRequestStatus } from "@/server/requests/rules";
 import { useTRPC } from "@/trpc/client";
 import type { inferRouterOutputs } from "@trpc/server";
+import { DetailSheet, type ApprovalStep } from "@/components/detail/detail-sheet";
 import { RequestForm } from "./request-form";
 
 type RequestRow = inferRouterOutputs<AppRouter>["request"]["list"]["requests"][number];
@@ -50,6 +51,7 @@ export function RequestsView() {
   const [adding, setAdding] = useState(!!params.get("new"));
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [viewing, setViewing] = useState<string | null>(null);
 
   const refresh = () => {
     queryClient.invalidateQueries(trpc.request.pathFilter());
@@ -186,7 +188,13 @@ export function RequestsView() {
                     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                       <div className="min-w-0 flex-1 basis-56">
                         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="font-medium [overflow-wrap:anywhere]">{r.title}</span>
+                          <button
+                            type="button"
+                            onClick={() => setViewing(r.id)}
+                            className="text-left font-medium [overflow-wrap:anywhere] hover:underline focus-visible:underline focus-visible:outline-none"
+                          >
+                            {r.title}
+                          </button>
                           <span className={cn("stamp", TONE[r.status])}>{t(`status_${r.status}`)}</span>
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
@@ -268,6 +276,8 @@ export function RequestsView() {
         </>
       )}
 
+      <RequestDetail request={all.find((r) => r.id === viewing) ?? null} onClose={() => setViewing(null)} />
+
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
@@ -278,5 +288,59 @@ export function RequestsView() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** A request in the side panel: the details, each step of the approval, and its history. */
+function RequestDetail({ request: r, onClose }: { request: RequestRow | null; onClose: () => void }) {
+  const t = useTranslations("requests");
+  const td = useTranslations("detailSheet");
+  const f = useFormat();
+  if (!r) return <DetailSheet open={false} onOpenChange={() => onClose()} eyebrow="" title="" facts={[]} entity={null} />;
+
+  const decided = r.decidedAt && r.decidedByName ? { name: r.decidedByName, date: f.day(r.decidedAt, true) } : null;
+  const note = r.decisionNote ? ` — “${r.decisionNote}”` : "";
+  const approval: ApprovalStep[] = [
+    { label: td("stepAsked"), detail: t("askedBy", { name: r.requesterName, date: f.day(r.createdAt, true) }), state: "done" },
+    r.status === "PENDING"
+      ? { label: td("stepDecision"), detail: td("stepDecisionWaiting"), state: "current" }
+      : r.status === "REJECTED"
+        ? { label: td("stepRejected"), detail: decided ? t("rejectedBy", decided) + note : undefined, state: "stopped" }
+        : r.status === "CANCELLED"
+          ? { label: td("stepWithdrawn"), state: "stopped" }
+          : { label: td("stepApproved"), detail: decided ? t("approvedBy", decided) + note : undefined, state: "done" },
+    ...(r.status === "REJECTED" || r.status === "CANCELLED"
+      ? []
+      : [
+          r.status === "PURCHASED" && r.purchasedAt
+            ? ({ label: td("stepBought"), detail: t("purchasedOn", { date: f.day(r.purchasedAt, true) }), state: "done" } as const)
+            : ({ label: td("stepBuy"), detail: r.status === "APPROVED" ? td("stepBuyWaiting") : undefined, state: r.status === "APPROVED" ? "current" : "todo" } as const),
+        ]),
+  ];
+
+  return (
+    <DetailSheet
+      open
+      onOpenChange={(open) => !open && onClose()}
+      eyebrow={td("request")}
+      title={r.title}
+      amount={
+        <>
+          {f.money(r.amount, r.currency, { cents: true })}
+          {r.cadence !== "ONE_TIME" && <span className="ml-1 font-sans text-sm text-muted-foreground">{t(`per_${r.cadence}`)}</span>}
+        </>
+      }
+      status={<span className={cn("stamp", TONE[r.status])}>{t(`status_${r.status}`)}</span>}
+      facts={[
+        { label: td("requestedBy"), value: r.requesterName },
+        { label: t("fVendor"), value: r.vendor ?? "—" },
+        { label: t("fDepartment"), value: r.departmentName ?? "—" },
+        { label: t("fNeededBy"), value: r.neededBy ? <span className="num">{f.day(r.neededBy, true)}</span> : "—" },
+        ...(r.cadence !== "ONE_TIME" ? [{ label: td("perYear"), value: <span className="num">{f.money(yearlyCost(r.amount, r.cadence), r.currency)}</span> }] : []),
+      ]}
+      body={r.reason ? <p className="rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{r.reason}</p> : undefined}
+      approval={approval}
+      entity={{ type: "purchaseRequest", id: r.id }}
+    />
   );
 }

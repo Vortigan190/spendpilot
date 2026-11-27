@@ -38,6 +38,8 @@ interface Props {
   /** Editors change only the expenses they added. */
   canEditRow: (e: ExpenseDTO) => boolean;
   canDelete: boolean;
+  /** Opens the detail panel. */
+  onOpen: (e: ExpenseDTO) => void;
   onEdit: (e: ExpenseDTO) => void;
   onMarkPaid: (e: ExpenseDTO) => void;
   onDelete: (e: ExpenseDTO) => void;
@@ -45,7 +47,7 @@ interface Props {
 
 const OPEN = new Set(["PLANNED", "INVOICED", "PARTIALLY_PAID"]);
 
-export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onEdit, onMarkPaid, onDelete }: Props) {
+export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onOpen, onEdit, onMarkPaid, onDelete }: Props) {
   const t = useTranslations("expenses");
   const tcat = useTranslations("expenseCategory");
   const f = useFormat();
@@ -87,17 +89,13 @@ export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onEdit, on
                   {f.day(e.expenseDate)}
                 </td>
                 <td className="w-full max-w-0 px-4 py-3 break-words">
-                  {mine ? (
-                    <button
-                      type="button"
-                      onClick={() => onEdit(e)}
-                      className="text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
-                    >
-                      {e.description}
-                    </button>
-                  ) : (
-                    <p className="font-medium">{e.description}</p>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(e)}
+                    className="text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
+                  >
+                    {e.description}
+                  </button>
                   {(() => {
                     const meta = [
                       e.supplierName,

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { hasFeature } from "@/lib/plans";
 import { computeHealth } from "@/server/services/health-scorer";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
-import { cancelledSavings, categoryBreakdown, dominantCurrency, monthlyTotal, monthOverMonth, round2, spendSeries, upcomingRenewals } from "@/server/services/spend";
+import { idleSeatsTotal } from "@/server/services/seats";
+import { cancelledSavings, categoryBreakdown, dominantCurrency, isCountedAt, monthlyTotal, monthOverMonth, round2, spendSeries, upcomingRenewals } from "@/server/services/spend";
 import { adminProcedure, editorProcedure, protectedProcedure, router } from "../trpc";
 
 export const organizationRouter = router({
@@ -36,6 +37,8 @@ export const organizationRouter = router({
       currency,
       // What the last twelve months of cancellations no longer cost.
       savings: cancelledSavings(subs, currency, 365, now),
+      // What seats nobody uses cost a year, on tools still running.
+      idleSeats: idleSeatsTotal(subs.filter((s) => isCountedAt(s, now)), currency),
       annual: round2(monthly * 12),
       mom: monthOverMonth(series),
       series,

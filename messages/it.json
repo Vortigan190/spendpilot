@@ -58,7 +58,9 @@
     "group_spend": "Spesa",
     "group_planning": "Pianificazione",
     "group_control": "Controllo",
-    "group_tools": "Strumenti"
+    "group_tools": "Strumenti",
+    "renewals": "Rinnovi",
+    "renewalsShort": "Rinnovi"
   },
   "header": {
     "plan": "Piano {plan}",
@@ -138,7 +140,9 @@
     "startTeamBody": "Così ogni strumento ha un responsabile, e ognuno vede quello che usa.",
     "startViewer": "Qui non c'è ancora niente. Chi gestisce questo spazio aggiungerà i primi abbonamenti e le prime spese.",
     "addExpenseMini": "Spesa",
-    "addSubscriptionMini": "Abbonamento"
+    "addSubscriptionMini": "Abbonamento",
+    "idleSeatsYear": "Postazioni non usate",
+    "idleSeatsFrom": "{seats, plural, =1 {1 postazione} other {# postazioni}} in {tools, plural, =1 {1 strumento} other {# strumenti}}, all'anno"
   },
   "cycle": {
     "MONTHLY": "Mensile",
@@ -306,7 +310,8 @@
     "sinceFirstDown": "−{percent}% da quando lo seguiamo",
     "fromReceipt": "da una ricevuta",
     "fromStatement": "da un estratto conto",
-    "activity": "Attività"
+    "activity": "Attività",
+    "seatsIdleCost": "Circa {amount} all'anno per quelle non usate"
   },
   "activity": {
     "subscription_created": "l'ha aggiunto",
@@ -489,7 +494,8 @@
     "deleteForGood": "Elimina definitivamente",
     "onSubscriptionPro": "Con il piano Pro tieni qui le fatture di questo abbonamento.",
     "seePro": "Vedi Pro",
-    "none": "Ancora nessuna fattura."
+    "none": "Ancora nessuna fattura.",
+    "openOne": "Apri {name}"
   },
   "team": {
     "title": "Team",
@@ -551,7 +557,18 @@
     "aMonthAcross": "al mese su {count, plural, =1 {# strumento} other {# strumenti}}",
     "noToolsMe": "Non sei ancora responsabile di nessuno strumento. Il responsabile si sceglie su ogni abbonamento.",
     "noToolsThem": "{name} non è ancora responsabile di nessuno strumento. Il responsabile si sceglie su ogni abbonamento.",
-    "roleManager": "Manager: gestisce spese, fornitori e budget"
+    "roleManager": "Manager: gestisce spese, fornitori e budget",
+    "removeTitle": "Rimuovi {name} dal team",
+    "removeIntro": "Perde subito l'accesso. Quello che ha inserito resta.",
+    "removeOwns": "È responsabile di {tools, plural, =0 {nessuno strumento} =1 {1 strumento} other {# strumenti}}{contracts, plural, =0 {} =1 { e 1 contratto} other { e # contratti}}.",
+    "removeOwnsNothing": "Non è responsabile di nessuno strumento o contratto.",
+    "handoverTo": "Passali a",
+    "handoverNobody": "Per ora a nessuno",
+    "handoverNobodyNote": "Resteranno senza responsabile e compariranno negli avvisi finché qualcuno non li prende.",
+    "removedHandedOver": "Rimosso. Passati a {name}: {what}.",
+    "handedTools": "{count, plural, =1 {1 strumento} other {# strumenti}}",
+    "handedContracts": "{count, plural, =1 {1 contratto} other {# contratti}}",
+    "and": " e "
   },
   "feature": {
     "emailScanner": "Il rilevatore email",
@@ -1081,7 +1098,8 @@
     "requestDecided": "Questa richiesta è già stata decisa.",
     "requestOwn": "La tua richiesta deve deciderla qualcun altro.",
     "requestNotYours": "Solo chi ha fatto la richiesta, o un amministratore, può ritirarla.",
-    "requestNotApproved": "Solo una richiesta approvata può essere segnata come acquistata."
+    "requestNotApproved": "Solo una richiesta approvata può essere segnata come acquistata.",
+    "handoverSelf": "Scegli una persona diversa da chi esce."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1118,7 +1136,11 @@
     "contractNotice_title": "{name}: decidi entro il giorno {date} se tenerlo",
     "contractNotice_body": "Si rinnova da solo se non dai disdetta entro il giorno {date} ({days, plural, =0 {oggi} =1 {domani} other {tra # giorni}}).",
     "contractEnding_title": "{name} scade il giorno {date}",
-    "contractEnding_body": "Non si rinnova. Sostituiscilo o lascialo scadere."
+    "contractEnding_body": "Non si rinnova. Sostituiscilo o lascialo scadere.",
+    "unusedSeats_title": "{name}: {unused, plural, =1 {1 postazione non usata} other {# postazioni non usate}} su {seats}",
+    "unusedSeats_body": "Circa {yearly} all'anno per postazioni che nessuno usa. Riduci il numero di postazioni prima del prossimo rinnovo.",
+    "missingInvoice_title": "Manca la fattura di {name} ({date})",
+    "missingInvoice_body": "Il {date} sono stati addebitati {price} e non c'è nessuna fattura. Caricala, o chiedila a chi ha l'accesso al fornitore."
   },
   "dupGroups": {
     "chat": "la chat del team",
@@ -1833,7 +1855,8 @@
       "request_approved": "ha approvato la richiesta <e>{name}</e>",
       "request_rejected": "ha rifiutato la richiesta <e>{name}</e>",
       "request_cancelled": "ha ritirato la richiesta <e>{name}</e>",
-      "request_purchased": "ha segnato come acquistata la richiesta <e>{name}</e>"
+      "request_purchased": "ha segnato come acquistata la richiesta <e>{name}</e>",
+      "member_handover": "ha passato strumenti e contratti di <e>{name}</e> ({count}) a {to}"
     },
     "pitch": "Vedi chi ha cambiato cosa e quando, ed esportalo per il commercialista.",
     "planDays": "Il tuo piano mostra gli ultimi {days} giorni.",
@@ -2229,5 +2252,60 @@
     "markedPurchased": "Segnata come acquistata.",
     "addSubscription": "Aggiungila come abbonamento",
     "addExpense": "Aggiungila come spesa"
+  },
+  "renewals": {
+    "title": "Rinnovi",
+    "subtitle": "I piani trimestrali, semestrali e annuali dei prossimi dodici mesi: i rinnovi da decidere prima che vengano addebitati.",
+    "toCalendar": "Vedi il calendario",
+    "next12": "Prossimi 12 mesi",
+    "next30": "Prossimi 30 giorni",
+    "renewalsCount": "{count, plural, =0 {Nessun rinnovo} =1 {1 rinnovo} other {# rinnovi}}",
+    "toReview": "Ancora da decidere",
+    "toReviewNote": "Si rinnovano entro {days} giorni e nessuno li ha controllati",
+    "toReviewNone": "Tutto quello che si rinnova a breve è stato controllato",
+    "emptyTitle": "Nessun piano trimestrale o annuale con una data di rinnovo",
+    "emptyBody": "Aggiungi la data di rinnovo agli abbonamenti annuali e compariranno qui, mese per mese.",
+    "emptyCta": "Vai agli abbonamenti",
+    "byMonth": "Rinnovi per mese",
+    "byMonthAria": "Importo che si rinnova in ciascuno dei prossimi dodici mesi",
+    "barsNote": "Ogni barra è quanto si rinnova in quel mese. Il numero sopra dice quanti rinnovi.",
+    "byCategory": "Per categoria",
+    "noCategory": "Senza categoria",
+    "decideTitle": "Da decidere nei prossimi {days} giorni",
+    "decideNone": "In questo periodo non si rinnova niente.",
+    "noOwner": "nessun responsabile",
+    "reviewed": "Controllato",
+    "notReviewed": "Da controllare",
+    "monthsTitle": "Mese per mese",
+    "noneThisMonth": "Nessun rinnovo",
+    "monthlyNote": "In più {count, plural, =1 {1 piano mensile che si rinnova} other {# piani mensili che si rinnovano}} ogni mese, {amount} al mese in tutto: <a>vedi gli abbonamenti</a>."
+  },
+  "detailSheet": {
+    "description": "Dettagli, approvazione e storia di questa voce.",
+    "details": "Dettagli",
+    "approval": "Approvazione",
+    "activity": "Attività",
+    "activityOff": "La storia di ogni voce arriva con il registro attività, dal piano Starter in su.",
+    "activityNone": "Ancora niente di registrato.",
+    "expense": "Spesa",
+    "request": "Richiesta di acquisto",
+    "invoice": "Fattura",
+    "addedBy": "Inserita da",
+    "requestedBy": "Chiesta da",
+    "perYear": "In un anno",
+    "stepAsked": "Richiesta inviata",
+    "stepDecision": "Decisione",
+    "stepDecisionWaiting": "In attesa di chi tiene il budget",
+    "stepApproved": "Approvata",
+    "stepRejected": "Rifiutata",
+    "stepWithdrawn": "Ritirata da chi l'aveva chiesta",
+    "stepBuy": "Acquisto",
+    "stepBuyWaiting": "Approvata, non ancora comprata",
+    "stepBought": "Comprata",
+    "invoiceDate": "Data della fattura",
+    "subscription": "Abbonamento",
+    "readVendor": "Letta come",
+    "uploaded": "Caricata",
+    "download": "Scarica"
   }
 }

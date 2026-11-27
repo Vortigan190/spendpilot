@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { AUDIT_AREAS, EXPORT_MAX } from "@/lib/audit";
-import { PLAN_LIMITS } from "@/lib/plans";
+import { hasFeature, PLAN_LIMITS } from "@/lib/plans";
 import type { AuditFilters } from "@/server/audit/entry";
 import { listEntries } from "@/server/audit/log";
 import { assertFeature } from "@/server/billing/entitlements";
-import { adminProcedure, router, type Context } from "../trpc";
+import { adminProcedure, protectedProcedure, router, type Context } from "../trpc";
+
+/** Records with a detail panel that shows their history. */
+const DETAIL_ENTITIES = ["expense", "invoice", "purchaseRequest"] as const;
 
 type Ctx = Context & { member: NonNullable<Context["member"]> };
 
@@ -34,6 +37,21 @@ export const auditRouter = router({
   list: adminProcedure
     .input(filters.extend({ cursor: z.string().cuid().nullish(), limit: z.number().int().min(1).max(100).default(50) }))
     .query(({ ctx, input }) => listEntries(ctx.db, ctx.orgId, withinPlan(ctx, input), { cursor: input.cursor ?? undefined, take: input.limit })),
+
+  /**
+   * The history of one record, for its detail panel. Anyone who can see the
+   * record can see what happened to it; the plan sets how far back it goes,
+   * and without the activity log the panel says so instead.
+   */
+  forEntity: protectedProcedure
+    .input(z.object({ entityType: z.enum(DETAIL_ENTITIES), entityId: z.string().cuid() }))
+    .query(async ({ ctx, input }) => {
+      const plan = ctx.member.organization.plan;
+      if (!hasFeature(plan, "auditLog")) return { available: false as const, entries: [] };
+      const from = new Date(Date.now() - PLAN_LIMITS[plan].auditLogDays * 86_400_000);
+      const { entries } = await listEntries(ctx.db, ctx.orgId, { entity: { type: input.entityType, id: input.entityId }, from }, { take: 50 });
+      return { available: true as const, entries };
+    }),
 
   export: adminProcedure.input(filters).query(async ({ ctx, input }) => {
     const { entries, nextCursor } = await listEntries(ctx.db, ctx.orgId, withinPlan(ctx, input), { take: EXPORT_MAX });

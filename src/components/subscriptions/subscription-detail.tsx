@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
 import { useFormat } from "@/i18n/use-format";
 import { cn } from "@/lib/utils";
+import { idleSeats } from "@/server/services/seats";
 import { SubscriptionInvoices } from "@/components/invoices/subscription-invoices";
 import { useTRPC } from "@/trpc/client";
 import { StatusBadge } from "./status-badge";
@@ -180,6 +181,14 @@ export function SubscriptionDetail({ id }: { id: string }) {
                       {s.seatsUsed != null && s.seats > s.seatsUsed && (
                         <span className="ml-1 text-warning">{t("seatsIdle", { count: s.seats - s.seatsUsed })}</span>
                       )}
+                      {(() => {
+                        const idle = idleSeats(s);
+                        return idle ? (
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {t("seatsIdleCost", { amount: f.money(idle.yearly, s.currency) })}
+                          </span>
+                        ) : null;
+                      })()}
                     </span>
                   ) : (
                     "—"

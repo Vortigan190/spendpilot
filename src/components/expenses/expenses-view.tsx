@@ -18,6 +18,7 @@ import { EXPENSE_CATEGORIES, EXPENSE_STATUSES, type ExpenseCategory, type ShownS
 import type { ExpenseDTO } from "@/server/trpc/routers/expense";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
+import { ExpenseDetail } from "./expense-detail";
 import { ExpenseForm, type ExpenseFormValues } from "./expense-form";
 import { ExpenseTable } from "./expense-table";
 
@@ -87,6 +88,8 @@ function ExpensesList() {
   const [status, setStatus] = useState<ShownStatus | "">("");
   const [q, setQ] = useState(params.get("q") ?? "");
   const [editing, setEditing] = useState<ExpenseDTO | "new" | null>(params.get("new") ? "new" : null);
+  // By id, so the panel shows the fresh row after "mark as paid".
+  const [viewing, setViewing] = useState<string | null>(null);
 
   const input = useMemo(
     () => ({
@@ -148,6 +151,7 @@ function ExpensesList() {
 
   const s = summary.data;
   const items = list.data ?? [];
+  const viewed = viewing ? (items.find((e) => e.id === viewing) ?? null) : null;
   const limitReached = !!s?.usage.limit && s.usage.added >= s.usage.limit;
   const filtered = !!(category || status || supplierId || departmentId || q.trim()) || period !== "3m";
   const supplierLabel = supplierId ? (items.find((e) => e.supplierId === supplierId)?.supplierName ?? "…") : null;
@@ -344,12 +348,22 @@ function ExpensesList() {
             canEdit={canEdit}
             canEditRow={(e) => canEditExpense(e.createdById)}
             canDelete={canDelete}
+            onOpen={(e) => setViewing(e.id)}
             onEdit={setEditing}
             onMarkPaid={(e) => markPaid.mutate({ id: e.id })}
             onDelete={(e) => remove.mutate({ id: e.id })}
           />
         </div>
       )}
+
+      <ExpenseDetail
+        expense={viewed}
+        canEdit={!!viewed && canEdit && canEditExpense(viewed.createdById)}
+        onClose={() => setViewing(null)}
+        onEdit={(e) => (setViewing(null), setEditing(e))}
+        onMarkPaid={(e) => markPaid.mutate({ id: e.id })}
+        busy={markPaid.isPending}
+      />
 
       <Sheet open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">

@@ -134,7 +134,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </Link>
       )}
 
-      <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} currency={o.currency} savings={o.savings} />
+      <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} currency={o.currency} savings={o.savings} idleSeats={o.idleSeats} />
 
       {/* The summary line of a statement: four figures, each a way into its page. */}
       <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
