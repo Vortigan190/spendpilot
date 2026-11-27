@@ -25,6 +25,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-forecast: var(--forecast);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -80,6 +81,8 @@
   --chart-3: #f59e0b;
   --chart-4: #ec4899;
   --chart-5: #0ea5e9;
+  /* Forecast colour from the spec's design system. */
+  --forecast: #8b5cf6;
   --radius: 0.625rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #111827;
@@ -118,6 +121,7 @@
   --chart-3: #fbbf24;
   --chart-4: #f472b6;
   --chart-5: #38bdf8;
+  --forecast: #a78bfa;
   --sidebar: #1e293b;
   --sidebar-foreground: #f1f5f9;
   --sidebar-primary: #818cf8;

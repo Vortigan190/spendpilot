@@ -50,7 +50,9 @@
     "assistant": "Assistente",
     "assistantShort": "Assistente",
     "contracts": "Contratti e preventivi",
-    "contractsShort": "Contratti"
+    "contractsShort": "Contratti",
+    "forecast": "Previsioni",
+    "forecastShort": "Previsioni"
   },
   "header": {
     "plan": "Piano {plan}",
@@ -531,7 +533,9 @@
     "priceHikes": "Il controllo degli aumenti di prezzo",
     "reports": "Il report mensile",
     "api": "L'accesso API",
-    "slack": "Il collegamento con Slack"
+    "slack": "Il collegamento con Slack",
+    "forecast": "La previsione delle spese",
+    "auditLog": "Il registro attività"
   },
   "plans": {
     "onStarterAndPro": "{feature} è sui piani Starter e Pro.",
@@ -952,7 +956,9 @@
     "quoteNotFound": "Preventivo non trovato.",
     "quoteDecided": "Su questo preventivo si è già deciso.",
     "quoteNotYours": "Puoi modificare solo i preventivi che hai inserito tu. Per gli altri chiedi a un manager.",
-    "filesPro": "Allegare i file è nel piano Pro."
+    "filesPro": "Allegare i file è nel piano Pro.",
+    "up_forecast": "La previsione delle spese è {plans}.",
+    "up_auditLog": "Il registro attività è {plans}."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1692,6 +1698,60 @@
       "organization_created": "ha creato lo spazio di lavoro",
       "billing_plan_changed": "ha cambiato il piano da {from} a {to}",
       "alert_dismissed": "ha chiuso un avviso"
-    }
+    },
+    "pitch": "Vedi chi ha cambiato cosa e quando, ed esportalo per il commercialista.",
+    "planDays": "Il tuo piano mostra gli ultimi {days} giorni.",
+    "planDaysUpgrade": "Il tuo piano mostra gli ultimi {days} giorni. Le voci più vecchie restano salvate e compaiono con il piano Pro."
+  },
+  "forecast": {
+    "title": "Previsioni",
+    "subtitle": "Quanto costeranno i prossimi mesi: i pagamenti già in calendario più la spesa ordinaria di un mese tipico.",
+    "pitch": "Vedi rinnovi, rate dei contratti e spese pianificate dei prossimi mesi, e se i budget reggeranno.",
+    "horizon": "Mesi in avanti",
+    "horizonOption": "{count} mesi",
+    "thisMonth": "Questo mese",
+    "spentSoFar": "Speso finora",
+    "stillToCome": "Ancora in calendario",
+    "estimated": "Spesa ordinaria ancora attesa",
+    "expectedTotal": "Previsto a fine mese",
+    "ahead": "Prossimi {count} mesi",
+    "aheadScheduled": "{amount} in calendario",
+    "aheadEstimate": "{amount} stimati",
+    "typicalMedian": "Un mese tipico: {amount} di spese ordinarie, la mediana degli ultimi {count} mesi.",
+    "typicalAverage": "Un mese tipico: {amount} di spese ordinarie, la media {count, plural, one {dell'ultimo mese} other {degli ultimi # mesi}}.",
+    "noTypical": "Non c'è ancora abbastanza storico per stimare la spesa ordinaria: la previsione mostra solo ciò che è in calendario.",
+    "chartTitle": "Uscite mese per mese",
+    "chartAria": "Grafico a barre delle uscite su {count} mesi, passate e previste",
+    "series_subscriptions": "Abbonamenti",
+    "series_contracts": "Contratti",
+    "series_expenses": "Spese",
+    "series_estimate": "Stima",
+    "forecastZone": "Previsione",
+    "colMonth": "Mese",
+    "colScheduled": "In calendario",
+    "colEstimate": "Stima",
+    "colTotal": "Totale",
+    "upcomingTitle": "Pagamenti più grossi nei prossimi 90 giorni",
+    "upcomingEmpty": "Niente in calendario nei prossimi 90 giorni.",
+    "kind_subscription": "Rinnovo abbonamento",
+    "kind_contract": "Rata del contratto",
+    "kind_expense": "Spesa pianificata",
+    "budgetsTitle": "Budget a fine periodo",
+    "budgetsEmpty": "Ancora nessun budget.",
+    "budgetsCreate": "Crea un budget",
+    "budgetLine": "Previsti {projected} su {amount} entro il giorno {date}",
+    "budgetDetail": "Speso {spent} · impegnato {committed} · spesa ordinaria attesa {estimate}",
+    "level_ok": "In linea",
+    "level_warning": "Vicino al limite",
+    "level_over": "Sforerà di {amount}",
+    "otherCurrencies": "{count, plural, one {# voce} other {# voci}} in altre valute {count, plural, one {esclusa} other {escluse}}: gli importi non vengono mai convertiti.",
+    "howTitle": "Come viene calcolata",
+    "how1": "Abbonamenti alle date di rinnovo, contratti alle scadenze delle rate fino alla loro fine, spese già inserite con una data futura.",
+    "how2": "Più la spesa ordinaria: quanto è costato di recente un mese tipico (la mediana, così un mese eccezionale non falsa il dato), meno quanto è già inserito per quel mese.",
+    "how3": "La rata di un contratto non viene contata nel mese in cui c'è già una spesa dello stesso fornitore.",
+    "how4": "Gli abbonamenti pesano nel mese in cui si pagano: un rinnovo annuale conta tutto nel suo mese. Il cruscotto invece ne mostra la media mensile, per questo i due numeri sono diversi.",
+    "loadError": "Non è stato possibile caricare la previsione.",
+    "empty": "Ancora niente da prevedere",
+    "emptyBody": "Aggiungi abbonamenti, contratti o spese e qui compariranno i prossimi mesi."
   }
 }

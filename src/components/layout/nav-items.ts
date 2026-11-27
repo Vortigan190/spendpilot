@@ -13,6 +13,7 @@ import {
   ScanSearch,
   Settings,
   Sparkles,
+  TrendingUp,
   Users,
 } from "lucide-react";
 
@@ -33,6 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/expenses", key: "expenses", icon: Receipt, mobile: true },
   { href: "/suppliers", key: "suppliers", icon: Building2 },
   { href: "/budgets", key: "budgets", icon: Gauge },
+  { href: "/forecast", key: "forecast", icon: TrendingUp },
   { href: "/contracts", key: "contracts", icon: FileSignature },
   { href: "/assistant", key: "assistant", icon: Sparkles },
   { href: "/scanner", key: "scanner", icon: ScanSearch, mobile: true },

@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Download, History, Lock } from "lucide-react";
 import { toast } from "sonner";
+import { UpgradePrompt } from "@/components/billing/upgrade-prompt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
 import { useFormat } from "@/i18n/use-format";
 import { AUDIT_AREAS, EXPORT_MAX, toCsv, type AuditArea } from "@/lib/audit";
+import { PLAN_LIMITS } from "@/lib/plans";
 import { useTRPC } from "@/trpc/client";
 import { useAuditText, type AuditEntry } from "./use-audit-text";
 
@@ -44,7 +46,8 @@ export function AuditView() {
   const f = useFormat();
   const text = useAuditText();
   const queryClient = useQueryClient();
-  const { org, isAdmin, members } = useOrganization();
+  const { org, plan, isAdmin, members, can } = useOrganization();
+  const allowed = isAdmin && can("auditLog");
   const [actor, setActor] = useState("");
   const [area, setArea] = useState<AuditArea | "">("");
   const [from, setFrom] = useState("");
@@ -64,7 +67,7 @@ export function AuditView() {
   const filtered = Object.keys(filters).length > 0;
 
   const list = useInfiniteQuery(
-    trpc.audit.list.infiniteQueryOptions(filters, { enabled: isAdmin, getNextPageParam: (last) => last.nextCursor }),
+    trpc.audit.list.infiniteQueryOptions(filters, { enabled: allowed, getNextPageParam: (last) => last.nextCursor }),
   );
   const entries = useMemo(() => list.data?.pages.flatMap((p) => p.entries) ?? [], [list.data]);
   const days = useMemo(() => {
@@ -131,10 +134,20 @@ export function AuditView() {
       </div>
     );
   }
+  if (!allowed) {
+    return (
+      <div className="max-w-3xl space-y-6">
+        {header}
+        <UpgradePrompt feature="auditLog" pitch={t("pitch")} />
+      </div>
+    );
+  }
+  const reach = plan ? PLAN_LIMITS[plan].auditLogDays : 0;
 
   return (
     <div className="max-w-3xl space-y-6">
       {header}
+      {reach > 0 && <p className="-mt-3 text-xs text-muted-foreground">{t(plan === "STARTER" ? "planDaysUpgrade" : "planDays", { days: reach })}</p>}
 
       <div className="flex flex-wrap items-end gap-2">
         <NativeSelect aria-label={t("filterPerson")} value={actor} onChange={(e) => setActor(e.target.value)} className="w-auto max-w-full">

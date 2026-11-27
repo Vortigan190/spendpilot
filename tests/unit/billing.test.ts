@@ -36,8 +36,16 @@ describe("plans", () => {
       suppliers: 25,
       budgets: 3,
       aiQuestionsPerMonth: 20,
+      auditLogDays: 0,
     });
     expect(PLAN_LIMITS.ULTRA.users).toBe(Infinity);
+  });
+
+  it("keeps the forecast and the activity log for Starter and up, as the spec's plan table says", () => {
+    expect(hasFeature("SOLO", "forecast")).toBe(false);
+    expect(hasFeature("STARTER", "forecast")).toBe(true);
+    expect(hasFeature("PRO", "auditLog")).toBe(true);
+    expect([PLAN_LIMITS.SOLO.auditLogDays, PLAN_LIMITS.STARTER.auditLogDays, PLAN_LIMITS.PRO.auditLogDays]).toEqual([0, 90, 365]);
     expect(PLAN_LIMITS.FREE.subscriptions).toBe(0);
   });
 

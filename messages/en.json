@@ -50,7 +50,9 @@
     "assistant": "Assistant",
     "assistantShort": "Assistant",
     "contracts": "Contracts & quotes",
-    "contractsShort": "Contracts"
+    "contractsShort": "Contracts",
+    "forecast": "Forecast",
+    "forecastShort": "Forecast"
   },
   "header": {
     "plan": "{plan} plan",
@@ -531,7 +533,9 @@
     "priceHikes": "Price hike detection",
     "reports": "Monthly reporting",
     "api": "API access",
-    "slack": "The Slack integration"
+    "slack": "The Slack integration",
+    "forecast": "The spending forecast",
+    "auditLog": "The activity log"
   },
   "plans": {
     "onStarterAndPro": "{feature} is on the Starter and Pro plans.",
@@ -952,7 +956,9 @@
     "quoteNotFound": "Quote not found.",
     "quoteDecided": "This quote has already been decided.",
     "quoteNotYours": "You can change only the quotes you added. Ask a manager for the others.",
-    "filesPro": "Attaching files is on the Pro plan."
+    "filesPro": "Attaching files is on the Pro plan.",
+    "up_forecast": "The spending forecast is {plans}.",
+    "up_auditLog": "The activity log is {plans}."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1692,6 +1698,60 @@
       "organization_created": "created the workspace",
       "billing_plan_changed": "changed the plan from {from} to {to}",
       "alert_dismissed": "dismissed an alert"
-    }
+    },
+    "pitch": "See who changed what and when, and export it for your accountant.",
+    "planDays": "Your plan shows the last {days} days.",
+    "planDaysUpgrade": "Your plan shows the last {days} days. Older entries are kept and show up on the Pro plan."
+  },
+  "forecast": {
+    "title": "Forecast",
+    "subtitle": "What the coming months will cost: payments already scheduled, plus the everyday spending of a usual month.",
+    "pitch": "See the renewals, contract payments and planned expenses of the coming months, and whether your budgets will hold.",
+    "horizon": "Months ahead",
+    "horizonOption": "{count} months",
+    "thisMonth": "This month",
+    "spentSoFar": "Spent so far",
+    "stillToCome": "Still scheduled",
+    "estimated": "Everyday spending still expected",
+    "expectedTotal": "Expected by the end of the month",
+    "ahead": "Next {count} months",
+    "aheadScheduled": "{amount} scheduled",
+    "aheadEstimate": "{amount} estimated",
+    "typicalMedian": "A usual month: {amount} of everyday expenses, the median of the last {count} months.",
+    "typicalAverage": "A usual month: {amount} of everyday expenses, the average of the last {count, plural, one {month} other {# months}}.",
+    "noTypical": "Not enough history yet to estimate everyday spending: the forecast shows only what is scheduled.",
+    "chartTitle": "Money out, month by month",
+    "chartAria": "Bar chart of spending over {count} months, past and forecast",
+    "series_subscriptions": "Subscriptions",
+    "series_contracts": "Contracts",
+    "series_expenses": "Expenses",
+    "series_estimate": "Estimate",
+    "forecastZone": "Forecast",
+    "colMonth": "Month",
+    "colScheduled": "Scheduled",
+    "colEstimate": "Estimate",
+    "colTotal": "Total",
+    "upcomingTitle": "Biggest payments in the next 90 days",
+    "upcomingEmpty": "Nothing scheduled in the next 90 days.",
+    "kind_subscription": "Subscription renewal",
+    "kind_contract": "Contract payment",
+    "kind_expense": "Planned expense",
+    "budgetsTitle": "Budgets at the end of the period",
+    "budgetsEmpty": "No budgets yet.",
+    "budgetsCreate": "Create a budget",
+    "budgetLine": "Expected {projected} of {amount} by {date}",
+    "budgetDetail": "Spent {spent} · committed {committed} · everyday spending expected {estimate}",
+    "level_ok": "On track",
+    "level_warning": "Close to the limit",
+    "level_over": "Over by {amount}",
+    "otherCurrencies": "{count, plural, one {# item} other {# items}} in other currencies left out: amounts are never converted.",
+    "howTitle": "How it's worked out",
+    "how1": "Subscriptions on their renewal dates, contracts on their payment dates until they end, and expenses already entered with a future date.",
+    "how2": "Plus everyday spending: what a usual month cost lately (the median, so one exceptional month doesn't skew it), minus what is already entered for that month.",
+    "how3": "A contract payment isn't counted in a month that already has an expense from the same supplier.",
+    "how4": "Subscriptions count in the month they are paid: a yearly renewal weighs entirely on its month. The dashboard shows their monthly average instead, which is why the two numbers differ.",
+    "loadError": "The forecast could not be loaded.",
+    "empty": "Nothing to forecast yet",
+    "emptyBody": "Add subscriptions, contracts or expenses and the coming months will show up here."
   }
 }

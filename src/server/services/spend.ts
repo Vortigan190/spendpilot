@@ -25,7 +25,7 @@ export function round2(n: number): number {
 const NEVER_COUNTED: SubscriptionStatus[] = ["PAUSED", "PENDING_REVIEW"];
 
 /** Does this subscription count toward spend at `at` (end of a period)? */
-export function isCountedAt(item: SpendItem, at: Date): boolean {
+export function isCountedAt(item: Pick<SpendItem, "status" | "createdAt" | "archivedAt" | "cancelledAt">, at: Date): boolean {
   if (NEVER_COUNTED.includes(item.status)) return false;
   if (item.createdAt > at) return false;
   if (item.archivedAt && item.archivedAt <= at) return false;
