@@ -47,6 +47,8 @@ model Organization {
   budgets          Budget[]
   expenseImports   ExpenseImport[]
   aiUsage          AiUsage[]
+  contracts        Contract[]
+  quotes           Quote[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -75,6 +77,7 @@ model Member {
   ownedSubscriptions SaasSubscription[] @relation("SubscriptionOwner")
   auditLogs          AuditLog[]
   invitationsSent    Invitation[]
+  contractsOwned     Contract[]         @relation("ContractOwner")
   expensesCreated    Expense[]          @relation("ExpenseCreator")
 
   @@unique([clerkUserId, organizationId])
@@ -342,6 +345,8 @@ enum AlertType {
   MONTHLY_REPORT
   BUDGET_WARNING
   BUDGET_EXCEEDED
+  CONTRACT_NOTICE
+  CONTRACT_ENDING
 }
 
 enum AlertSeverity {
@@ -440,6 +445,7 @@ model Expense {
   supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   import       ExpenseImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
+  fromQuotes   Quote[]
 
   @@index([organizationId, expenseDate])
   @@index([importId])
@@ -515,6 +521,8 @@ model Supplier {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   expenses     Expense[]
+  contracts    Contract[]
+  quotes       Quote[]
 
   @@unique([organizationId, name])
   @@index([organizationId, vatNumber])
@@ -530,6 +538,8 @@ model Department {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   expenses     Expense[]
   budgets      Budget[]
+  contracts    Contract[]
+  quotes       Quote[]
 
   @@unique([organizationId, name])
 }
@@ -620,4 +630,106 @@ model AiUsage {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, createdAt])
+}
+
+// A commitment with a supplier: what it costs, how long it runs, whether it
+// renews by itself and how much notice cancelling needs. The current term, the
+// notice deadline and the state are worked out, never stored
+// (src/server/contracts/rules.ts).
+model Contract {
+  id             String          @id @default(cuid())
+  organizationId String
+  title          String
+  supplierId     String?
+  departmentId   String?
+  /// Who looks after it (gets asked about renewals).
+  ownerId        String?
+  reference      String?
+  category       ExpenseCategory @default(SERVICES)
+  /// Per billing period; null when the contract has no fixed price.
+  amount         Decimal?        @db.Decimal(12, 2)
+  currency       String          @default("EUR")
+  billing        ContractBilling @default(MONTHLY)
+  startDate      DateTime        @db.Date
+  /// End of the first term; null = open-ended.
+  endDate        DateTime?       @db.Date
+  autoRenew      Boolean         @default(false)
+  /// Length of each renewal.
+  renewalMonths  Int             @default(12)
+  /// Days before the end of a term by which notice must be given.
+  noticeDays     Int             @default(0)
+  /// Notice given: it won't renew and ends with its current term.
+  cancelledAt    DateTime?
+  notes          String?
+  // The signed contract, kept like invoice files ("blob:<pathname>" or "db:").
+  fileName       String?
+  fileUrl        String?
+  fileData       Bytes?
+  fileSize       Int?
+  mimeType       String?
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  owner        Member?      @relation("ContractOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+}
+
+enum ContractBilling {
+  ONE_OFF
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+// A price offer from a supplier, waiting for a decision. Quotes for the same
+// need share a `request` label and are compared side by side; approving one
+// can create the planned expense and turns the others down.
+model Quote {
+  id             String          @id @default(cuid())
+  organizationId String
+  title          String
+  /// Groups quotes for the same need ("Brochure fiera").
+  request        String?
+  supplierId     String?
+  departmentId   String?
+  category       ExpenseCategory @default(OTHER)
+  /// VAT included.
+  amount         Decimal         @db.Decimal(12, 2)
+  currency       String          @default("EUR")
+  quoteDate      DateTime        @db.Date
+  validUntil     DateTime?       @db.Date
+  /// Expired is worked out: pending past validUntil.
+  status         QuoteStatus     @default(PENDING)
+  decidedById    String?
+  decidedAt      DateTime?
+  decisionNote   String?
+  /// The planned expense created when it was approved.
+  expenseId      String?
+  notes          String?
+  fileName       String?
+  fileUrl        String?
+  fileData       Bytes?
+  fileSize       Int?
+  mimeType       String?
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  expense      Expense?     @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+}
+
+enum QuoteStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }

@@ -3,11 +3,13 @@ import { alertRouter } from "./routers/alert";
 import { assistantRouter } from "./routers/assistant";
 import { billingRouter } from "./routers/billing";
 import { budgetRouter } from "./routers/budget";
+import { contractRouter } from "./routers/contract";
 import { departmentRouter } from "./routers/department";
 import { expenseRouter } from "./routers/expense";
 import { expenseImportRouter } from "./routers/expense-import";
 import { invoiceRouter } from "./routers/invoice";
 import { organizationRouter } from "./routers/organization";
+import { quoteRouter } from "./routers/quote";
 import { scannerRouter } from "./routers/scanner";
 import { statementRouter } from "./routers/statement";
 import { subscriptionRouter } from "./routers/subscription";
@@ -19,11 +21,13 @@ export const appRouter = router({
   assistant: assistantRouter,
   billing: billingRouter,
   budget: budgetRouter,
+  contract: contractRouter,
   department: departmentRouter,
   expense: expenseRouter,
   expenseImport: expenseImportRouter,
   invoice: invoiceRouter,
   organization: organizationRouter,
+  quote: quoteRouter,
   scanner: scannerRouter,
   statement: statementRouter,
   subscription: subscriptionRouter,

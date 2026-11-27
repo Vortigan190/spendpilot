@@ -21,6 +21,8 @@ export const EMAIL_TYPES = [
   "PRICE_INCREASE",
   "BUDGET_WARNING",
   "BUDGET_EXCEEDED",
+  "CONTRACT_NOTICE",
+  "CONTRACT_ENDING",
 ] as const;
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);

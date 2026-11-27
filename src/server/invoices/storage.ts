@@ -26,9 +26,11 @@ export async function saveFile(
   fileName: string,
   bytes: Uint8Array,
   contentType: string,
+  /** Blob folder: invoices, contracts, quotes. */
+  folder: "invoices" | "contracts" | "quotes" = "invoices",
 ): Promise<StoredFile> {
   if (blobConfigured()) {
-    const blob = await put(`invoices/${orgId}/${fileName}`, Buffer.from(bytes), {
+    const blob = await put(`${folder}/${orgId}/${fileName}`, Buffer.from(bytes), {
       access: "private",
       contentType,
       addRandomSuffix: true,

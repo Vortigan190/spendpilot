@@ -19,7 +19,7 @@ describe("alertText", () => {
 
   it("writes the alert in Italian, with Italian amounts and dates", () => {
     const { title, message } = alertText("it", renewal);
-    expect(title).toBe("Ultima occasione: Slack si rinnova il 30 nov");
+    expect(title).toBe("Ultima occasione: Slack si rinnova il giorno 30 nov");
     expect(message).toContain("125,00");
     expect(message).toContain("nessuno l'ha controllato");
   });

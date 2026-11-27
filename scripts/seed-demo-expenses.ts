@@ -15,6 +15,9 @@ async function main() {
   if (process.argv.includes("--reset")) {
     // Demo only: start the expenses part over (suppliers, departments, budgets too).
     await db.budget.deleteMany({ where: { organizationId: org.id } });
+    await db.quote.deleteMany({ where: { organizationId: org.id } });
+    await db.contract.deleteMany({ where: { organizationId: org.id } });
+    await db.alert.deleteMany({ where: { organizationId: org.id, type: { in: ["CONTRACT_NOTICE", "CONTRACT_ENDING"] } } });
     await db.alert.deleteMany({ where: { organizationId: org.id, type: { in: ["BUDGET_WARNING", "BUDGET_EXCEEDED"] } } });
     await db.expense.deleteMany({ where: { organizationId: org.id } });
     await db.expenseImport.deleteMany({ where: { organizationId: org.id } });

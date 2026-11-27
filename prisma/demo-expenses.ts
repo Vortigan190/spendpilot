@@ -1,6 +1,6 @@
 // Demo expenses for Acme Corp: a realistic mix of rent, bills, travel and
 // invoices over the last three months, some still to pay and one overdue.
-// Creates their suppliers, three departments and three budgets too.
+// Creates their suppliers, three departments, three budgets, three contracts and four quotes too.
 // Used by seed.ts, and by scripts/seed-demo-expenses.ts for an existing demo DB.
 import type { PrismaClient } from "../src/generated/prisma/client";
 
@@ -118,5 +118,63 @@ export async function seedDemoExpenses(db: PrismaClient, organizationId: string,
       },
     ],
   });
+  await seedContractsAndQuotes(db, organizationId, supplierId);
   return DEMO.length;
+}
+
+/** Three contracts and four quotes, picked to show each state on the page. */
+async function seedContractsAndQuotes(db: PrismaClient, organizationId: string, supplierId: Map<string, string>) {
+  const supplier = async (name: string) => {
+    if (!supplierId.has(name)) {
+      const s = await db.supplier.create({ data: { organizationId, name }, select: { id: true } });
+      supplierId.set(name, s.id);
+    }
+    return supplierId.get(name)!;
+  };
+  const contracts = [
+    // Renews by itself; the notice deadline already passed this year.
+    { title: "Affitto ufficio", supplier: "Immobiliare Navigli", category: "RENT", amount: 2400, billing: "MONTHLY", start: -1060, end: 34, autoRenew: true, renewalMonths: 12, noticeDays: 180, reference: "LOC-2024-03" },
+    // Renews by itself, decision due within 30 days.
+    { title: "Fibra e centralino", supplier: "Fastweb", category: "UTILITIES", amount: 59.9, billing: "MONTHLY", start: -320, end: 45, autoRenew: true, renewalMonths: 12, noticeDays: 30 },
+    // Ends soon and won't renew.
+    { title: "Consulenza fiscale annuale", supplier: "Studio Bianchi", category: "SERVICES", amount: 4800, billing: "YEARLY", start: -345, end: 20, autoRenew: false, renewalMonths: 12, noticeDays: 0 },
+  ] as const;
+  for (const c of contracts) {
+    await db.contract.create({
+      data: {
+        organizationId,
+        title: c.title,
+        supplierId: await supplier(c.supplier),
+        category: c.category,
+        amount: c.amount,
+        billing: c.billing,
+        startDate: asDay(c.start),
+        endDate: asDay(c.end),
+        autoRenew: c.autoRenew,
+        renewalMonths: c.renewalMonths,
+        noticeDays: c.noticeDays,
+        reference: "reference" in c ? c.reference : null,
+      },
+    });
+  }
+  const quotes = [
+    { title: "2000 brochure per la fiera", request: "Brochure fiera", supplier: "Tipografia Rossi", amount: 620, quoteDate: -9, validUntil: 21, category: "MARKETING" },
+    { title: "2000 brochure per la fiera", request: "Brochure fiera", supplier: "Tipografia Bianchi", amount: 540, quoteDate: -7, validUntil: 23, category: "MARKETING" },
+    { title: "2000 brochure per la fiera", request: "Brochure fiera", supplier: "Stampa Veloce", amount: 495, quoteDate: -30, validUntil: -3, category: "MARKETING" },
+    { title: "Notebook per il nuovo assunto", request: null, supplier: "Amazon Business", amount: 1249, quoteDate: -2, validUntil: 12, category: "EQUIPMENT" },
+  ] as const;
+  for (const q of quotes) {
+    await db.quote.create({
+      data: {
+        organizationId,
+        title: q.title,
+        request: q.request,
+        supplierId: await supplier(q.supplier),
+        category: q.category,
+        amount: q.amount,
+        quoteDate: asDay(q.quoteDate),
+        validUntil: asDay(q.validUntil),
+      },
+    });
+  }
 }
