@@ -355,6 +355,8 @@ model Invoice {
   currency       String?
   extractedText  String?
   source         String    @default("upload")
+  /// SHA-256 of the file: the same file uploaded twice is refused.
+  fileHash       String?
   createdAt      DateTime  @default(now())
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -362,6 +364,7 @@ model Invoice {
 
   @@index([organizationId])
   @@index([subscriptionId])
+  @@index([organizationId, fileHash])
 }
 
 // ============================================
@@ -515,6 +518,8 @@ model Expense {
   updatedAt      DateTime             @updatedAt
   /// Deleted expenses stay for the audit trail and can be restored.
   deletedAt      DateTime?
+  /// Someone checked it against a look-alike and said it isn't a duplicate.
+  duplicateOk    Boolean              @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdBy    Member?      @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)

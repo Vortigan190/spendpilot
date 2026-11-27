@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { hasFeature, needsPlan } from "@/lib/plans";
 import { canEdit } from "@/server/auth/permissions";
@@ -44,6 +45,14 @@ export async function POST(request: Request) {
   const type = sniffInvoiceType(bytes);
   if (!type) return fail(415, await serverMsg("invoiceType"));
 
+  // The very same file again: refuse it and say where the first one is.
+  const fileHash = createHash("sha256").update(bytes).digest("hex");
+  const same = await db.invoice.findFirst({
+    where: { organizationId: member.organizationId, fileHash },
+    select: { fileName: true, createdAt: true },
+  });
+  if (same) return fail(409, await serverMsg("invoiceAlreadyUploaded", { name: same.fileName, date: same.createdAt.toISOString().slice(0, 10) }));
+
   // A subscription picked in the form must belong to this workspace.
   const requested = form.get("subscriptionId");
   const subscriptions = await db.saasSubscription.findMany({
@@ -81,14 +90,32 @@ export async function POST(request: Request) {
       currency: extracted?.currency ?? null,
       extractedText: extracted?.vendor ?? null,
       source: "upload",
+      fileHash,
     },
     select: { id: true, subscriptionId: true, fileName: true },
   });
+  // A different file with the same supplier, date and total: probably the same invoice (a scan and the PDF).
+  const lookAlike =
+    extracted?.amount != null && extracted.invoiceDate
+      ? await db.invoice.findFirst({
+          where: {
+            organizationId: member.organizationId,
+            id: { not: invoice.id },
+            amount: extracted.amount,
+            invoiceDate: extracted.invoiceDate,
+            ...(extracted.vendor && { extractedText: extracted.vendor }),
+          },
+          select: { fileName: true },
+        })
+      : null;
   await audit(member.organizationId, member.id, "invoice.uploaded", "invoice", invoice.id, {
     fileName,
     read: !!extracted,
     linked: !!subscriptionId,
   });
 
-  return NextResponse.json({ ...invoice, read: !!extracted, vendor: extracted?.vendor ?? null }, { status: 201 });
+  return NextResponse.json(
+    { ...invoice, read: !!extracted, vendor: extracted?.vendor ?? null, lookAlike: lookAlike?.fileName ?? null },
+    { status: 201 },
+  );
 }

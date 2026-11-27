@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Download, FileText, Mail, RefreshCw } from "lucide-react";
+import { Download, FileText, FolderArchive, Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { UpgradePrompt } from "@/components/billing/upgrade-prompt";
 import { Button } from "@/components/ui/button";
@@ -36,10 +36,10 @@ export function ReportsView() {
   const monthName = (key: string) => new Intl.DateTimeFormat(f.locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-15T12:00:00Z`));
 
   // Fetched rather than linked, so the list can show it was made once it's done.
-  async function download(period: string) {
-    setBusy(period);
+  async function download(period: string, kind: "pdf" | "zip" = "pdf") {
+    setBusy(kind === "zip" ? `zip:${period}` : period);
     try {
-      const res = await fetch(`/api/reports/${period}`);
+      const res = await fetch(kind === "zip" ? `/api/accountant/${period}` : `/api/reports/${period}`);
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
         return void toast.error(body?.error ?? t("loadError"));
@@ -47,7 +47,7 @@ export function ReportsView() {
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
       a.href = url;
-      a.download = fileNameOf(res, `spendpilot-${period}.pdf`);
+      a.download = fileNameOf(res, `spendpilot-${period}.${kind}`);
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       refreshList();
@@ -125,6 +125,16 @@ export function ReportsView() {
                 )}
                 <Button variant="outline" size="sm" disabled={busy === r.period} onClick={() => download(r.period)}>
                   <Download /> {t("download")}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busy === `zip:${r.period}`}
+                  onClick={() => download(r.period, "zip")}
+                  aria-label={`${t("accountantZip")} · ${monthName(r.period)}`}
+                >
+                  <FolderArchive /> <span className="hidden sm:inline">{t("accountantZip")}</span>
+                  <span className="sm:hidden">ZIP</span>
                 </Button>
               </div>
             </li>

@@ -495,7 +495,8 @@
     "onSubscriptionPro": "Keep this subscription's invoices here on the Pro plan.",
     "seePro": "See Pro",
     "none": "No invoices yet.",
-    "openOne": "Open {name}"
+    "openOne": "Open {name}",
+    "lookAlike": "{name} has the same supplier, date and total as {other}: it may be the same invoice."
   },
   "team": {
     "title": "Team",
@@ -1099,7 +1100,8 @@
     "requestOwn": "Someone else has to decide your own request.",
     "requestNotYours": "Only whoever made the request, or an admin, can withdraw it.",
     "requestNotApproved": "Only an approved request can be marked as bought.",
-    "handoverSelf": "Pick someone other than the person leaving."
+    "handoverSelf": "Pick someone other than the person leaving.",
+    "invoiceAlreadyUploaded": "This file was already uploaded on {date} ({name})."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1242,7 +1244,13 @@
     "manageDepartments": "Manage departments",
     "periodQuarter": "This quarter",
     "importCsv": "Import CSV",
-    "editorNote": "You can change the expenses you added; a manager changes the others."
+    "editorNote": "You can change the expenses you added; a manager changes the others.",
+    "lookAlike": "Saved, but it looks like “{name}” from {date}. Check it isn't the same expense twice.",
+    "lookAlikeOpen": "Open it",
+    "dupsTitle": "{count, plural, =1 {1 possible duplicate} other {# possible duplicates}}",
+    "dupsIntro": "Same amount within a few days from the same supplier, or the same invoice number. Delete the extra one, or say it isn't a duplicate.",
+    "notDuplicate": "Not a duplicate",
+    "notDuplicateDone": "Marked as not a duplicate."
   },
   "expenseCategory": {
     "RENT": "Rent",
@@ -1856,7 +1864,9 @@
       "request_rejected": "declined the request <e>{name}</e>",
       "request_cancelled": "withdrew the request <e>{name}</e>",
       "request_purchased": "marked the request <e>{name}</e> as bought",
-      "member_handover": "handed <e>{name}</e>'s tools and contracts ({count}) to {to}"
+      "member_handover": "handed <e>{name}</e>'s tools and contracts ({count}) to {to}",
+      "expense_duplicate_dismissed": "marked <e>{name}</e> as not a duplicate",
+      "invoice_package_downloaded": "downloaded the accountant's package for <e>{name}</e>"
     },
     "pitch": "See who changed what and when, and export it for your accountant.",
     "planDays": "Your plan shows the last {days} days.",
@@ -1972,7 +1982,8 @@
     "otherCurrencies": "{count, plural, one {# item} other {# items}} in other currencies left out: amounts are never converted.",
     "nothing": "Nothing to report.",
     "footer": "{org} · page {page} of {pages}",
-    "fileName": "report"
+    "fileName": "report",
+    "accountantZip": "Accountant's package"
   },
   "slack": {
     "welcomeTitle": "SpendPilot will post here for {org}",
@@ -2307,5 +2318,36 @@
     "readVendor": "Read as",
     "uploaded": "Uploaded",
     "download": "Download"
+  },
+  "accountant": {
+    "fileExpenses": "expenses",
+    "fileSubscriptions": "software-charges",
+    "fileSummary": "summary-by-category",
+    "fileReadme": "READ-ME",
+    "folderInvoices": "invoices",
+    "fileSuffix": "for-accountant",
+    "colDate": "Date",
+    "colDescription": "Description",
+    "colSupplier": "Supplier",
+    "colVat": "VAT number",
+    "colInvoice": "Invoice number",
+    "colCategory": "Category",
+    "colDepartment": "Department",
+    "colAmount": "Amount (VAT incl.)",
+    "colVatAmount": "of which VAT",
+    "colCurrency": "Currency",
+    "colStatus": "Status",
+    "colPaid": "Paid on",
+    "colSubscription": "Subscription",
+    "colCount": "Entries",
+    "statusPlanned": "Planned",
+    "software": "Software subscriptions",
+    "readmeTitle": "{org} — {month}, for the accountant",
+    "readmeExpenses": "expenses.csv: {count, plural, =1 {1 expense} other {# expenses}} dated in the month, with supplier, VAT number, invoice number and VAT.",
+    "readmeSubscriptions": "software-charges.csv: {count, plural, =1 {1 software charge} other {# software charges}} expected in the month.",
+    "readmeInvoices": "invoices/: {count, plural, =0 {no invoice files} =1 {1 invoice file} other {# invoice files}}, named by date.",
+    "readmeSummary": "summary-by-category.csv: totals by category and currency (currencies are never added together).",
+    "readmeMissing": "Files that could not be read from storage: {names}.",
+    "readmeFooter": "Made with SpendPilot on {date}."
   }
 }

@@ -14,6 +14,8 @@ interface UploadResult {
   subscriptionId: string | null;
   read: boolean;
   vendor: string | null;
+  /** Another invoice with the same supplier, date and total. */
+  lookAlike: string | null;
 }
 
 /**
@@ -54,6 +56,7 @@ export function InvoiceUpload({
           toast.error(t("uploadError", { name: file.name, error: data.error ?? "" }));
         } else {
           ok++;
+          if (data.lookAlike) toast.warning(t("lookAlike", { name: file.name, other: data.lookAlike }), { duration: 10_000 });
           if (!subscriptionId && data.read) {
             toast.success(
               data.subscriptionId

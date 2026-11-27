@@ -9,6 +9,7 @@ import { msgIn } from "@/server/lib/server-messages";
 import { audit } from "@/server/services/subscriptions";
 import { resolveSupplier } from "@/server/suppliers/resolve";
 import { syncBudgetAlerts } from "@/server/budgets/status";
+import { duplicateGroups, firstLookAlike, type DupExpense } from "@/server/expenses/duplicates";
 import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 const fields = expenseFields;
@@ -28,6 +29,20 @@ const include = {
 } as const;
 
 type Row = Prisma.ExpenseGetPayload<{ include: typeof include }>;
+
+const dupSelect = {
+  id: true,
+  description: true,
+  supplierId: true,
+  amount: true,
+  currency: true,
+  expenseDate: true,
+  invoiceNumber: true,
+  status: true,
+  duplicateOk: true,
+} as const;
+
+const dupOf = (r: Prisma.ExpenseGetPayload<{ select: typeof dupSelect }>): DupExpense => ({ ...r, amount: Number(r.amount) });
 
 function toDTO(r: Row, now = new Date()) {
   return {
@@ -167,7 +182,33 @@ export const expenseRouter = router({
       currency: row.currency,
     });
     await syncBudgetAlerts(ctx.orgId);
-    return toDTO(row);
+    // Saved either way; the page warns when it looks like one already there.
+    const recent = await ctx.db.expense.findMany({
+      where: { organizationId: ctx.orgId, deletedAt: null, id: { not: row.id }, expenseDate: { gte: new Date(row.expenseDate.getTime() - 60 * 86_400_000) } },
+      select: dupSelect,
+      take: 2000,
+    });
+    const twin = firstLookAlike(dupOf(row), recent.map(dupOf));
+    return { ...toDTO(row), lookAlike: twin ? { id: twin.id, description: twin.description, expenseDate: twin.expenseDate } : null };
+  }),
+
+  /** Look-alike expenses from the last year, grouped, for the page to show and resolve. */
+  duplicates: protectedProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db.expense.findMany({
+      where: { organizationId: ctx.orgId, deletedAt: null, expenseDate: { gte: new Date(Date.now() - 400 * 86_400_000) } },
+      include,
+      orderBy: { expenseDate: "desc" },
+      take: 5000,
+    });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    return duplicateGroups(rows.map(dupOf)).map((g) => g.map((e) => toDTO(byId.get(e.id)!)));
+  }),
+
+  /** "Not a duplicate": the group stops showing until a new look-alike comes in. */
+  markNotDuplicate: editorProcedure.input(z.object({ ids: z.array(z.string().cuid()).min(2).max(50) })).mutation(async ({ ctx, input }) => {
+    const { count } = await ctx.db.expense.updateMany({ where: { organizationId: ctx.orgId, id: { in: input.ids } }, data: { duplicateOk: true } });
+    for (const id of input.ids) await audit(ctx.orgId, ctx.member.id, "expense.duplicate_dismissed", "expense", id, { count: input.ids.length });
+    return { count };
   }),
 
   update: editorProcedure

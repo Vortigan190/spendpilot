@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { FileUp, Plus, Receipt, Search, X } from "lucide-react";
+import { CopyCheck, FileUp, Plus, Receipt, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -110,13 +110,23 @@ function ExpensesList() {
 
   const create = useMutation(
     trpc.expense.create.mutationOptions({
-      onSuccess: () => {
-        toast.success(t("created"));
+      onSuccess: (r) => {
+        if (r.lookAlike) {
+          const twin = r.lookAlike;
+          toast.warning(t("lookAlike", { name: twin.description, date: f.day(twin.expenseDate, true) }), {
+            action: { label: t("lookAlikeOpen"), onClick: () => setViewing(twin.id) },
+            duration: 10_000,
+          });
+        } else toast.success(t("created"));
         setEditing(null);
         refresh();
       },
       onError,
     }),
+  );
+  const dups = useQuery(trpc.expense.duplicates.queryOptions());
+  const notDuplicate = useMutation(
+    trpc.expense.markNotDuplicate.mutationOptions({ onSuccess: () => (toast.success(t("notDuplicateDone")), refresh()), onError }),
   );
   const update = useMutation(
     trpc.expense.update.mutationOptions({
@@ -151,7 +161,7 @@ function ExpensesList() {
 
   const s = summary.data;
   const items = list.data ?? [];
-  const viewed = viewing ? (items.find((e) => e.id === viewing) ?? null) : null;
+  const viewed = viewing ? (items.find((e) => e.id === viewing) ?? dups.data?.flat().find((e) => e.id === viewing) ?? null) : null;
   const limitReached = !!s?.usage.limit && s.usage.added >= s.usage.limit;
   const filtered = !!(category || status || supplierId || departmentId || q.trim()) || period !== "3m";
   const supplierLabel = supplierId ? (items.find((e) => e.supplierId === supplierId)?.supplierName ?? "…") : null;
@@ -340,6 +350,35 @@ function ExpensesList() {
         )
       ) : (
         <div className="space-y-2">
+          {!!dups.data?.length && (
+            <section aria-labelledby="dups-h" className="panel border-warning/40 p-4">
+              <h2 id="dups-h" className="flex items-center gap-2 text-sm font-semibold">
+                <CopyCheck className="size-4 text-warning" aria-hidden /> {t("dupsTitle", { count: dups.data.length })}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("dupsIntro")}</p>
+              <ul className="mt-3 space-y-2">
+                {dups.data.slice(0, 5).map((group) => (
+                  <li key={group.map((e) => e.id).join()} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2 text-sm">
+                    <div className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
+                      {group.map((e) => (
+                        <button key={e.id} type="button" onClick={() => setViewing(e.id)} className="min-w-0 text-left hover:underline">
+                          <span className="font-medium [overflow-wrap:anywhere]">{e.description}</span>{" "}
+                          <span className="num text-xs text-muted-foreground">
+                            {f.day(e.expenseDate)} · {f.money(e.amount, e.currency, { cents: true })}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    {canEdit && (
+                      <Button size="sm" variant="ghost" disabled={notDuplicate.isPending} onClick={() => notDuplicate.mutate({ ids: group.map((e) => e.id) })}>
+                        {t("notDuplicate")}
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <p className="text-xs text-muted-foreground">
             {t("periodTotal", { count: items.length, total: f.money(periodTotal, mainCurrency) })}
           </p>
