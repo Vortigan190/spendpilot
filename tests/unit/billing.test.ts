@@ -29,7 +29,14 @@ describe("plans", () => {
       ["STARTER", 19, 190],
       ["PRO", 29, 290],
     ]);
-    expect(PLAN_LIMITS.SOLO).toEqual({ subscriptions: 5, users: 1, expensesPerMonth: 100, suppliers: 25, budgets: 3 });
+    expect(PLAN_LIMITS.SOLO).toEqual({
+      subscriptions: 5,
+      users: 1,
+      expensesPerMonth: 100,
+      suppliers: 25,
+      budgets: 3,
+      aiQuestionsPerMonth: 20,
+    });
     expect(PLAN_LIMITS.ULTRA.users).toBe(Infinity);
     expect(PLAN_LIMITS.FREE.subscriptions).toBe(0);
   });

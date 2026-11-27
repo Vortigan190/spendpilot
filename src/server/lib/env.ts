@@ -23,6 +23,8 @@ const schema = z.object({
   // Email scanner. Each piece switches on when its variables are present.
   ANTHROPIC_API_KEY: z.string().optional(),
   SCANNER_MODEL: z.string().default("claude-opus-5-5"),
+  /** The assistant's model. */
+  ASSISTANT_MODEL: z.string().default("claude-opus-5-5"),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   GOOGLE_REDIRECT_URI: z.string().default(`${resolveAppUrl(process.env)}/api/scanner/callback`),

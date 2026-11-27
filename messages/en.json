@@ -46,7 +46,9 @@
     "suppliers": "Suppliers",
     "suppliersShort": "Suppliers",
     "budgets": "Budgets",
-    "budgetsShort": "Budgets"
+    "budgetsShort": "Budgets",
+    "assistant": "Assistant",
+    "assistantShort": "Assistant"
   },
   "header": {
     "plan": "{plan} plan",
@@ -928,7 +930,14 @@
     "importLimit": "You're importing {count} expenses, but your plan allows {remaining} more this month. Untick some rows, or upgrade in Settings → Billing.",
     "importSupplierLimit": "This import adds {count} new suppliers, but your plan has room for {remaining}. Archive some suppliers, or upgrade in Settings → Billing.",
     "importNotFound": "Import not found.",
-    "importAlreadyUndone": "This import was already undone."
+    "importAlreadyUndone": "This import was already undone.",
+    "assistantOff": "The assistant isn't switched on: it needs an Anthropic API key on the server.",
+    "assistantLimit": "You've used this month's {limit} questions. Upgrade in Settings → Billing, or wait for next month.",
+    "assistantBadHistory": "This conversation can't continue: start a new one.",
+    "assistantBusy": "The assistant is busy right now: try again in a minute.",
+    "assistantKey": "The assistant's API key isn't working: check ANTHROPIC_API_KEY on the server.",
+    "assistantOffline": "The assistant can't be reached right now: try again.",
+    "assistantFailed": "Something went wrong with the answer: try again."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
@@ -1370,5 +1379,43 @@
     "tplRow1": "2026-11-03,Office rent,Example Properties Ltd,Rent,1200.00,216.39,Paid,,Admin,FT-101,",
     "tplRow2": "2026-11-10,Electricity October,Energy Co,Utilities,180.50,32.55,Unpaid,2026-11-30,Admin,E-2201,",
     "tplFile": "expenses-template.csv"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "subtitle": "Ask about your spending in your own words: it reads your expenses, subscriptions and budgets.",
+    "offTitle": "The assistant isn't switched on yet",
+    "offBody": "It needs an Anthropic API key on the server (ANTHROPIC_API_KEY). Everything else in SpendPilot works without it.",
+    "usage": "{used} of {limit} questions this month",
+    "limitReached": "You've used this month's {limit} questions.",
+    "seePlans": "See plans",
+    "inputLabel": "Your question",
+    "placeholder": "e.g. How much did we spend on travel this quarter?",
+    "send": "Ask",
+    "thinking": "Looking at your data…",
+    "tryAsking": "Try asking",
+    "s1": "How much have we spent this month, and how much is still to pay?",
+    "s2": "Which expenses are overdue?",
+    "s3": "Compare last month with this month by category",
+    "s4": "Which subscriptions cost the most?",
+    "s5": "How are the budgets doing?",
+    "s6": "Anything unusual in the last 90 days?",
+    "you": "You",
+    "name": "Assistant",
+    "sources": "Looked at: {list}",
+    "tool_get_spending_summary": "spending totals",
+    "tool_get_spending_breakdown": "breakdown",
+    "tool_compare_periods": "period comparison",
+    "tool_search_expenses": "expense list",
+    "tool_get_supplier_spending": "suppliers",
+    "tool_get_subscriptions": "subscriptions",
+    "tool_get_upcoming_payments": "payments due",
+    "tool_find_unusual_expenses": "unusual expenses",
+    "tool_get_budget_status": "budgets",
+    "refused": "I can't answer that one. Try asking it another way.",
+    "failed": "I couldn't finish the answer. Try a simpler question.",
+    "newChat": "New conversation",
+    "privacy": "Your questions and the data the assistant reads are sent to Anthropic to write the answer. Conversations aren't saved in SpendPilot.",
+    "check": "Answers come from your data, but check the figures that matter.",
+    "longChat": "This conversation is getting long: start a new one for a different topic."
   }
 }

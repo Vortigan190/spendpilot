@@ -46,6 +46,7 @@ model Organization {
   departments      Department[]
   budgets          Budget[]
   expenseImports   ExpenseImport[]
+  aiUsage          AiUsage[]
 }
 
 // FREE = no paid plan yet (or it lapsed): the app asks to choose one before
@@ -596,4 +597,26 @@ model ExpenseImport {
 
   @@index([organizationId, createdAt])
   @@index([organizationId, fileHash])
+}
+
+// One question to the assistant: who asked, which model answered, the tokens
+// it used. Counts toward the plan's monthly allowance. The conversation itself
+// is not stored.
+model AiUsage {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  memberId           String?
+  model              String
+  inputTokens        Int
+  outputTokens       Int
+  cacheReadTokens    Int      @default(0)
+  cacheWriteTokens   Int      @default(0)
+  toolCalls          Int      @default(0)
+  /// "answered", "refused", "error"
+  outcome            String
+  createdAt          DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }

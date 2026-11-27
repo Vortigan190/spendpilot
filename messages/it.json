@@ -46,7 +46,9 @@
     "suppliers": "Fornitori",
     "suppliersShort": "Fornitori",
     "budgets": "Budget",
-    "budgetsShort": "Budget"
+    "budgetsShort": "Budget",
+    "assistant": "Assistente",
+    "assistantShort": "Assistente"
   },
   "header": {
     "plan": "Piano {plan}",
@@ -928,7 +930,14 @@
     "importLimit": "Stai importando {count} spese, ma questo mese il tuo piano ne consente ancora {remaining}. Togli qualche riga, o cambia piano da Impostazioni → Pagamenti.",
     "importSupplierLimit": "Questa importazione aggiunge {count} fornitori nuovi, ma il tuo piano ha posto per {remaining}. Archivia qualche fornitore, o cambia piano da Impostazioni → Pagamenti.",
     "importNotFound": "Importazione non trovata.",
-    "importAlreadyUndone": "Questa importazione è già stata annullata."
+    "importAlreadyUndone": "Questa importazione è già stata annullata.",
+    "assistantOff": "L'assistente non è attivo: serve una chiave API di Anthropic sul server.",
+    "assistantLimit": "Hai usato le {limit} domande del mese. Cambia piano da Impostazioni → Pagamenti, o aspetta il mese prossimo.",
+    "assistantBadHistory": "Questa conversazione non può continuare: iniziane una nuova.",
+    "assistantBusy": "L'assistente è occupato in questo momento: riprova tra un minuto.",
+    "assistantKey": "La chiave API dell'assistente non funziona: controlla ANTHROPIC_API_KEY sul server.",
+    "assistantOffline": "L'assistente non è raggiungibile in questo momento: riprova.",
+    "assistantFailed": "Qualcosa è andato storto con la risposta: riprova."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1370,5 +1379,43 @@
     "tplRow1": "03/11/2026;Affitto ufficio;Immobiliare Esempio Srl;Affitto;1200,00;216,39;Pagata;;Amministrazione;FT-101;",
     "tplRow2": "10/11/2026;Luce ottobre;Energia Esempio Spa;Utenze;180,50;32,55;Da pagare;30/11/2026;Amministrazione;E-2201;",
     "tplFile": "modello-spese.csv"
+  },
+  "assistant": {
+    "title": "Assistente",
+    "subtitle": "Fai domande sulle spese con parole tue: legge spese, abbonamenti e budget.",
+    "offTitle": "L'assistente non è ancora attivo",
+    "offBody": "Serve una chiave API di Anthropic sul server (ANTHROPIC_API_KEY). Tutto il resto di SpendPilot funziona anche senza.",
+    "usage": "{used} domande su {limit} questo mese",
+    "limitReached": "Hai usato le {limit} domande del mese.",
+    "seePlans": "Vedi i piani",
+    "inputLabel": "La tua domanda",
+    "placeholder": "es. Quanto abbiamo speso in viaggi questo trimestre?",
+    "send": "Chiedi",
+    "thinking": "Sto guardando i tuoi dati…",
+    "tryAsking": "Prova a chiedere",
+    "s1": "Quanto abbiamo speso questo mese, e quanto resta da pagare?",
+    "s2": "Quali spese sono scadute?",
+    "s3": "Confronta il mese scorso con questo per categoria",
+    "s4": "Quali abbonamenti costano di più?",
+    "s5": "Come vanno i budget?",
+    "s6": "C'è qualcosa di strano negli ultimi 90 giorni?",
+    "you": "Tu",
+    "name": "Assistente",
+    "sources": "Ha consultato: {list}",
+    "tool_get_spending_summary": "totali delle spese",
+    "tool_get_spending_breakdown": "ripartizione",
+    "tool_compare_periods": "confronto tra periodi",
+    "tool_search_expenses": "elenco spese",
+    "tool_get_supplier_spending": "fornitori",
+    "tool_get_subscriptions": "abbonamenti",
+    "tool_get_upcoming_payments": "pagamenti in scadenza",
+    "tool_find_unusual_expenses": "spese insolite",
+    "tool_get_budget_status": "budget",
+    "refused": "A questa non posso rispondere. Prova a chiederla in un altro modo.",
+    "failed": "Non sono riuscito a completare la risposta. Prova con una domanda più semplice.",
+    "newChat": "Nuova conversazione",
+    "privacy": "Le domande e i dati che l'assistente legge vengono inviati ad Anthropic per scrivere la risposta. Le conversazioni non vengono salvate in SpendPilot.",
+    "check": "Le risposte vengono dai tuoi dati, ma controlla le cifre importanti.",
+    "longChat": "Questa conversazione si sta allungando: iniziane una nuova per un argomento diverso."
   }
 }

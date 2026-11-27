@@ -29,13 +29,23 @@ export const PLAN_FEATURES: Record<Plan, readonly Feature[]> = {
 /** `suppliers` counts suppliers that aren't archived. */
 export const PLAN_LIMITS: Record<
   Plan,
-  { subscriptions: number; users: number; expensesPerMonth: number; suppliers: number; budgets: number }
+  {
+    subscriptions: number;
+    users: number;
+    expensesPerMonth: number;
+    suppliers: number;
+    budgets: number;
+    /** Questions to the assistant per calendar month, for the whole workspace. */
+    aiQuestionsPerMonth: number;
+  }
 > = {
-  FREE: { subscriptions: 0, users: 1, expensesPerMonth: 0, suppliers: 0, budgets: 0 }, // no plan: nothing until one is chosen
-  SOLO: { subscriptions: 5, users: 1, expensesPerMonth: 100, suppliers: 25, budgets: 3 },
-  STARTER: { subscriptions: Infinity, users: 30, expensesPerMonth: 500, suppliers: 100, budgets: 15 },
-  PRO: { subscriptions: Infinity, users: 150, expensesPerMonth: Infinity, suppliers: Infinity, budgets: Infinity },
-  ULTRA: { subscriptions: Infinity, users: Infinity, expensesPerMonth: Infinity, suppliers: Infinity, budgets: Infinity },
+  // no plan: nothing until one is chosen
+  FREE: { subscriptions: 0, users: 1, expensesPerMonth: 0, suppliers: 0, budgets: 0, aiQuestionsPerMonth: 0 },
+  SOLO: { subscriptions: 5, users: 1, expensesPerMonth: 100, suppliers: 25, budgets: 3, aiQuestionsPerMonth: 20 },
+  STARTER: { subscriptions: Infinity, users: 30, expensesPerMonth: 500, suppliers: 100, budgets: 15, aiQuestionsPerMonth: 100 },
+  PRO: { subscriptions: Infinity, users: 150, expensesPerMonth: Infinity, suppliers: Infinity, budgets: Infinity, aiQuestionsPerMonth: 500 },
+  // Ultra is a contract: a high ceiling rather than none, so a runaway script can't run up the bill.
+  ULTRA: { subscriptions: Infinity, users: Infinity, expensesPerMonth: Infinity, suppliers: Infinity, budgets: Infinity, aiQuestionsPerMonth: 5000 },
 };
 
 /** Plans bought through Stripe checkout. ULTRA goes through sales. */
