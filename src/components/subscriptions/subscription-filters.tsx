@@ -30,24 +30,24 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
   const ts = useTranslations("status");
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
   return (
-    <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+    <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-foreground" />
         <Input
           type="search"
           placeholder={t("searchPlaceholder")}
           aria-label={t("searchPlaceholder")}
           value={value.search}
           onChange={(e) => set({ search: e.target.value })}
-          className="pl-8"
+          className="pl-10"
         />
       </div>
-      <div className="grid grid-cols-3 gap-2 lg:flex">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:flex">
         <NativeSelect
           aria-label={t("category")}
           value={value.categoryId}
           onChange={(e) => set({ categoryId: e.target.value })}
-          className="lg:w-44"
+          className="xl:w-52"
         >
           <option value="">{t("allCategories")}</option>
           <option value="none">{t("uncategorized")}</option>
@@ -61,7 +61,7 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
           aria-label={t("statusLabel")}
           value={value.status}
           onChange={(e) => set({ status: e.target.value as Filters["status"] })}
-          className="lg:w-36"
+          className="xl:w-44"
         >
           <option value="">{t("anyStatus")}</option>
           {SUBSCRIPTION_STATUSES.map((s) => (
@@ -74,7 +74,7 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
           aria-label={t("owner")}
           value={value.ownerId}
           onChange={(e) => set({ ownerId: e.target.value })}
-          className="lg:w-40"
+          className="xl:w-52"
         >
           <option value="">{t("anyOwner")}</option>
           <option value="none">{t("noOwner")}</option>
@@ -85,20 +85,20 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
           ))}
         </NativeSelect>
       </div>
-      <div className="hidden rounded-lg border p-0.5 sm:flex" role="group" aria-label={t("view")}>
+      <div className="hidden shrink-0 gap-1.5 sm:flex" role="group" aria-label={t("view")}>
         {(["table", "cards"] as const).map((v) => (
           <button
             key={v}
             type="button"
             onClick={() => onViewChange(v)}
             aria-pressed={view === v}
-            aria-label={v === "table" ? t("tableView") : t("cardView")}
             className={cn(
-              "flex size-7 items-center justify-center rounded-md text-muted-foreground",
-              view === v && "bg-muted text-foreground",
+              "flex h-11 items-center gap-2 rounded-full border-[3px] border-line px-4 text-[0.9375rem] font-semibold outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              view === v ? "bg-ink text-white" : "bg-card text-card-foreground hover:bg-accent",
             )}
           >
-            {v === "table" ? <List className="size-4" /> : <LayoutGrid className="size-4" />}
+            {v === "table" ? <List className="size-4" aria-hidden /> : <LayoutGrid className="size-4" aria-hidden />}
+            {v === "table" ? t("list") : t("grid")}
           </button>
         ))}
       </div>

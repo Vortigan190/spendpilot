@@ -23,9 +23,9 @@ type State = Contract["term"]["state"];
 
 const TONE: Record<State, string> = {
   upcoming: "bg-muted text-muted-foreground",
-  active: "bg-success/15 text-emerald-800 dark:text-success",
-  renewing: "bg-warning/15 text-amber-800 dark:text-warning",
-  ending: "bg-warning/15 text-amber-800 dark:text-warning",
+  active: "bg-mint text-ink",
+  renewing: "bg-sun text-ink",
+  ending: "bg-sun text-ink",
   cancelled: "bg-accent text-accent-foreground",
   ended: "bg-muted text-muted-foreground",
 };
@@ -104,12 +104,12 @@ export function ContractsTab() {
       <input ref={fileInput} type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1} onChange={onFile} />
 
       {list.isPending ? (
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
       ) : !list.data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
             <FileSignature className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -117,7 +117,7 @@ export function ContractsTab() {
         </div>
       ) : (
         <>
-          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border bg-border">
+          <dl className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-2xl border-2 bg-border">
             {[
               [t("statActive"), String(live.length)],
               [t("statYearly"), f.money(yearly, "EUR")],
@@ -125,7 +125,7 @@ export function ContractsTab() {
             ].map(([label, value], i) => (
               <div key={i} className="min-w-0 bg-card p-3 sm:p-4">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className={cn("figure mt-1 text-xl font-medium sm:text-[1.7rem]", i === 2 && due > 0 && "text-amber-700 dark:text-warning")}>
+                <dd className={cn("figure mt-1 text-xl font-medium sm:text-[1.7rem]", i === 2 && due > 0 && "text-warning")}>
                   {value}
                 </dd>
               </div>
@@ -209,7 +209,7 @@ export function ContractsTab() {
                       className={cn(
                         "mt-1 text-sm",
                         term.daysToNotice !== null && term.daysToNotice >= 0 && term.daysToNotice <= 30
-                          ? "font-medium text-amber-700 dark:text-warning"
+                          ? "font-medium text-warning"
                           : "text-muted-foreground",
                       )}
                     >
@@ -223,7 +223,7 @@ export function ContractsTab() {
                     {term.renewals > 0 && <span>{t("renewals", { count: term.renewals })}</span>}
                     {c.ownerName && <span>{t("ownerIs", { name: c.ownerName })}</span>}
                     {c.file && (
-                      <a href={fileUrl("contract", c.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                      <a href={fileUrl("contract", c.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">
                         <Paperclip className="size-3" /> {t("openFile", { name: c.file.name })}
                       </a>
                     )}

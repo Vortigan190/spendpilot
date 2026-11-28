@@ -42,7 +42,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
     <TRPCReactProvider>
       <div className="flex min-h-dvh">
         <Sidebar demo={demoMode()} orgName={member.organization.name} plan={plan} counts={counts} />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="dots flex min-w-0 flex-1 flex-col">
           <Header
             orgName={member.organization.name}
             plan={plan}
@@ -50,7 +50,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
             openAlerts={openAlerts}
             clerk={clerkEnabled()}
           />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12">
+          <main className="mx-auto w-full max-w-[82rem] flex-1 px-4 pt-6 pb-28 md:px-8 md:pt-9 md:pb-16">
             {children}
           </main>
         </div>

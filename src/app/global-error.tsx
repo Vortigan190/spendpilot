@@ -43,19 +43,19 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           display: "grid",
           placeItems: "center",
           fontFamily: "system-ui, sans-serif",
-          background: "#f5f6f8",
-          color: "#0f1a2e",
+          background: "#fff6ea",
+          color: "#14091f",
         }}
       >
         <title>{c.title}</title>
         <div style={{ textAlign: "center", padding: 24, maxWidth: 420 }}>
           <h1 style={{ fontSize: 24, margin: "0 0 8px" }}>{c.heading}</h1>
-          <p style={{ color: "#5a6478", margin: "0 0 20px" }}>{c.body}</p>
+          <p style={{ color: "#4a4350", margin: "0 0 20px" }}>{c.body}</p>
           <button
             type="button"
             onClick={() => retry()}
             style={{
-              background: "#3046b4",
+              background: "#ff5a1f",
               color: "#fff",
               border: 0,
               borderRadius: 8,

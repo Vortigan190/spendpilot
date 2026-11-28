@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { enUS, itIT } from "@clerk/localizations";
 import { Analytics } from "@vercel/analytics/next";
@@ -11,15 +11,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { env } from "@/server/lib/env";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
-// Display serif for titles and headline figures; the optical-size axis keeps it crisp from 20px to 72px.
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-});
+const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
+// Every figure and small label.
+const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500", "600"] });
+// Display face for titles: the width axis lets them be set condensed (font-stretch: 75%).
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz", "wdth"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing");
@@ -42,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrains.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
@@ -64,8 +60,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       signUpUrl="/sign-up"
       afterSignOutUrl="/"
       localization={locale === "it" ? itIT : enUS}
-      // Clerk's own boxes in the site's blue and corner radius.
-      appearance={{ variables: { colorPrimary: "#3046b4", borderRadius: "0.5rem" } }}
+      // Clerk's own boxes in the site's colours: ink buttons, round corners.
+      appearance={{ variables: { colorPrimary: "#14091f", borderRadius: "0.875rem" } }}
     >
       {page}
     </ClerkProvider>

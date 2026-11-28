@@ -75,7 +75,7 @@ export function SuppliersView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="page-title">{t("title")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {canEdit && (
@@ -85,9 +85,9 @@ export function SuppliersView() {
         )}
       </div>
 
-      {!canEdit && org && <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {!canEdit && org && <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
       {canEdit && full && (
-        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("limitReached", { limit: limit! })}{" "}
           <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
             {t("seePlans")}
@@ -98,10 +98,10 @@ export function SuppliersView() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-56">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-8" />
         </div>
-        <div role="group" className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
+        <div role="group" className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm">
           {[false, true].map((a) => (
             <button
               key={String(a)}
@@ -120,17 +120,17 @@ export function SuppliersView() {
       </div>
 
       {list.isPending ? (
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       ) : !data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : rows.length === 0 ? (
         needle ? (
-          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
+          <p className="rounded-2xl border-2 border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
         ) : archived ? (
-          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("emptyArchived")}</p>
+          <p className="rounded-2xl border-2 border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("emptyArchived")}</p>
         ) : (
-          <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+          <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
+            <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
               <Building2 className="size-5" />
             </span>
             <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -140,7 +140,7 @@ export function SuppliersView() {
       ) : (
         <div className="overflow-hidden panel">
           <table className="w-full text-sm">
-            <thead className="border-b bg-muted/50 text-left text-[10.5px] tracking-[0.07em] text-muted-foreground uppercase">
+            <thead className="eyebrow bg-ink text-left text-[11px] text-white">
               <tr>
                 <th scope="col" className="px-3 py-2.5 font-medium sm:px-4">
                   {t("colSupplier")}
@@ -159,7 +159,7 @@ export function SuppliersView() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y-2">
               {rows.map((s) => {
                 const contact = [s.email, s.phone].filter(Boolean).join(" · ");
                 return (

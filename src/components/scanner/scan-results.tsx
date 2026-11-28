@@ -19,9 +19,9 @@ function ConfidenceBadge({ value }: { value: number | null }) {
   const v = value ?? 0;
   const [key, style] =
     v >= 0.85
-      ? ["confHigh", "bg-success/10 text-success"]
+      ? ["confHigh", "bg-mint text-ink"]
       : v >= 0.6
-        ? ["confMedium", "bg-warning/15 text-amber-700 dark:text-warning"]
+        ? ["confMedium", "bg-sun text-ink"]
         : ["confLow", "bg-muted text-muted-foreground"];
   return (
     <span
@@ -60,7 +60,7 @@ export function ScanResults({ pending, canEdit }: { pending: SubscriptionDTO[]; 
 
   if (pending.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+      <div className="rounded-2xl border-2 border-dashed bg-card px-6 py-10 text-center text-sm text-muted-foreground">
         {t("nothingWaiting")}
       </div>
     );
@@ -76,12 +76,12 @@ export function ScanResults({ pending, canEdit }: { pending: SubscriptionDTO[]; 
 
   return (
     <div className="panel">
-      <div className="border-b p-5">
+      <div className="border-b-2 p-5">
         <p className="text-lg font-semibold">
           {t.rich("foundTotal", {
             count: pending.length,
             amount: () => (
-              <span className="num text-primary">
+              <span className="num text-link">
                 {f.money(
                   pending.reduce((s, p) => s + p.monthlyCost, 0),
                   currency,
@@ -93,7 +93,7 @@ export function ScanResults({ pending, canEdit }: { pending: SubscriptionDTO[]; 
         <p className="mt-1 text-sm text-muted-foreground">{t("untick")}</p>
       </div>
 
-      <ul className="divide-y">
+      <ul className="divide-y-2">
         {pending.map((p) => (
           <li key={p.id}>
             <label className="flex cursor-pointer items-center gap-3 px-5 py-3 hover:bg-muted/40">
@@ -124,7 +124,7 @@ export function ScanResults({ pending, canEdit }: { pending: SubscriptionDTO[]; 
       </ul>
 
       {canEdit ? (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t p-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t-2 p-4">
           <span className="mr-auto text-sm text-muted-foreground">
             {t.rich("selectedTotal", {
               amount: () => <span className="num font-medium text-foreground">{f.money(monthly, currency)}</span>,
@@ -145,9 +145,9 @@ export function ScanResults({ pending, canEdit }: { pending: SubscriptionDTO[]; 
           </Button>
         </div>
       ) : (
-        <p className="border-t p-4 text-sm text-muted-foreground">
+        <p className="border-t-2 p-4 text-sm text-muted-foreground">
           {t("askEditor")}{" "}
-          <Link href="/subscriptions" className="text-primary hover:underline">
+          <Link href="/subscriptions" className="text-link hover:underline">
             {t("viewSubscriptions")}
           </Link>
         </p>

@@ -36,7 +36,7 @@ export default async function RenewalsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="page-title">{t("title")}</h1>
           <p className="mt-1 text-pretty text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Link href="/calendar" className={buttonVariants({ variant: "outline" })}>
@@ -44,7 +44,7 @@ export default async function RenewalsPage() {
         </Link>
       </div>
 
-      <dl className="grid grid-cols-1 divide-y panel sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <dl className="grid grid-cols-1 divide-y-2 panel sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
         <div className="p-5">
           <dt className="eyebrow text-[10.5px] text-muted-foreground">{t("next12")}</dt>
           <dd className="figure mt-2 text-3xl font-medium">{money(o.total)}</dd>
@@ -126,7 +126,7 @@ export default async function RenewalsPage() {
             {decide.length === 0 ? (
               <p className="panel p-5 text-sm text-muted-foreground">{t("decideNone")}</p>
             ) : (
-              <ul className="divide-y panel">
+              <ul className="divide-y-2 panel">
                 {decide.map((r) => (
                   <li key={`${r.id}:${r.date}`}>
                     <Link href={`/subscriptions/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/40">
@@ -137,7 +137,7 @@ export default async function RenewalsPage() {
                           {f.day(r.date, true)} · {f.relativeDays(r.date, now)} · {r.ownerName ?? t("noOwner")}
                         </p>
                       </div>
-                      <span className={cn("stamp hidden sm:inline-flex", r.reviewed ? "bg-success/15 text-emerald-800 dark:text-success" : "bg-warning/15 text-amber-800 dark:text-warning")}>
+                      <span className={cn("stamp hidden sm:inline-flex", r.reviewed ? "bg-mint text-ink" : "bg-sun text-ink")}>
                         {r.reviewed ? <CheckCircle2 className="size-3" /> : <CircleDashed className="size-3" />}
                         {r.reviewed ? t("reviewed") : t("notReviewed")}
                       </span>
@@ -151,7 +151,7 @@ export default async function RenewalsPage() {
 
           <section aria-labelledby="months" className="space-y-2">
             <h2 id="months" className="text-sm font-semibold">{t("monthsTitle")}</h2>
-            <ol className="grid grid-cols-1 gap-px overflow-hidden panel bg-border sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="grid grid-cols-1 gap-0.5 overflow-hidden panel bg-border sm:grid-cols-2 lg:grid-cols-3">
               {o.months.map((m) => (
                 <li key={m.key} className="min-w-0 bg-card p-4">
                   <div className="flex items-baseline justify-between gap-2">
@@ -169,7 +169,7 @@ export default async function RenewalsPage() {
                         </li>
                       ))}
                       {m.renewals.length > 9 && (
-                        <li className="flex size-7 items-center justify-center rounded-lg border text-[10px] text-muted-foreground">+{m.renewals.length - 9}</li>
+                        <li className="flex size-7 items-center justify-center rounded-lg border-2 text-[10px] text-muted-foreground">+{m.renewals.length - 9}</li>
                       )}
                     </ul>
                   )}

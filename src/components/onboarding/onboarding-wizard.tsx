@@ -87,7 +87,7 @@ export function OnboardingWizard() {
       {step === "connect" && (
         <section className="space-y-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">{t("connectTitle")}</h1>
+            <h1 className="text-4xl sm:text-5xl">{t("connectTitle")}</h1>
             <p className="mt-2 text-muted-foreground">{t("connectBody")}</p>
           </div>
 
@@ -99,11 +99,11 @@ export function OnboardingWizard() {
                 href="/api/scanner/connect"
                 aria-disabled={!scanner.data.googleConfigured}
                 className={cn(
-                  "flex flex-col gap-2 panel p-5 transition-colors hover:border-primary/40",
+                  "flex flex-col gap-2 panel p-5 transition-colors hover:border-line",
                   !scanner.data.googleConfigured && "pointer-events-none opacity-50",
                 )}
               >
-                <Mail className="size-5 text-primary" />
+                <Mail className="size-5 text-link" />
                 <span className="font-medium">{t("connectGmail")}</span>
                 <span className="text-sm text-muted-foreground">
                   {scanner.data.googleConfigured ? t("gmailReady") : t("gmailNotSetUp")}
@@ -113,9 +113,9 @@ export function OnboardingWizard() {
                 <button
                   type="button"
                   onClick={() => connectDemo.mutate()}
-                  className="flex flex-col gap-2 panel p-5 text-left transition-colors hover:border-primary/40"
+                  className="flex flex-col gap-2 panel p-5 text-left transition-colors hover:border-line"
                 >
-                  <Inbox className="size-5 text-primary" />
+                  <Inbox className="size-5 text-link" />
                   <span className="font-medium">{t("sampleTitle")}</span>
                   <span className="text-sm text-muted-foreground">{t("sampleBody")}</span>
                 </button>
@@ -152,7 +152,7 @@ export function OnboardingWizard() {
 
       {step === "review" && (
         <section className="space-y-6">
-          <h1 className="text-3xl font-semibold tracking-tight">{t("reviewTitle")}</h1>
+          <h1 className="text-4xl sm:text-5xl">{t("reviewTitle")}</h1>
           <ScanResults pending={scanner.data.pending} canEdit />
           <Button onClick={() => setStep("invite")}>
             {t("continue")} <ArrowRight />
@@ -163,7 +163,7 @@ export function OnboardingWizard() {
       {step === "invite" && (
         <section className="space-y-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">{t("inviteTitle")}</h1>
+            <h1 className="text-4xl sm:text-5xl">{t("inviteTitle")}</h1>
             <p className="mt-2 text-muted-foreground">{t("inviteBody")}</p>
           </div>
           {PLAN_LIMITS[plan].users > 1 ? (

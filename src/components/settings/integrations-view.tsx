@@ -67,16 +67,16 @@ export function IntegrationsView() {
 
   const header = (
     <div>
-      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="page-title">{t("title")}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
     </div>
   );
-  if (!org) return <Skeleton className="h-64 w-full max-w-3xl rounded-xl" />;
+  if (!org) return <Skeleton className="h-64 w-full max-w-3xl rounded-2xl" />;
   if (!isAdmin) {
     return (
       <div className="max-w-3xl space-y-6">
         {header}
-        <p className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-sm text-muted-foreground">
           <Lock className="size-4 shrink-0" /> {t("adminOnly")}
         </p>
       </div>
@@ -115,7 +115,7 @@ export function IntegrationsView() {
                 </p>
               </div>
               {conn.lastError && (
-                <p className="flex items-start gap-2 rounded-lg bg-warning/15 p-3 text-sm text-amber-800 dark:text-warning">
+                <p className="flex items-start gap-2 rounded-2xl border-2 border-line bg-sun p-3 text-sm text-ink">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {t("errorNote", { error: conn.lastError })}
                 </p>
               )}
@@ -147,7 +147,7 @@ export function IntegrationsView() {
                 </NativeSelect>
               </label>
 
-              <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+              <div className="flex flex-wrap items-center gap-2 border-t-2 pt-4">
                 <Button variant="outline" size="sm" disabled={test.isPending} onClick={() => test.mutate()}>
                   <Send /> {t("test")}
                 </Button>
@@ -190,7 +190,7 @@ export function IntegrationsView() {
                 <p className="text-sm font-medium">{status.data?.oauth ? t("orWebhook") : t("webhookOnly")}</p>
                 <p className="text-xs text-muted-foreground">
                   {t("webhookHelp")}{" "}
-                  <a href="https://api.slack.com/messaging/webhooks" target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                  <a href="https://api.slack.com/messaging/webhooks" target="_blank" rel="noreferrer" className="text-link hover:underline">
                     {t("webhookHowTo")}
                   </a>
                 </p>

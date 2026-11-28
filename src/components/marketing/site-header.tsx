@@ -1,38 +1,60 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { Logo } from "@/components/layout/logo";
-import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { wrap } from "./styles";
 
-export async function SiteHeader() {
-  const t = await getTranslations("marketing");
+/**
+ * The bar at the top of the public pages. On the landing it sits on the hero's
+ * colour (`overlay`); elsewhere it is a paper bar with a thick rule under it.
+ */
+export async function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  const t = await getTranslations("landing");
   const links = [
-    { href: "/#product", label: t("product") },
-    { href: "/#how", label: t("howItWorks") },
-    { href: "/pricing", label: t("pricing") },
-    { href: "/security", label: t("security") },
-    { href: "/#faq", label: t("faq") },
+    { href: "/#demo", label: t("navDemo") },
+    { href: "/#features", label: t("navFeatures") },
+    { href: "/#calc", label: t("navCalc") },
+    { href: "/pricing", label: t("navPricing") },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 md:px-8">
-        <Link href="/" aria-label={t("homeLabel")} className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <Logo />
+    <header className={cn("relative z-40 text-ink", !overlay && "border-b-[3px] border-ink bg-paper")}>
+      <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4 md:py-5")}>
+        <Link
+          href="/"
+          className="display rounded-md text-[1.875rem] outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        >
+          SpendPilot
         </Link>
-        <nav aria-label={t("navMain")} className="hidden flex-1 items-center gap-6 text-sm text-muted-foreground lg:flex">
+        <nav
+          aria-label={t("footerNav")}
+          className="hidden items-center gap-1 rounded-full border-[3px] border-ink bg-white p-1.5 text-[0.9375rem] font-semibold lg:flex"
+        >
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline">
+            <Link
+              key={l.href}
+              href={l.href}
+              className="rounded-full px-3.5 py-2 outline-none transition-colors hover:bg-butter focus-visible:outline-3 focus-visible:outline-ink"
+            >
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <LanguageSwitcher />
-          <Link href="/sign-in" className={buttonVariants({ variant: "ghost", className: "max-[359px]:hidden" })}>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher className="bg-white text-ink [--line:#14091f] [--pop:#14091f]" />
+          <Link
+            href="/sign-in"
+            className="press-sm flex h-9 items-center rounded-full bg-white px-3 text-[0.9375rem] font-semibold [--line:#14091f] [--pop:#14091f] max-[359px]:hidden md:h-11 md:border-[3px] md:px-4"
+          >
             {t("signIn")}
           </Link>
-          <Link href="/sign-up" className={buttonVariants()}>
-            {t("getStarted")}
+          <Link
+            href="/sign-up"
+            className={cn(
+              "press-sm flex h-9 items-center rounded-full bg-ink px-4 text-[0.9375rem] font-semibold text-white [--line:#14091f] md:h-11 md:border-[3px] md:px-5",
+              overlay ? "[--pop:#fff]" : "[--pop:#ff5a1f]",
+            )}
+          >
+            {t("start")}
           </Link>
         </div>
       </div>
@@ -41,52 +63,46 @@ export async function SiteHeader() {
 }
 
 export async function SiteFooter() {
-  const t = await getTranslations("marketing");
-  const columns = [
-    {
-      title: t("footerProduct"),
-      links: [
-        { href: "/#product", label: t("product") },
-        { href: "/#how", label: t("howItWorks") },
-        { href: "/pricing", label: t("pricing") },
-        { href: "/security", label: t("security") },
-        { href: "/#faq", label: t("faq") },
-      ],
-    },
-    {
-      title: t("footerAccount"),
-      links: [
-        { href: "/sign-in", label: t("signIn") },
-        { href: "/sign-up", label: t("footerCreate") },
-      ],
-    },
+  const t = await getTranslations("landing");
+  const site = [
+    { href: "/#demo", label: t("navDemo") },
+    { href: "/#features", label: t("navFeatures") },
+    { href: "/#calc", label: t("navCalcLong") },
+    { href: "/pricing", label: t("navPricing") },
+    { href: "/security", label: t("navSecurity") },
+    { href: "/#faq", label: t("navFaq") },
   ];
+  const account = [
+    { href: "/sign-in", label: t("signIn") },
+    { href: "/sign-up", label: t("start") },
+  ];
+  const link = "rounded outline-none underline-offset-4 hover:underline focus-visible:underline";
   return (
-    <footer className="relative overflow-hidden bg-ink text-ink-foreground">
-      <div aria-hidden className="guilloche-band pointer-events-none absolute inset-x-0 top-0 h-8 text-brass/25" />
-      <div className="relative mx-auto max-w-6xl px-4 pt-20 pb-10 md:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
-            <Logo tone="ink" className="text-lg" />
-            <p className="mt-4 max-w-sm text-sm text-pretty text-ink-muted">{t("footerTagline")}</p>
-          </div>
-          {columns.map((c) => (
-            <nav key={c.title} aria-label={c.title}>
-              <p className="eyebrow text-[10px] text-brass">{c.title}</p>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {c.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="rounded text-ink-muted outline-none transition-colors hover:text-ink-foreground focus-visible:text-ink-foreground focus-visible:underline">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+    <footer className="bg-night overflow-hidden text-white">
+      <div className={cn(wrap, "flex flex-wrap justify-between gap-x-8 gap-y-5 pt-14 text-base")}>
+        <nav aria-label={t("footerNav")} className="flex flex-wrap gap-x-7 gap-y-3">
+          {site.map((l) => (
+            <Link key={l.href} href={l.href} className={link}>
+              {l.label}
+            </Link>
           ))}
-        </div>
-        <p className="mt-14 border-t border-white/10 pt-6 text-xs text-ink-muted">{t("footerRights", { year: String(new Date().getFullYear()) })}</p>
+        </nav>
+        <nav aria-label={t("footerAccount")} className="flex flex-wrap gap-x-7 gap-y-3">
+          {account.map((l) => (
+            <Link key={l.href} href={l.href} className={link}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <p className="eyebrow text-sm">{t("madeIn")}</p>
       </div>
+      <p className={cn(wrap, "num pt-6 text-xs text-ink-muted")}>{t("rights", { year: String(new Date().getFullYear()) })}</p>
+      <p
+        aria-hidden
+        className="display mt-10 -mb-[0.06em] text-center text-[clamp(4.25rem,19.5vw,18.75rem)] leading-[0.8] whitespace-nowrap text-sun [text-shadow:0.03em_0.03em_0_#ff3d8b]"
+      >
+        SpendPilot
+      </p>
     </footer>
   );
 }

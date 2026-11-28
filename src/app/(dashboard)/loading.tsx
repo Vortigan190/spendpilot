@@ -7,11 +7,11 @@ export default function DashboardLoading() {
       <Skeleton className="h-8 w-48 rounded-lg" />
       <Skeleton className="h-40 w-full rounded-2xl" />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-32 rounded-xl" />
-        <Skeleton className="h-32 rounded-xl" />
-        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
       </div>
-      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-2xl" />
     </div>
   );
 }

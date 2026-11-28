@@ -1,32 +1,34 @@
-import { Comparison, Faq, FinalCta } from "@/components/marketing/comparison-faq";
-import { Hero } from "@/components/marketing/hero";
-import { Pillars } from "@/components/marketing/pillars";
+import { Hero, Marquee } from "@/components/marketing/hero";
 import { PricingCards } from "@/components/marketing/pricing-cards";
-import { HowItWorks, Problem, SectionHeading, Security, TrustStrip } from "@/components/marketing/sections";
-import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
+import { Alerts, BeforeAfter, CalcSection, Counter, CutSection, Faq, Features, FinalCta, ThreeMoves } from "@/components/marketing/sections";
+import { SiteFooter } from "@/components/marketing/site-header";
+import { wrap } from "@/components/marketing/styles";
 import { getTranslations } from "next-intl/server";
 
 export default async function Home() {
-  const t = await getTranslations("marketing");
+  const t = await getTranslations("landing");
   return (
-    <div className="flex flex-1 flex-col">
-      <SiteHeader />
+    // Always the light look: the page is built on its own colours, not on the theme.
+    <div className="force-light flex flex-1 flex-col overflow-x-clip bg-paper text-ink">
       <main className="flex-1">
         <Hero />
-        <TrustStrip />
-        <Problem />
-        <HowItWorks />
-        <Pillars />
-        <Security />
-        <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 md:px-8 md:py-24">
-          <div className="flex justify-center text-center [&>div]:mx-auto">
-            <SectionHeading eyebrow={t("pricing")} title={t("pricingTitle")} intro={t("pricingIntro")} />
-          </div>
-          <div className="mt-10">
+        <Marquee />
+        <Counter />
+        <CutSection />
+        <BeforeAfter />
+        <ThreeMoves />
+        <Features />
+        <Alerts />
+        <CalcSection />
+        <section id="pricing" className="dots scroll-mt-4">
+          <div className={`${wrap} flex flex-col gap-10 py-20 md:py-28`}>
+            <div>
+              <h2 className="display text-[clamp(3rem,8vw,8rem)]">{t("pricingTitle")}</h2>
+              <p className="mt-5 max-w-2xl text-xl leading-normal font-medium">{t("pricingIntro")}</p>
+            </div>
             <PricingCards />
           </div>
         </section>
-        <Comparison />
         <Faq />
         <FinalCta />
       </main>

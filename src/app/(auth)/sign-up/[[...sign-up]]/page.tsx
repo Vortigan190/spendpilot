@@ -27,13 +27,13 @@ export default async function SignUpPage() {
     <AuthShell>
       <div className="w-full max-w-md">
         <div className="panel p-6">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("signUpTitle")}</h1>
+          <h1 className="text-4xl">{t("signUpTitle")}</h1>
           <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("signUpBody")}</p>
           <SignUpForm />
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {t("haveWorkspace")}{" "}
-          <Link href="/sign-in" className="font-medium text-primary hover:underline">
+          <Link href="/sign-in" className="font-medium text-link hover:underline">
             {t("signIn")}
           </Link>
         </p>

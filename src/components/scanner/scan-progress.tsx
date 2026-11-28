@@ -17,7 +17,7 @@ export function ScanProgress() {
   return (
     <div role="status" aria-live="polite" className="panel p-5">
       <div className="flex items-center gap-3 text-sm font-medium">
-        <Loader2 className="size-4 animate-spin text-primary" />
+        <Loader2 className="size-4 animate-spin text-link" />
         {t(STEPS[step])}
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">

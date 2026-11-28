@@ -53,10 +53,10 @@ export function BudgetBar({
 }
 
 const BADGE: Record<BudgetLevel | "willExceed", string> = {
-  ok: "bg-success/15 text-emerald-800 dark:text-success",
-  warning: "bg-warning/15 text-amber-800 dark:text-warning",
-  over: "bg-danger/15 text-danger",
-  willExceed: "bg-warning/15 text-amber-800 dark:text-warning",
+  ok: "bg-mint text-ink",
+  warning: "bg-sun text-ink",
+  over: "bg-rose text-ink",
+  willExceed: "bg-sun text-ink",
 };
 
 export function BudgetBadge({ level, willExceed }: { level: BudgetLevel; willExceed: boolean }) {

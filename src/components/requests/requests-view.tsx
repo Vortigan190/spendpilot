@@ -25,10 +25,10 @@ import { RequestForm } from "./request-form";
 type RequestRow = inferRouterOutputs<AppRouter>["request"]["list"]["requests"][number];
 
 const TONE: Record<ShownRequestStatus, string> = {
-  PENDING: "bg-warning/15 text-amber-800 dark:text-warning",
+  PENDING: "bg-sun text-ink",
   APPROVED: "bg-accent text-accent-foreground",
-  PURCHASED: "bg-success/10 text-success",
-  REJECTED: "bg-danger/10 text-danger",
+  PURCHASED: "bg-mint text-ink",
+  REJECTED: "bg-rose text-ink",
   CANCELLED: "bg-muted text-muted-foreground",
 };
 
@@ -87,7 +87,7 @@ export function RequestsView() {
   const header = (
     <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-pretty text-muted-foreground">{t("subtitle")}</p>
       </div>
       {allowed && (
@@ -98,7 +98,7 @@ export function RequestsView() {
     </header>
   );
 
-  if (!org) return <Skeleton className="h-64 w-full rounded-xl" />;
+  if (!org) return <Skeleton className="h-64 w-full rounded-2xl" />;
   if (!allowed) {
     return (
       <div className="space-y-6">
@@ -118,15 +118,15 @@ export function RequestsView() {
       {header}
 
       {list.isPending ? (
-        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
       ) : list.isError || !totals ? (
         <p className="panel px-4 py-6 text-sm text-danger">{list.error?.message}</p>
       ) : (
         <>
-          <dl className="panel grid grid-cols-1 gap-px overflow-hidden bg-border sm:grid-cols-3">
+          <dl className="panel grid grid-cols-1 gap-0.5 overflow-hidden bg-border sm:grid-cols-3">
             <div className="bg-card p-4 sm:p-5">
               <dt className="eyebrow text-[10px] text-muted-foreground">{t("sumPending")}</dt>
-              <dd className={cn("figure mt-2 text-3xl font-medium", totals.pending > 0 && "text-amber-800 dark:text-warning")}>{totals.pending}</dd>
+              <dd className={cn("figure mt-2 text-3xl font-medium", totals.pending > 0 && "text-warning")}>{totals.pending}</dd>
               <dd className="mt-1 text-xs text-muted-foreground">
                 {totals.pendingYearly.length > 0
                   ? t("sumPendingYearly", { amount: totals.pendingYearly.map((y) => f.money(y.amount, y.currency)).join(" + ") })
@@ -145,7 +145,7 @@ export function RequestsView() {
             </div>
           </dl>
 
-          <div role="group" aria-label={t("filterLabel")} className="inline-flex rounded-lg border bg-card p-0.5 text-sm shadow-paper">
+          <div role="group" aria-label={t("filterLabel")} className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm shadow-paper">
             {FILTERS.map((key) => (
               <button
                 key={key}
@@ -164,8 +164,8 @@ export function RequestsView() {
           </div>
 
           {rows.length === 0 ? (
-            <div className="rounded-xl border border-dashed bg-card px-6 py-14 text-center">
-              <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <div className="rounded-2xl border-2 border-dashed bg-card px-6 py-14 text-center">
+              <span className="mx-auto flex size-10 items-center justify-center rounded-full border-2 border-line bg-sun text-ink">
                 <ShoppingBag className="size-5" aria-hidden />
               </span>
               <p className="mt-3 font-medium">{all.length === 0 ? t("emptyTitle") : t("emptyOpen")}</p>
@@ -177,7 +177,7 @@ export function RequestsView() {
               )}
             </div>
           ) : (
-            <ul className="panel divide-y">
+            <ul className="panel divide-y-2">
               {rows.map((r) => {
                 const cycle = subscriptionCycle(r.cadence);
                 const addHref = cycle
@@ -221,7 +221,7 @@ export function RequestsView() {
                     )}
 
                     {rejecting === r.id ? (
-                      <div className="mt-4 space-y-2 rounded-lg border bg-muted/40 p-3">
+                      <div className="mt-4 space-y-2 rounded-lg border-2 bg-muted/40 p-3">
                         <label htmlFor={`note-${r.id}`} className="text-sm font-medium">
                           {t("rejectNote")}
                         </label>
@@ -338,7 +338,7 @@ function RequestDetail({ request: r, onClose }: { request: RequestRow | null; on
         { label: t("fNeededBy"), value: r.neededBy ? <span className="num">{f.day(r.neededBy, true)}</span> : "—" },
         ...(r.cadence !== "ONE_TIME" ? [{ label: td("perYear"), value: <span className="num">{f.money(yearlyCost(r.amount, r.cadence), r.currency)}</span> }] : []),
       ]}
-      body={r.reason ? <p className="rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{r.reason}</p> : undefined}
+      body={r.reason ? <p className="rounded-lg border-2 bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{r.reason}</p> : undefined}
       approval={approval}
       entity={{ type: "purchaseRequest", id: r.id }}
     />

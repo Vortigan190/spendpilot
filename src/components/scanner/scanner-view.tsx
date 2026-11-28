@@ -85,18 +85,18 @@ export function ScannerView({ error }: { error?: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {error && ERRORS[error] && (
-        <p role="alert" className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border-2 border-line bg-rose px-4 py-3 text-sm text-ink">
           {ERRORS[error]}
         </p>
       )}
 
       {s && !hasFeature(s.plan, "emailScanner") && (
-        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("locked", { plan: planName(s.plan) })}{" "}
           <a href="/settings/billing" className="font-medium underline">
             {tc("seePlans")}
@@ -167,16 +167,16 @@ export function ScannerView({ error }: { error?: string }) {
 
       {/* Connected inboxes */}
       {status.isPending ? (
-        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-2xl" />
       ) : (
         s &&
         s.connections.length > 0 && (
           <section aria-labelledby="inboxes-h" className="space-y-3">
             <h2 id="inboxes-h" className="text-sm font-semibold">{t("connectedInboxes")}</h2>
-            <ul className="divide-y panel">
+            <ul className="divide-y-2 panel">
               {s.connections.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                  <span className="flex size-9 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
                     {c.demo ? <Inbox className="size-4" /> : <Mail className="size-4" />}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ function ConnectCard({
 }) {
   return (
     <div className="flex flex-col panel p-5">
-      <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">{icon}</span>
+      <span className="flex size-9 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">{icon}</span>
       <p className="mt-3 font-medium">{title}</p>
       <p className="mt-1 mb-4 flex-1 text-sm text-muted-foreground">{body}</p>
       {children}

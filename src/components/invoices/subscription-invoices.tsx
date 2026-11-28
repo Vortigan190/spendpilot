@@ -24,7 +24,7 @@ export function SubscriptionInvoices({ subscriptionId, canEdit }: { subscription
     return list.data && status.data ? (
       <p className="text-sm text-muted-foreground">
         {t("onSubscriptionPro")}{" "}
-        <Link href="/settings/billing" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/settings/billing" className="font-medium text-link underline-offset-4 hover:underline">
           {t("seePro")}
         </Link>
       </p>

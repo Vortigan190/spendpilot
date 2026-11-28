@@ -61,7 +61,7 @@ export function DetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="border-b px-5 pt-5 pb-4">
+        <SheetHeader className="border-b-2 px-5 pt-5 pb-4">
           <p className="eyebrow text-[10.5px] text-muted-foreground">{eyebrow}</p>
           <SheetTitle className="pr-8 font-display text-xl leading-snug font-medium [overflow-wrap:anywhere]">{title}</SheetTitle>
           <SheetDescription className="sr-only">{t("description")}</SheetDescription>
@@ -75,7 +75,7 @@ export function DetailSheet({
         </SheetHeader>
 
         <Tabs defaultValue="details" className="gap-0">
-          <TabsList variant="line" className="h-10 w-full justify-start gap-4 rounded-none border-b px-5">
+          <TabsList variant="line" className="h-10 w-full justify-start gap-4 rounded-none border-b-2 px-5">
             <TabsTrigger value="details" className="flex-none px-0">
               {t("details")}
             </TabsTrigger>
@@ -90,7 +90,7 @@ export function DetailSheet({
           </TabsList>
 
           <TabsContent value="details" className="px-5 py-4">
-            <dl className="divide-y">
+            <dl className="divide-y-2">
               {facts.map((fact) => (
                 <div key={fact.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-2.5 text-sm">
                   <dt className="text-muted-foreground">{fact.label}</dt>

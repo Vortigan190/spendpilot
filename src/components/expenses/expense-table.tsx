@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils";
 const STATUS_TONE: Record<ShownStatus, string> = {
   PLANNED: "bg-muted text-muted-foreground",
   INVOICED: "bg-accent text-accent-foreground",
-  PARTIALLY_PAID: "bg-warning/15 text-amber-800 dark:text-warning",
-  PAID: "bg-success/15 text-emerald-800 dark:text-success",
+  PARTIALLY_PAID: "bg-sun text-ink",
+  PAID: "bg-mint text-ink",
   CANCELLED: "bg-muted text-muted-foreground line-through",
-  OVERDUE: "bg-danger/15 text-danger",
+  OVERDUE: "bg-rose text-ink",
 };
 
 export function ExpenseStatusBadge({ status }: { status: ShownStatus }) {
@@ -55,7 +55,7 @@ export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onOpen, on
   return (
     <div className="overflow-hidden panel">
       <table className="w-full text-sm">
-        <thead className="border-b bg-muted/50 text-left text-[10.5px] tracking-[0.07em] text-muted-foreground uppercase">
+        <thead className="eyebrow bg-ink text-left text-[11px] text-white">
           <tr>
             <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
               {t("colDate")}
@@ -79,7 +79,7 @@ export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onOpen, on
             )}
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y-2">
           {items.map((e) => {
             const open = OPEN.has(e.status);
             const mine = canEditRow(e);

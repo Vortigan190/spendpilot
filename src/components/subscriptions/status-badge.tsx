@@ -4,12 +4,12 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 const STYLE: Record<string, string> = {
-  ACTIVE: "bg-success/10 text-success",
-  TRIAL: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-  PAST_DUE: "bg-danger/10 text-danger",
-  CANCELLED: "bg-muted text-muted-foreground",
-  PAUSED: "bg-muted text-muted-foreground",
-  PENDING_REVIEW: "bg-warning/15 text-amber-700 dark:text-warning",
+  ACTIVE: "bg-mint text-ink",
+  TRIAL: "bg-lilac text-ink",
+  PAST_DUE: "bg-rose text-ink",
+  CANCELLED: "bg-sand text-ink",
+  PAUSED: "bg-white text-ink",
+  PENDING_REVIEW: "bg-sun text-ink",
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {

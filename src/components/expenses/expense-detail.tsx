@@ -61,7 +61,7 @@ export function ExpenseDetail({
       amount={e ? f.money(e.amount, e.currency, { cents: true }) : undefined}
       status={e ? <ExpenseStatusBadge status={e.shownStatus} /> : undefined}
       facts={facts}
-      body={e?.notes ? <p className="rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{e.notes}</p> : undefined}
+      body={e?.notes ? <p className="rounded-lg border-2 bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{e.notes}</p> : undefined}
       actions={
         e && canEdit ? (
           <>

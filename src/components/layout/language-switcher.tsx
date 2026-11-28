@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { useLocale } from "next-intl";
-import { Languages } from "lucide-react";
 import { setLocale } from "@/app/actions/locale";
 import {
   DropdownMenu,
@@ -34,15 +33,15 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         aria-label={`Language: ${LOCALE_LABEL[current as "it"] ?? current}`}
         disabled={pending}
         className={cn(
-          "flex size-8 items-center justify-center rounded-lg text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
+          "press-sm num flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-card px-2.5 text-[0.8125rem] font-semibold text-card-foreground uppercase outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 md:h-11 md:min-w-11 md:border-[3px] md:px-3.5",
           className,
         )}
       >
-        <Languages className="size-4" />
+        {current}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {LOCALES.map((locale) => (
-          <DropdownMenuItem key={locale} onClick={() => pick(locale)} className={cn(locale === current && "font-medium")}>
+          <DropdownMenuItem key={locale} onClick={() => pick(locale)} className={cn(locale === current && "font-semibold")}>
             {LOCALE_LABEL[locale]}
             {locale === current && <span className="ml-auto text-xs text-muted-foreground">✓</span>}
           </DropdownMenuItem>

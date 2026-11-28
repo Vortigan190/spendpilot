@@ -91,7 +91,7 @@ export function InvoiceUpload({
         void upload([...e.dataTransfer.files]);
       }}
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-card text-center transition-colors",
+        "flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card text-center transition-colors",
         compact ? "px-4 py-4" : "px-6 py-10",
         over && "border-primary bg-accent/60",
       )}
@@ -104,7 +104,7 @@ export function InvoiceUpload({
       ) : (
         <>
           {!compact && (
-            <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <span className="flex size-10 items-center justify-center rounded-full border-2 border-line bg-sun text-ink">
               <FileUp className="size-5" />
             </span>
           )}
@@ -112,7 +112,7 @@ export function InvoiceUpload({
             <button
               type="button"
               onClick={() => input.current?.click()}
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-link underline-offset-4 hover:underline"
             >
               {t("chooseInvoices")}
             </button>{" "}

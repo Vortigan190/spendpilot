@@ -46,7 +46,7 @@ export function ProjectsView() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -65,15 +65,15 @@ export function ProjectsView() {
           </Button>
         </form>
       ) : (
-        org && <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("managerOnly")}</p>
+        org && <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("managerOnly")}</p>
       )}
 
       {list.isPending ? (
-        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       ) : items.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-pretty text-muted-foreground">{t("empty")}</p>
+        <p className="rounded-2xl border-2 border-dashed px-4 py-10 text-center text-sm text-pretty text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="divide-y panel">
+        <ul className="divide-y-2 panel">
           {items.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               {editing?.id === p.id ? (

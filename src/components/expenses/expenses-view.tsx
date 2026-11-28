@@ -208,7 +208,7 @@ function ExpensesList() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="page-title">{t("title")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {canEdit && (
@@ -235,10 +235,10 @@ function ExpensesList() {
         )}
       </div>
 
-      {!canEdit && org && <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {!canEdit && org && <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
       {canEdit && !canManage && <p className="text-sm text-muted-foreground">{t("editorNote")}</p>}
       {canEdit && limitReached && s?.usage.limit && (
-        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("limitReached", { limit: s.usage.limit })}{" "}
           <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
             {t("seePlans")}
@@ -248,10 +248,10 @@ function ExpensesList() {
 
       {/* Summary */}
       {summary.isPending ? (
-        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-2xl" />
       ) : s ? (
         <>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border-2 bg-border lg:grid-cols-4">
             <Stat label={t("thisMonth")} value={f.money(s.thisMonth, s.currency)}>
               {change === null ? t("noLast") : t("vsLast", { pct: f.percent(change) })}
             </Stat>
@@ -310,7 +310,7 @@ function ExpensesList() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-56">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-8" />
         </div>
         <NativeSelect aria-label={t("period")} value={period} onChange={(e) => setPeriod(e.target.value as Period)} className="w-auto">
@@ -384,13 +384,13 @@ function ExpensesList() {
 
       {/* List */}
       {list.isPending ? (
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       ) : items.length === 0 ? (
         filtered || (s?.total ?? 0) > 0 ? (
-          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
+          <p className="rounded-2xl border-2 border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
         ) : (
-          <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+          <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
+            <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
               <Receipt className="size-5" />
             </span>
             <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -412,7 +412,7 @@ function ExpensesList() {
               <p className="mt-0.5 text-xs text-muted-foreground">{t("dupsIntro")}</p>
               <ul className="mt-3 space-y-2">
                 {dups.data.slice(0, 5).map((group) => (
-                  <li key={group.map((e) => e.id).join()} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2 text-sm">
+                  <li key={group.map((e) => e.id).join()} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 bg-card px-3 py-2 text-sm">
                     <div className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
                       {group.map((e) => (
                         <button key={e.id} type="button" onClick={() => setViewing(e.id)} className="min-w-0 text-left hover:underline">
@@ -485,7 +485,7 @@ function ExpensesList() {
 
 function FilterChip({ label, clearLabel, onClear }: { label: string; clearLabel: string; onClear: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border bg-card py-0.5 pr-1 pl-3 text-sm">
+    <span className="inline-flex items-center gap-1 rounded-full border-2 bg-card py-0.5 pr-1 pl-3 text-sm">
       {label}
       <button
         type="button"

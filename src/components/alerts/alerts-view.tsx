@@ -37,8 +37,8 @@ const ICON: Record<string, LucideIcon> = {
 
 const TONE: Record<string, string> = {
   CRITICAL: "border-l-danger text-danger",
-  WARNING: "border-l-warning text-amber-600 dark:text-warning",
-  INFO: "border-l-primary/50 text-primary",
+  WARNING: "border-l-warning text-warning",
+  INFO: "border-l-primary/50 text-link",
 };
 
 type View = "open" | "all";
@@ -85,7 +85,7 @@ export function AlertsView() {
   if (list.data?.locked) {
     return (
       <div className="space-y-6">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <UpgradePrompt feature="renewalAlerts" pitch={t("lockedPitch")} />
       </div>
     );
@@ -95,7 +95,7 @@ export function AlertsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="page-title">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -114,12 +114,12 @@ export function AlertsView() {
       </div>
 
       {list.data && !list.data.emailConfigured && (
-        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("emailNotSetUp")}
         </p>
       )}
 
-      <div role="group" aria-label={t("show")} className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
+      <div role="group" aria-label={t("show")} className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm">
         {(["open", "all"] as const).map((v) => (
           <button
             key={v}
@@ -139,11 +139,11 @@ export function AlertsView() {
       {list.isPending ? (
         <div className="space-y-2">
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-20 w-full rounded-xl" />
+            <Skeleton key={i} className="h-20 w-full rounded-2xl" />
           ))}
         </div>
       ) : open.length === 0 && view === "open" ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed bg-card px-6 py-16 text-center">
+        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed bg-card px-6 py-16 text-center">
           <BellOff className="size-6 text-muted-foreground" />
           <p className="mt-3 font-medium">{t("emptyTitle")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("emptyBody")}</p>
@@ -167,8 +167,8 @@ function UnownedCard({ items }: { items: AlertItem[] }) {
   const t = useTranslations("alerts");
   if (!items.length) return null;
   return (
-    <section aria-label={t("unownedAria")} className="flex gap-3 rounded-xl border border-l-4 border-l-primary/50 bg-card p-4">
-      <UserX className="mt-0.5 size-4 shrink-0 text-primary" />
+    <section aria-label={t("unownedAria")} className="flex gap-3 rounded-2xl border-2 border-l-4 border-l-primary/50 bg-card p-4">
+      <UserX className="mt-0.5 size-4 shrink-0 text-link" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">{t("unownedTitle", { count: items.length })}</p>
         <p className="mt-0.5 text-sm text-muted-foreground">{t("unownedBody")}</p>
@@ -178,7 +178,7 @@ function UnownedCard({ items }: { items: AlertItem[] }) {
               <li key={a.id}>
                 <Link
                   href={`/subscriptions/${a.subscription.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-0.5 text-xs hover:border-primary/40"
+                  className="inline-flex items-center gap-1.5 rounded-md border-2 py-0.5 pr-2 pl-0.5 text-xs hover:border-line"
                 >
                   <SubscriptionLogo name={a.subscription.name} logoUrl={a.subscription.logoUrl} className="size-5 rounded [&_img]:size-3.5" />
                   {a.subscription.name}
@@ -187,7 +187,7 @@ function UnownedCard({ items }: { items: AlertItem[] }) {
             ) : null,
           )}
         </ul>
-        <Link href="/subscriptions" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+        <Link href="/subscriptions" className="mt-3 inline-block text-sm font-medium text-link hover:underline">
           {t("assignInList")}
         </Link>
       </div>
@@ -222,7 +222,7 @@ function AlertGroup({
             <li
               key={a.id}
               className={cn(
-                "flex gap-3 rounded-xl border border-l-4 bg-card p-4",
+                "flex gap-3 rounded-2xl border-2 border-l-4 bg-card p-4",
                 TONE[a.severity],
                 closed && "border-l-border opacity-70",
               )}
@@ -235,14 +235,14 @@ function AlertGroup({
                   {a.subscription && (
                     <Link
                       href={`/subscriptions/${a.subscription.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-0.5 text-foreground hover:border-primary/40"
+                      className="inline-flex items-center gap-1.5 rounded-md border-2 py-0.5 pr-2 pl-0.5 text-foreground hover:border-line"
                     >
                       <SubscriptionLogo name={a.subscription.name} logoUrl={a.subscription.logoUrl} className="size-5 rounded [&_img]:size-3.5" />
                       {a.subscription.name}
                     </Link>
                   )}
                   {a.type === "NEW_SUBSCRIPTION_FOUND" && !closed && (
-                    <Link href="/scanner" className="text-primary hover:underline">
+                    <Link href="/scanner" className="text-link hover:underline">
                       {t("reviewInScanner")}
                     </Link>
                   )}

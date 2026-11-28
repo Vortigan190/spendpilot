@@ -133,7 +133,7 @@ export function ImportWizard() {
     return (
       <div className="space-y-6">
         <Header />
-        <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>
+        <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>
         <ImportHistory canEdit={false} />
       </div>
     );
@@ -188,7 +188,7 @@ export function ImportWizard() {
             )}
           </section>
 
-          {file && !preview && previewM.isPending && <Skeleton className="h-64 w-full rounded-xl" />}
+          {file && !preview && previewM.isPending && <Skeleton className="h-64 w-full rounded-2xl" />}
 
           {preview && mapping && (
             <>
@@ -345,14 +345,14 @@ function Header() {
       <Link href="/expenses" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("back")}
       </Link>
-      <h1 className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="mt-2 page-title">{t("title")}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
     </div>
   );
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">{children}</p>;
+  return <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">{children}</p>;
 }
 
 function Select({

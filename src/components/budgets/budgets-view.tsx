@@ -92,7 +92,7 @@ export function BudgetsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="page-title">{t("title")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {isAdmin && (
@@ -102,9 +102,9 @@ export function BudgetsView() {
         )}
       </div>
 
-      {org && !isAdmin && <p className="rounded-xl border bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {org && !isAdmin && <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
       {isAdmin && full && (
-        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("limitReached", { limit: limit! })}{" "}
           <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
             {t("seePlans")}
@@ -113,12 +113,12 @@ export function BudgetsView() {
       )}
 
       {list.isPending ? (
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
       ) : !data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : data.budgets.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
             <Gauge className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -185,7 +185,7 @@ export function BudgetsView() {
                   </span>
                   <span>{t("daysLeft", { count: p.period.daysLeft })}</span>
                 </div>
-                <div className="mt-3 space-y-1 border-t pt-3 text-xs text-muted-foreground">
+                <div className="mt-3 space-y-1 border-t-2 pt-3 text-xs text-muted-foreground">
                   {p.committed > p.spent && <p>{t("committed", { amount: money(p.committed) })}</p>}
                   {b.scope === "ALL" && (
                     <p>{t("split", { expenses: money(p.fromExpenses), subscriptions: money(p.fromSubscriptions) })}</p>

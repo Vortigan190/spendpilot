@@ -34,18 +34,18 @@ export function InvoicesView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {status.isPending || list.isPending ? (
-        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
         <>
           {status.data && !status.data.canUpload ? (
             <UpgradePrompt feature="invoiceStorage" compact={invoices.length > 0} pitch={t("lockedPitch")} />
           ) : status.data && !status.data.storage ? (
-            <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">
+            <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
               {t("storageOff")}
             </p>
           ) : (

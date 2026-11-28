@@ -52,7 +52,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
     }),
   );
 
-  if (status.isPending) return <Skeleton className="h-64 w-full rounded-xl" />;
+  if (status.isPending) return <Skeleton className="h-64 w-full rounded-2xl" />;
   if (!status.data) return <p className="text-sm text-danger">{t("loadError")}</p>;
   const s = status.data;
   const busy = checkoutM.isPending || portalM.isPending || demoM.isPending;
@@ -81,29 +81,29 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       {checkout === "success" && (
-        <p role="status" className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm">
+        <p role="status" className="rounded-2xl border-2 border-line bg-mint text-ink px-4 py-3 text-sm">
           {t("thanks")}
         </p>
       )}
       {checkout === "cancelled" && (
-        <p role="status" className="rounded-xl border bg-muted px-4 py-3 text-sm">
+        <p role="status" className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">
           {t("cancelled")}
         </p>
       )}
       {s.demoPlans && (
-        <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">{t("demo")}</p>
+        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">{t("demo")}</p>
       )}
-      {!onSale && <p className="rounded-xl border bg-accent px-4 py-3 text-sm text-accent-foreground">{t("closed")}</p>}
+      {!onSale && <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">{t("closed")}</p>}
 
       {/* Current plan */}
       <section className="panel p-5" aria-labelledby="current-h">
         <div className="flex flex-wrap items-start gap-4">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
             <CreditCard className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -152,7 +152,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
           <h2 id="plans-h" className="text-sm font-semibold">
             {t("plans")}
           </h2>
-          <div role="group" aria-label={tp("billingPeriod")} className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
+          <div role="group" aria-label={tp("billingPeriod")} className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm">
             {(["month", "year"] as const).map((i) => (
               <button
                 key={i}
@@ -198,12 +198,12 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
                 <ul className="mt-3 flex-1 space-y-1.5 text-sm">
                   {p.features.slice(0, 5).map((k) => (
                     <li key={k} className="flex gap-2">
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" /> {tp(k)}
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-link" /> {tp(k)}
                     </li>
                   ))}
                 </ul>
                 {blocked && !isCurrent && (
-                  <p className="mt-3 text-xs text-amber-700 dark:text-warning">
+                  <p className="mt-3 text-xs text-warning">
                     {t("overLimit", { subs: s.usage.subscriptions, users: s.usage.users, plan: p.name })}
                   </p>
                 )}
@@ -241,7 +241,7 @@ function UltraNote() {
     <p className="panel px-4 py-3 text-sm text-muted-foreground">
       {t.rich("ultraNote", { b: (c) => <span className="font-medium text-foreground">{c}</span> })}{" "}
       {href ? (
-        <a href={href} className="font-medium text-primary underline-offset-4 hover:underline">
+        <a href={href} className="font-medium text-link underline-offset-4 hover:underline">
           {t("contactUs")}
         </a>
       ) : (

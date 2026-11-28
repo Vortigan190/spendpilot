@@ -93,7 +93,7 @@ export function CalendarFeedDialog() {
         ) : (
           <div className="space-y-4">
             {url ? (
-              <div className="space-y-2 rounded-lg border border-success/40 bg-success/10 p-3">
+              <div className="space-y-2 rounded-2xl border-2 border-line bg-mint text-ink p-3">
                 <p className="text-sm font-medium">{t("feedCreated")}</p>
                 <div className="flex items-center gap-2">
                   <input
@@ -101,7 +101,7 @@ export function CalendarFeedDialog() {
                     value={url}
                     aria-label={t("feedAddress")}
                     onFocus={(e) => e.currentTarget.select()}
-                    className="h-8 min-w-0 flex-1 rounded-md border bg-card px-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="h-8 min-w-0 flex-1 rounded-md border-2 bg-card px-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   />
                   <Button size="sm" variant="outline" onClick={copy}>
                     {copied ? <Check /> : <Copy />} {copied ? t("feedCopied") : t("feedCopy")}
@@ -127,7 +127,7 @@ export function CalendarFeedDialog() {
               <p className="mt-2 text-xs text-muted-foreground">{t("feedSlow")}</p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+            <div className="flex flex-wrap items-center gap-2 border-t-2 pt-4">
               {feed || url ? (
                 <>
                   <Button variant="outline" size="sm" disabled={busy} onClick={() => create.mutate()}>

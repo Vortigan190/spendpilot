@@ -17,9 +17,9 @@ import { useTRPC } from "@/trpc/client";
 import { ForecastChart, SERIES } from "./forecast-chart";
 
 const LEVEL: Record<"ok" | "warning" | "over", string> = {
-  ok: "bg-success/15 text-emerald-800 dark:text-success",
-  warning: "bg-warning/15 text-amber-800 dark:text-warning",
-  over: "bg-danger/15 text-danger",
+  ok: "bg-mint text-ink",
+  warning: "bg-sun text-ink",
+  over: "bg-rose text-ink",
 };
 const BAR: Record<"ok" | "warning" | "over", string> = { ok: "bg-primary", warning: "bg-warning", over: "bg-danger" };
 
@@ -37,7 +37,7 @@ export function ForecastView() {
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="max-w-2xl">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
       {allowed && (
@@ -52,7 +52,7 @@ export function ForecastView() {
     </div>
   );
 
-  if (!org) return <Skeleton className="h-96 w-full rounded-xl" />;
+  if (!org) return <Skeleton className="h-96 w-full rounded-2xl" />;
   if (!allowed) {
     return (
       <div className="space-y-6">
@@ -65,7 +65,7 @@ export function ForecastView() {
     return (
       <div className="space-y-6">
         {header}
-        <Skeleton className="h-96 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -86,8 +86,8 @@ export function ForecastView() {
     return (
       <div className="space-y-6">
         {header}
-        <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
             <TrendingUp className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -160,14 +160,14 @@ export function ForecastView() {
           <table className="w-full text-sm">
             <caption className="sr-only">{t("chartTitle")}</caption>
             <thead className="text-xs text-muted-foreground">
-              <tr className="border-b">
+              <tr className="border-b-2">
                 <th scope="col" className="py-2 text-left font-medium">{t("colMonth")}</th>
                 <th scope="col" className="py-2 pl-3 text-right font-medium">{t("colScheduled")}</th>
                 <th scope="col" className="py-2 pl-3 text-right font-medium">{t("colEstimate")}</th>
                 <th scope="col" className="py-2 pl-3 text-right font-medium">{t("colTotal")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y-2">
               {data.months
                 .filter((m) => m.kind !== "past")
                 .map((m) => (
@@ -194,7 +194,7 @@ export function ForecastView() {
             {data.upcoming.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("upcomingEmpty")}</p>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y-2">
                 {data.upcoming.map((c) => (
                   <li key={`${c.kind}-${c.id}-${new Date(c.date).toISOString()}`} className="flex items-center gap-3 py-2.5 text-sm">
                     <span className="num w-14 shrink-0 text-xs text-muted-foreground">{f.day(c.date)}</span>
@@ -220,7 +220,7 @@ export function ForecastView() {
             {data.budgets.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {t("budgetsEmpty")}{" "}
-                <Link href="/budgets" className="text-primary hover:underline">
+                <Link href="/budgets" className="text-link hover:underline">
                   {t("budgetsCreate")}
                 </Link>
               </p>

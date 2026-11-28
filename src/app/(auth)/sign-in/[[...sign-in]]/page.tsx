@@ -43,7 +43,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
     <AuthShell>
       <div className="w-full max-w-md">
         <div className="panel p-6">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("tryDemo")}</h1>
+          <h1 className="text-4xl">{t("tryDemo")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("tryDemoBody")}</p>
 
           {members.length === 0 ? (
@@ -59,15 +59,15 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
                     <input type="hidden" name="next" value={nextValue} />
                     <button
                       type="submit"
-                      className="group flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent"
+                      className="group flex w-full items-center gap-3 rounded-2xl border-2 border-line bg-card p-3 text-left transition-colors hover:bg-accent"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-line bg-lilac text-sm font-semibold text-ink">
                         {initials(m.name)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">
+                        <span className="block text-sm font-semibold">
                           {m.name}{" "}
-                          <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
+                          <span className="stamp ml-1 bg-sun text-[10px]">
                             {tr(m.role).toLowerCase()}
                           </span>
                         </span>
@@ -111,7 +111,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {t("newHere")}{" "}
-          <Link href="/sign-up" className="font-medium text-primary hover:underline">
+          <Link href="/sign-up" className="font-medium text-link hover:underline">
             {t("createOwn")}
           </Link>
         </p>

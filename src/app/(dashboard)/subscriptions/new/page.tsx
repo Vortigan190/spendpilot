@@ -46,7 +46,7 @@ export default function NewSubscriptionPage() {
       <Link href="/subscriptions" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("title")}
       </Link>
-      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("new")}</h1>
+      <h1 className="page-title">{t("new")}</h1>
       <p className="mt-1 mb-8 text-sm text-muted-foreground">{t("newSubtitle")}</p>
       <SubscriptionForm
         prefill={prefill}

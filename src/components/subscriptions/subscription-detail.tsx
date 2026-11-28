@@ -70,16 +70,16 @@ export function SubscriptionDetail({ id }: { id: string }) {
   if (detail.isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     );
   }
   if (detail.error || !detail.data) {
     return (
-      <div className="rounded-xl border border-dashed px-6 py-16 text-center">
+      <div className="rounded-2xl border-2 border-dashed px-6 py-16 text-center">
         <p className="font-medium">{t("gone")}</p>
-        <Link href="/subscriptions" className="mt-3 inline-block text-sm text-primary hover:underline">
+        <Link href="/subscriptions" className="mt-3 inline-block text-sm text-link hover:underline">
           {t("backLink")}
         </Link>
       </div>
@@ -103,10 +103,10 @@ export function SubscriptionDetail({ id }: { id: string }) {
       </Link>
 
       <div className="flex flex-wrap items-start gap-4">
-        <SubscriptionLogo name={s.name} logoUrl={s.logoUrl} className="size-14 rounded-xl [&_img]:size-8" />
+        <SubscriptionLogo name={s.name} logoUrl={s.logoUrl} className="size-14 rounded-2xl [&_img]:size-8" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{s.name}</h1>
+            <h1 className="page-title">{s.name}</h1>
             <StatusBadge status={s.status} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -204,7 +204,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
                 </Fact>
                 <Fact label={t("website")}>
                   {s.website ? (
-                    <a href={s.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    <a href={s.website} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
                       {s.website.replace(/^https?:\/\//, "")}
                     </a>
                   ) : (

@@ -24,8 +24,8 @@ type Group = inferRouterOutputs<AppRouter>["quote"]["list"]["groups"][number];
 type Quote = Group["quotes"][number];
 
 const TONE: Record<Quote["shown"], string> = {
-  PENDING: "bg-warning/15 text-amber-800 dark:text-warning",
-  APPROVED: "bg-success/15 text-emerald-800 dark:text-success",
+  PENDING: "bg-sun text-ink",
+  APPROVED: "bg-mint text-ink",
   REJECTED: "bg-muted text-muted-foreground",
   EXPIRED: "bg-muted text-muted-foreground",
 };
@@ -112,12 +112,12 @@ export function QuotesTab() {
       <input ref={fileInput} type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1} onChange={onFile} />
 
       {list.isPending ? (
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
       ) : !list.data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : groups.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
             <FileText className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -127,11 +127,11 @@ export function QuotesTab() {
         <ul className="space-y-4">
           {groups.map((g) => (
             <li key={g.quotes[0].id} className="overflow-hidden panel">
-              <div className="flex items-baseline justify-between gap-3 border-b bg-muted/40 px-4 py-2.5">
+              <div className="flex items-baseline justify-between gap-3 border-b-2 bg-muted/40 px-4 py-2.5">
                 <h3 className="truncate text-sm font-semibold">{g.request ?? t("single")}</h3>
                 <span className="shrink-0 text-xs text-muted-foreground">{t("count", { count: g.quotes.length })}</span>
               </div>
-              <ul className="divide-y">
+              <ul className="divide-y-2">
                 {g.quotes.map((q) => {
                   const open = q.shown === "PENDING";
                   const others = g.quotes.filter((x) => x.id !== q.id && x.status === "PENDING").length;
@@ -142,7 +142,7 @@ export function QuotesTab() {
                           <p className="font-medium">
                             {q.supplierName ?? q.title}
                             {g.cheapestId === q.id && (
-                              <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{t("cheapest")}</span>
+                              <span className="ml-2 stamp bg-mint">{t("cheapest")}</span>
                             )}
                           </p>
                           <p className="text-xs text-muted-foreground">
@@ -193,7 +193,7 @@ export function QuotesTab() {
                           </span>
                         )}
                         {q.file && (
-                          <a href={fileUrl("quote", q.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                          <a href={fileUrl("quote", q.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">
                             <Paperclip className="size-3" /> {t("openFile", { name: q.file.name })}
                           </a>
                         )}

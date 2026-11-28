@@ -16,6 +16,9 @@ import type { SubscriptionDTO } from "@/types";
 import { SubscriptionFilters, type Filters, type View } from "./subscription-filters";
 import { SubscriptionCards, SubscriptionTable } from "./subscription-table";
 
+/** Rows on screen before "Show the others". */
+const PAGE = 15;
+
 export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["status"] }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -30,6 +33,8 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
   });
   const [view, setView] = useState<View>("table");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Long lists open a page at a time, so the first screen stays readable.
+  const [shown, setShown] = useState(PAGE);
 
   const deferred = useDeferredValue(filters);
   const input = useMemo(
@@ -116,8 +121,9 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       else next.add(id);
       return next;
     });
+  const visible = rows.slice(0, shown);
   const toggleAll = () =>
-    setSelected((s) => (rows.every((r) => s.has(r.id)) ? new Set() : new Set(rows.map((r) => r.id))));
+    setSelected((s) => (visible.every((r) => s.has(r.id)) ? new Set() : new Set(visible.map((r) => r.id))));
 
   const ids = [...selected].filter((id) => rows.some((r) => r.id === id));
   const pendingIds = rows.filter((r) => r.status === "PENDING_REVIEW").map((r) => r.id);
@@ -125,31 +131,44 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
   const monthly = active.reduce((s, r) => s + r.monthlyCost, 0);
   // Totals are shown in the currency most of these subscriptions use.
   const currency = active[0]?.currency ?? rows[0]?.currency ?? "EUR";
+  const soon = active.filter((r) => r.nextRenewalDate && daysUntil(r.nextRenewalDate) <= 7).length;
+  const orphans = active.filter((r) => !r.ownerId).length;
+  const trials = rows.filter((r) => r.status === "TRIAL").length;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="page-title">{t("title")}</h1>
+          <p className="mt-2 text-[0.9375rem] font-medium text-muted-foreground">
             {t("shown", { count: rows.length })} ·{" "}
             {t.rich("activeMonthly", {
-              amount: () => <span className="num">{f.money(monthly, currency)}</span>,
+              amount: () => <span className="num font-semibold text-foreground">{f.money(monthly, currency)}</span>,
             })}
           </p>
         </div>
         {canEdit && (
-          <Link href="/subscriptions/new" className={buttonVariants()}>
+          <Link href="/subscriptions/new" className={buttonVariants({ size: "lg" })}>
             <Plus /> {t("add")}
           </Link>
         )}
       </div>
+
+      {rows.length > 0 && (
+        <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <Stat tone="bg-sun text-ink" label={t("statMonthly")} value={f.money(monthly, currency)} note={t("statMonthlyNote", { count: active.length })} />
+          <Stat tone="bg-rose text-ink" label={t("statSoon")} value={String(soon)} note={t("statSoonNote", { count: soon })} />
+          <Stat tone="bg-lilac text-ink" label={t("statNoOwner")} value={String(orphans)} note={t("statNoOwnerNote")} />
+          <Stat tone="bg-ink text-sun" label={t("statTrial")} value={String(trials)} note={t("statTrialNote")} />
+        </dl>
+      )}
 
       <SubscriptionFilters
         value={filters}
         onChange={(f) => {
           setFilters(f);
           setSelected(new Set());
+          setShown(PAGE);
         }}
         view={view}
         onViewChange={setView}
@@ -158,7 +177,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       />
 
       {canEdit && pendingIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-line bg-sun px-4 py-3 text-sm text-ink">
           <span className="flex-1">
             {t.rich("pendingBanner", { count: pendingIds.length, b: (c) => <strong>{c}</strong> })}
           </span>
@@ -172,7 +191,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       )}
 
       {canEdit && ids.length > 0 && (
-        <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 panel px-3 py-2 shadow-md">
+        <div className="panel sticky top-20 z-20 flex flex-wrap items-center gap-2 px-3 py-2">
           <span className="mr-auto text-sm font-medium">{t("selected", { count: ids.length })}</span>
           {can("teamOwnership") && (
             <NativeSelect
@@ -212,33 +231,63 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       {list.isPending ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-12 w-full rounded-lg" />
+            <Skeleton key={i} className="h-14 w-full rounded-2xl" />
           ))}
         </div>
       ) : rows.length === 0 ? (
         <EmptyState filtered={Object.values(filters).some(Boolean)} canEdit={canEdit} />
-      ) : view === "cards" ? (
-        <SubscriptionCards rows={rows} />
       ) : (
-        <>
-          <div className="hidden sm:block">
-            <SubscriptionTable
-              rows={rows}
-              selected={selected}
-              onToggle={toggle}
-              onToggleAll={toggleAll}
-              canEdit={canEdit}
-              canAssignOwners={can("teamOwnership")}
-              categories={categories}
-              members={members}
-              onInlineChange={(id, patch) => update.mutate({ id, data: patch })}
-            />
+        <div className="panel overflow-hidden shadow-raised">
+          {view === "cards" ? (
+            <div className="p-4 sm:p-5">
+              <SubscriptionCards rows={visible} />
+            </div>
+          ) : (
+            <>
+              <div className="hidden sm:block">
+                <SubscriptionTable
+                  rows={visible}
+                  selected={selected}
+                  onToggle={toggle}
+                  onToggleAll={toggleAll}
+                  canEdit={canEdit}
+                  canAssignOwners={can("teamOwnership")}
+                  categories={categories}
+                  members={members}
+                  onInlineChange={(id, patch) => update.mutate({ id, data: patch })}
+                />
+              </div>
+              <div className="p-3 sm:hidden">
+                <SubscriptionCards rows={visible} />
+              </div>
+            </>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-line bg-background px-4 py-3 sm:px-5">
+            <p className="eyebrow text-muted-foreground">{t("shownOf", { shown: visible.length, total: rows.length })}</p>
+            {rows.length > visible.length && (
+              <Button size="sm" variant="outline" onClick={() => setShown((n) => n + PAGE)}>
+                {t("showMore", { count: rows.length - visible.length })}
+              </Button>
+            )}
           </div>
-          <div className="sm:hidden">
-            <SubscriptionCards rows={rows} />
-          </div>
-        </>
+        </div>
       )}
+    </div>
+  );
+}
+
+/** Whole days from now to a date (negative once it has passed). */
+function daysUntil(date: Date | string) {
+  return (new Date(date).getTime() - Date.now()) / 86_400_000;
+}
+
+/** One headline figure in a coloured card that jumps under the pointer. */
+function Stat({ tone, label, value, note }: { tone: string; label: string; value: string; note: string }) {
+  return (
+    <div className={`pop min-w-0 p-4 sm:p-5 ${tone}`}>
+      <dt className="eyebrow text-[0.6875rem] sm:text-xs">{label}</dt>
+      <dd className="figure mt-2 text-2xl break-words min-[360px]:text-[1.75rem] sm:text-[2.5rem]">{value}</dd>
+      <dd className="mt-1 text-xs font-medium opacity-80 sm:text-sm">{note}</dd>
     </div>
   );
 }
@@ -246,8 +295,8 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
 function EmptyState({ filtered, canEdit }: { filtered: boolean; canEdit: boolean }) {
   const t = useTranslations("subs");
   return (
-    <div className="rounded-xl border border-dashed bg-card px-6 py-16 text-center">
-      <p className="font-medium">{filtered ? t("emptyFilteredTitle") : t("noneYet")}</p>
+    <div className="panel border-dashed px-6 py-16 text-center">
+      <p className="display text-3xl">{filtered ? t("emptyFilteredTitle") : t("noneYet")}</p>
       <p className="mt-1 text-sm text-muted-foreground">{filtered ? t("emptyFilteredBody") : t("emptyBody")}</p>
       {!filtered && canEdit && (
         <Link href="/subscriptions/new" className={buttonVariants({ className: "mt-5" })}>

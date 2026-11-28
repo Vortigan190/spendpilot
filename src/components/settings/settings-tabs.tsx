@@ -26,7 +26,7 @@ export function SettingsTabs() {
     current.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [pathname, isAdmin]);
   return (
-    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto border-b [scrollbar-width:none]">
+    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto border-b-2 [scrollbar-width:none]">
       {TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (

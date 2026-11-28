@@ -88,7 +88,7 @@ export function ApiKeysSection() {
   return (
     <section className="panel p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
           <KeyRound className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export function ApiKeysSection() {
         ) : (
           <>
             {created && (
-              <div className="space-y-2 rounded-lg border border-success/40 bg-success/10 p-3 text-sm">
+              <div className="space-y-2 rounded-2xl border-2 border-line bg-mint text-ink p-3 text-sm">
                 <p className="font-medium">{t("apiCreated")}</p>
                 <p className="text-muted-foreground">{t("apiCopyNow")}</p>
                 <div className="flex items-center gap-2">
@@ -123,7 +123,7 @@ export function ApiKeysSection() {
             {keys.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("apiNoKeys")}</p>
             ) : (
-              <ul className="divide-y rounded-lg border">
+              <ul className="divide-y-2 rounded-lg border-2">
                 {keys.map((k) => (
                   <li key={k.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
                     <div className="min-w-40 flex-1">
@@ -190,7 +190,7 @@ export function ApiKeysSection() {
             )}
             {keys.length > 0 && <p className="text-xs text-muted-foreground">{t("apiKeysCount", { count: keys.length, max })}</p>}
 
-            <details className="rounded-lg border px-3 py-2 text-sm">
+            <details className="rounded-lg border-2 px-3 py-2 text-sm">
               <summary className="cursor-pointer font-medium">{t("apiHowTo")}</summary>
               <div className="mt-3 space-y-3">
                 <div>
@@ -207,7 +207,7 @@ export function ApiKeysSection() {
                     {ENDPOINTS.map((e) => (
                       <li key={`${e.method} ${e.path}`} className="[overflow-wrap:anywhere]">
                         <code className="font-mono text-xs">
-                          <span className={e.method === "POST" ? "text-forecast" : "text-primary"}>{e.method}</span> {e.path}
+                          <span className={e.method === "POST" ? "text-forecast" : "text-link"}>{e.method}</span> {e.path}
                           {"query" in e && <span className="text-muted-foreground">{e.query}</span>}
                         </code>
                         <span className="block text-xs text-muted-foreground">{t(e.key)}</span>

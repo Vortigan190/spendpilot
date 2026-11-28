@@ -42,10 +42,10 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
         <Link href="/" className="mb-10 flex justify-center">
           <Logo className="text-lg" />
         </Link>
-        <div className="panel p-6 shadow-sm">
+        <div className="panel p-6 shadow-paper">
           {!invite ? (
             <>
-              <h1 className="text-xl font-semibold">{t("deadTitle")}</h1>
+              <h1 className="text-3xl">{t("deadTitle")}</h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 {error === "used" ? t("deadUsed") : t("deadOther")} {t("deadAsk")}
               </p>
@@ -56,7 +56,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
           ) : (
             <>
               <p className="text-sm text-muted-foreground">{t("invited")}</p>
-              <h1 className="mt-1 text-xl font-semibold">{t("joinOn", { org: invite.organization.name })}</h1>
+              <h1 className="mt-1 text-3xl">{t("joinOn", { org: invite.organization.name })}</h1>
               <p className="mt-2 text-sm">
                 {t.rich(`invitedAs${invite.role}`, {
                   who: invite.invitedBy?.name ?? invite.invitedBy?.email ?? t("yourTeam"),
@@ -80,7 +80,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
               )}
               {step === "wrong-account" && (
                 <div className="mt-6 space-y-3">
-                  <p className="rounded-lg bg-warning/10 p-3 text-sm" role="alert">
+                  <p className="rounded-2xl border-2 border-line bg-sun p-3 text-sm text-ink" role="alert">
                     {t.rich("wrongAccount", { current: identity?.email ?? t("anotherAccount"), email: invite.email, b })}
                   </p>
                   <ClerkSignOutButton redirectUrl={`/sign-in?redirect_url=${here}`}>

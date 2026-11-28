@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { initials } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { openSearch } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
 import { LogoMark } from "./logo";
@@ -55,37 +56,37 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
   const shortcut = useShortcutLabel();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur md:gap-3 md:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[3px] border-line bg-background px-4 md:h-[4.5rem] md:gap-3 md:px-8">
       {/* Phone: the workspace is named here; on wider screens it lives in the sidebar. */}
       <Link href="/dashboard" className="md:hidden" aria-label={tn("home")}>
         <LogoMark />
       </Link>
       <div className="min-w-0 flex-1 md:hidden">
-        <p className="truncate text-sm font-medium">{orgName}</p>
+        <p className="truncate text-sm font-semibold">{orgName}</p>
         <p className="eyebrow truncate text-[9.5px] text-muted-foreground">{t("plan", { plan: plan.charAt(0) + plan.slice(1).toLowerCase() })}</p>
       </div>
 
       <button
         type="button"
         onClick={openSearch}
-        className="hidden h-9 w-full max-w-md items-center gap-2.5 rounded-lg border border-input bg-card px-3 text-sm text-muted-foreground shadow-paper outline-none transition-colors hover:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:flex"
+        className="hidden h-11 w-full max-w-lg items-center gap-2.5 rounded-full border-[3px] border-line bg-card px-4 text-[0.9375rem] text-muted-foreground outline-none transition-shadow hover:shadow-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
       >
-        <Search className="size-4 shrink-0" aria-hidden />
+        <Search className="size-4 shrink-0 text-foreground" aria-hidden />
         <span className="min-w-0 flex-1 truncate text-left">{ts("placeholder")}</span>
-        <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground">{shortcut}</kbd>
+        <kbd className="stamp bg-sun">{shortcut}</kbd>
       </button>
       <div className="hidden flex-1 md:block" />
 
-      <Button variant="ghost" size="icon" className="md:hidden" aria-label={ts("title")} onClick={openSearch}>
+      <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={ts("title")} onClick={openSearch}>
         <Search />
       </Button>
 
       <LanguageSwitcher />
 
       <Button
-        variant="ghost"
-        size="icon"
-        className="max-sm:hidden"
+        variant="outline"
+        size="icon-sm"
+        className="max-sm:hidden md:size-11"
         aria-label={dark ? t("toLight") : t("toDark")}
         onClick={() => setTheme(dark ? "light" : "dark")}
       >
@@ -95,19 +96,19 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
       <Link
         href="/alerts"
         aria-label={openAlerts ? t("alertsOpen", { count: openAlerts }) : t("alerts")}
-        className="relative flex size-8 shrink-0 items-center justify-center rounded-lg text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <Bell className="size-4" />
-        {openAlerts > 0 && (
-          <span className="num absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white ring-2 ring-background">
-            {openAlerts > 99 ? "99+" : openAlerts}
-          </span>
+        className={cn(
+          "press-sm relative flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 text-[0.9375rem] font-semibold text-ink outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring md:h-11 md:border-[3px] md:px-4",
+          openAlerts > 0 ? "bg-rose" : "bg-white",
         )}
+      >
+        <Bell className="size-4 md:hidden" aria-hidden />
+        <span className="max-md:hidden">{t("alerts")}</span>
+        {openAlerts > 0 && <span className="num text-[0.8125rem]">{openAlerts > 99 ? "99+" : openAlerts}</span>}
       </Link>
 
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-ink-foreground outline-none ring-1 ring-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="press-sm flex size-9 shrink-0 items-center justify-center rounded-full bg-violet text-xs font-semibold text-white outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring md:size-11 md:border-[3px] md:text-sm"
           aria-label={t("accountMenu")}
         >
           {initials(user.name ?? user.email)}

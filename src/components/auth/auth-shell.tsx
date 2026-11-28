@@ -14,27 +14,26 @@ export async function AuthShell({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("auth");
   return (
     <main className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden overflow-hidden bg-ink p-12 text-ink-foreground lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden className="guilloche-field pointer-events-none absolute inset-0 text-brass/[0.09]" />
-        <div aria-hidden className="guilloche-rosette pointer-events-none absolute -right-48 -bottom-48 size-[40rem] text-brass/25" />
-        <Link href="/" className="relative self-start rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brass">
-          <Logo tone="ink" className="text-lg" />
+      <aside className="bg-night relative hidden overflow-hidden border-r-[3px] border-line p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div aria-hidden className="gridlines pointer-events-none absolute inset-0" />
+        <Link href="/" className="relative self-start rounded-md outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white">
+          <Logo tone="ink" />
         </Link>
-        <div className="relative max-w-md">
-          <p className="font-display text-4xl leading-[1.1] font-medium tracking-[-0.015em] text-balance xl:text-5xl">{t("asideTitle")}</p>
-          <ul className="mt-8 space-y-3 text-sm text-ink-muted">
+        <div className="relative max-w-lg">
+          <p className="display text-6xl xl:text-7xl">{t("asideTitle")}</p>
+          <ul className="mt-9 space-y-3.5 text-[1.0625rem] text-ink-muted">
             {POINTS.map((key) => (
               <li key={key} className="flex gap-3">
-                <Check className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden />
+                <Check className="mt-1 size-4 shrink-0 text-sun" strokeWidth={3} aria-hidden />
                 {t(key)}
               </li>
             ))}
           </ul>
         </div>
       </aside>
-      <div className="flex min-w-0 flex-col items-center justify-center gap-8 px-4 py-12 sm:py-16">
-        <Link href="/" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden">
-          <Logo className="text-lg" />
+      <div className="dots flex min-w-0 flex-col items-center justify-center gap-8 px-4 py-12 sm:py-16">
+        <Link href="/" className="rounded-md outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring lg:hidden">
+          <Logo />
         </Link>
         {children}
       </div>

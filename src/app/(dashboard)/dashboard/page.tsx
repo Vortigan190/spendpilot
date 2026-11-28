@@ -48,25 +48,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="space-y-6">
         {welcome && <WelcomeBanner />}
         <section className="panel overflow-hidden">
-          <div className="relative overflow-hidden bg-ink px-5 py-8 text-ink-foreground sm:px-8 sm:py-10">
-            <div aria-hidden className="guilloche-rosette pointer-events-none absolute -top-32 -right-24 size-[26rem] text-brass/25" />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--ink)_45%,transparent_100%)]" />
-            <div className="relative max-w-xl">
-              <p className="eyebrow text-brass">{t("startEyebrow")}</p>
-              <h1 className="mt-3 text-3xl font-medium tracking-tight text-balance sm:text-4xl">{t("emptyTitle")}</h1>
+          <div className="bg-night relative overflow-hidden px-5 py-8 text-white sm:px-8 sm:py-10">
+            <div aria-hidden className="gridlines pointer-events-none absolute inset-0" />
+            <div className="relative max-w-2xl">
+              <p className="eyebrow text-sun">{t("startEyebrow")}</p>
+              <h1 className="mt-3 text-4xl sm:text-6xl">{t("emptyTitle")}</h1>
               <p className="mt-3 text-pretty text-ink-muted">{t("emptyBody")}</p>
             </div>
           </div>
           {steps.length > 0 ? (
-            <ul className="divide-y">
+            <ul className="divide-y-2">
               {steps.map((s) => (
                 <li key={s.key}>
-                  <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/50 sm:px-8">
+                  <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent sm:px-8">
                     <span
                       aria-hidden
                       className={
                         s.done
-                          ? "flex size-6 shrink-0 items-center justify-center rounded-full bg-success text-white"
+                          ? "flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-line bg-mint text-ink"
                           : "size-6 shrink-0 rounded-full border-2 border-input"
                       }
                     >
@@ -97,7 +96,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <p className="eyebrow text-muted-foreground">{t("asOf", { date: f.day(new Date(), true) })}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="page-title mt-1">{t("title")}</h1>
         </div>
         {canEdit && (
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
@@ -127,7 +126,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       {o.pendingCount > 0 && (
         <Link
           href="/subscriptions?status=PENDING_REVIEW"
-          className="flex items-center gap-3 rounded-xl border border-primary/30 bg-accent px-4 py-3 text-sm text-accent-foreground transition-colors hover:bg-accent/70"
+          className="flex items-center gap-3 rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-accent-foreground transition-colors hover:bg-accent/70"
         >
           <Inbox className="size-4 shrink-0" />
           <span className="flex-1">{t("pendingFound", { count: o.pendingCount })}</span>
@@ -139,7 +138,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <FxNoteLine note={o.fx} className="-mt-3 text-xs text-pretty text-muted-foreground" />
 
       {/* The summary line of a statement: four figures, each a way into its page. */}
-      <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+      <div className="panel grid grid-cols-2 gap-0.5 overflow-hidden bg-border lg:grid-cols-4">
         <Fact
           href="/subscriptions"
           icon={<CreditCard className="size-3.5" />}
@@ -201,7 +200,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             <CardTitle className="flex items-center gap-2">
               <Gauge className="size-4 text-muted-foreground" /> {t("budgets")}
             </CardTitle>
-            <Link href="/budgets" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            <Link href="/budgets" className="inline-flex items-center gap-1 text-sm text-link hover:underline">
               {budgets.budgets.length ? t("budgetsAll") : t("budgetsSetUp")} <ArrowRight className="size-4" />
             </Link>
           </CardHeader>
@@ -266,7 +265,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             {o.upcoming.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted-foreground">{t("noUpcoming")}</p>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y-2">
                 {o.upcoming.map((s) => (
                   <li key={s.id}>
                     <Link
@@ -288,7 +287,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             )}
             <Link
               href="/subscriptions"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
             >
               {t("viewAll")} <ArrowRight className="size-3.5" />
             </Link>
@@ -299,7 +298,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   );
 }
 
-const FACT_TONE = { warning: "text-amber-800 dark:text-warning", danger: "text-danger" } as const;
+const FACT_TONE = { warning: "text-warning", danger: "text-danger" } as const;
 
 /** One cell of the summary line: a label, a headline figure, a line of context. */
 function Fact({
