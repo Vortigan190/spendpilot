@@ -136,6 +136,7 @@ export async function searchExpenses(orgId: string, i: { start_date?: string; en
     count_shown: Math.min(list.length, limit),
     more: list.length > limit,
     expenses: list.slice(0, limit).map((r) => ({
+      id: r.id,
       date: ymd(r.expenseDate),
       description: r.description,
       supplier: r.supplierName,
@@ -173,6 +174,7 @@ export async function subscriptions(orgId: string, i: { include_inactive?: boole
     monthly_run_rate: [...runRate.entries()].map(([currency, total]) => ({ currency, total })),
     subscriptions: shown
       .map((s) => ({
+        id: s.id,
         name: s.name,
         status: s.status,
         amount: s.amount,
@@ -210,6 +212,7 @@ export async function upcomingPayments(orgId: string, i: { days?: number }, now 
     .filter((s) => isCountedAt(s, now) && s.nextRenewalDate && s.nextRenewalDate >= today && s.nextRenewalDate <= until)
     .sort((a, b) => a.nextRenewalDate!.getTime() - b.nextRenewalDate!.getTime());
   const expenses = open.map((e) => ({
+    id: e.id,
     description: e.description,
     supplier: e.supplier?.name ?? null,
     status: e.status,
@@ -225,6 +228,7 @@ export async function upcomingPayments(orgId: string, i: { days?: number }, now 
     unpaid_totals: totalsByCurrency(expenses),
     overdue_count: expenses.filter((e) => e.overdue).length,
     subscription_renewals: renewals.slice(0, 40).map((s) => ({
+      id: s.id,
       name: s.name,
       date: ymd(s.nextRenewalDate!),
       amount: s.amount,

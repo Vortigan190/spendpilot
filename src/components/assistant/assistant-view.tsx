@@ -11,7 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
+import type { AssistantProposal } from "@/lib/assistant-actions";
 import { AnswerText } from "./answer-text";
+import { ProposalCard } from "./proposal-card";
 
 interface Turn {
   role: "user" | "assistant";
@@ -19,6 +21,8 @@ interface Turn {
   /** For answers: the tools it used, and whether it really answered. */
   toolsUsed?: string[];
   outcome?: "answered" | "refused" | "error";
+  /** Changes it prepared; each waits for a confirmation. */
+  proposals?: AssistantProposal[];
 }
 
 const SUGGESTIONS = ["s1", "s2", "s3", "s4", "s5", "s6"] as const;
@@ -44,6 +48,7 @@ export function AssistantView() {
             text: r.outcome === "answered" ? r.answer : r.outcome === "refused" ? t("refused") : t("failed"),
             toolsUsed: r.toolsUsed,
             outcome: r.outcome,
+            proposals: r.proposals,
           },
         ]);
         queryClient.setQueryData(trpc.assistant.status.queryKey(), (s) => (s ? { ...s, used: r.used } : s));
@@ -137,6 +142,7 @@ export function AssistantView() {
                 >
                   <p className="sr-only">{turn.role === "user" ? t("you") : t("name")}:</p>
                   {turn.role === "assistant" ? <AnswerText text={turn.text} /> : <p className="whitespace-pre-wrap">{turn.text}</p>}
+                  {turn.proposals?.map((p, n) => <ProposalCard key={n} proposal={p} />)}
                   {turn.toolsUsed && turn.toolsUsed.length > 0 && (
                     <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">
                       {t("sources", { list: turn.toolsUsed.map((n) => t(`tool_${n}`)).join(", ") })}

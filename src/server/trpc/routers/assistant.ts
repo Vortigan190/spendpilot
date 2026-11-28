@@ -40,7 +40,10 @@ export const assistantRouter = router({
     };
   }),
 
-  /** Everyone in the workspace can ask: the assistant only reads. */
+  /**
+   * Everyone in the workspace can ask. The assistant reads; for people who can
+   * edit it can also prepare changes, which happen only when they confirm.
+   */
   ask: protectedProcedure
     .input(
       z.object({
@@ -68,9 +71,11 @@ export const assistantRouter = router({
         result = await askAssistant({
           orgId: ctx.orgId,
           locale: ctx.locale,
-          currency: "EUR",
+          currency: ctx.member.organization.currency,
           history: input.history,
           question: input.question,
+          role: ctx.member.role,
+          plan: ctx.member.organization.plan,
         });
       } catch (err) {
         await ctx.db.aiUsage.create({
@@ -104,6 +109,7 @@ export const assistantRouter = router({
         answer: result.answer,
         outcome: result.outcome,
         toolsUsed: result.toolsUsed,
+        proposals: result.proposals,
         used: result.outcome === "error" ? used : used + 1,
         limit: Number.isFinite(limit) ? limit : null,
       };

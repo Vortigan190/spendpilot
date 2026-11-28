@@ -1582,7 +1582,7 @@
   },
   "assistant": {
     "title": "Assistente",
-    "subtitle": "Fai domande sulle spese con parole tue: legge spese, abbonamenti e budget.",
+    "subtitle": "Fai domande sulle spese con parole tue: legge spese, abbonamenti e budget, e può preparare alcune modifiche che confermi tu.",
     "offTitle": "L'assistente non è ancora attivo",
     "offBody": "Serve una chiave API di Anthropic sul server (ANTHROPIC_API_KEY). Tutto il resto di SpendPilot funziona anche senza.",
     "usage": "{used} domande su {limit} questo mese",
@@ -1598,7 +1598,7 @@
     "s3": "Confronta il mese scorso con questo per categoria",
     "s4": "Quali abbonamenti costano di più?",
     "s5": "Come vanno i budget?",
-    "s6": "C'è qualcosa di strano negli ultimi 90 giorni?",
+    "s6": "Segna come controllati gli abbonamenti che si rinnovano questo mese",
     "you": "Tu",
     "name": "Assistente",
     "sources": "Ha consultato: {list}",
@@ -1616,7 +1616,11 @@
     "newChat": "Nuova conversazione",
     "privacy": "Le domande e i dati che l'assistente legge vengono inviati ad Anthropic per scrivere la risposta. Le conversazioni non vengono salvate in SpendPilot.",
     "check": "Le risposte vengono dai tuoi dati, ma controlla le cifre importanti.",
-    "longChat": "Questa conversazione si sta allungando: iniziane una nuova per un argomento diverso."
+    "longChat": "Questa conversazione si sta allungando: iniziane una nuova per un argomento diverso.",
+    "tool_propose_mark_subscriptions_reviewed": "proposta: segna come controllati",
+    "tool_propose_assign_owner": "proposta: assegna un responsabile",
+    "tool_propose_mark_expenses_paid": "proposta: segna come pagate",
+    "tool_propose_add_expense": "proposta: nuova spesa"
   },
   "contracts": {
     "title": "Contratti e preventivi",
@@ -2144,7 +2148,7 @@
     "s1b": "Il testo delle email non viene salvato.",
     "aiTitle": "Dove entra l'intelligenza artificiale",
     "aiA": "Per riconoscere le ricevute nella posta e per leggere le fatture caricate e gli estratti conto in PDF, SpendPilot usa Claude, un modello di Anthropic: il messaggio o il documento viene inviato ad Anthropic solo per estrarne i dati (fornitore, importo, date).",
-    "aiB": "L'assistente funziona allo stesso modo: la domanda e i dati che servono per rispondere vengono inviati ad Anthropic. Le conversazioni non vengono salvate in SpendPilot.",
+    "aiB": "L'assistente funziona allo stesso modo: la domanda e i dati che servono per rispondere vengono inviati ad Anthropic. Le conversazioni non vengono salvate in SpendPilot. Può preparare alcune modifiche, come segnare una spesa come pagata, ma non cambia nulla finché non la confermi tu.",
     "s2Title": "Accessi e chiavi",
     "s2a": "Le chiavi che collegano la casella di posta e il canale Slack sono cifrate con AES-256 prima di essere salvate.",
     "s2b": "Le chiavi API, i link di invito e l'indirizzo privato del calendario vengono mostrati una volta sola: ne viene salvata solo l'impronta (SHA-256), quindi non si possono rileggere dal database.",
@@ -2417,5 +2421,22 @@
     "name_USD": "dollaro USA",
     "name_GBP": "sterlina",
     "name_CHF": "franco svizzero"
+  },
+  "assistantActions": {
+    "aria": "Modifica pronta da confermare",
+    "eyebrow": "Pronta da confermare",
+    "markReviewed": "Segnare {count, plural, =1 {1 abbonamento come controllato} other {# abbonamenti come controllati}}",
+    "assignOwner": "Rendere {name} responsabile di {count, plural, =1 {1 abbonamento} other {# abbonamenti}}",
+    "markPaid": "Segnare {count, plural, =1 {1 spesa come pagata} other {# spese come pagate}} oggi",
+    "addExpense": "Aggiungere questa spesa",
+    "toPay": "ancora da pagare",
+    "more": "e altre {count}",
+    "confirm": "Conferma",
+    "working": "Un attimo…",
+    "cancel": "Annulla",
+    "note": "Non cambia nulla finché non confermi. Viene fatto con i tuoi permessi e scritto nel registro attività.",
+    "done": "Fatto: {count, plural, =1 {1 voce aggiornata} other {# voci aggiornate}}.",
+    "dismissed": "Annullata: non è stato cambiato nulla.",
+    "failed": "Non è stato possibile farlo. Non è stato cambiato nulla."
   }
 }

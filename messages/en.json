@@ -1582,7 +1582,7 @@
   },
   "assistant": {
     "title": "Assistant",
-    "subtitle": "Ask about your spending in your own words: it reads your expenses, subscriptions and budgets.",
+    "subtitle": "Ask about your spending in your own words: it reads expenses, subscriptions and budgets, and can prepare a few changes for you to confirm.",
     "offTitle": "The assistant isn't switched on yet",
     "offBody": "It needs an Anthropic API key on the server (ANTHROPIC_API_KEY). Everything else in SpendPilot works without it.",
     "usage": "{used} of {limit} questions this month",
@@ -1598,7 +1598,7 @@
     "s3": "Compare last month with this month by category",
     "s4": "Which subscriptions cost the most?",
     "s5": "How are the budgets doing?",
-    "s6": "Anything unusual in the last 90 days?",
+    "s6": "Mark as reviewed the subscriptions renewing this month",
     "you": "You",
     "name": "Assistant",
     "sources": "Looked at: {list}",
@@ -1616,7 +1616,11 @@
     "newChat": "New conversation",
     "privacy": "Your questions and the data the assistant reads are sent to Anthropic to write the answer. Conversations aren't saved in SpendPilot.",
     "check": "Answers come from your data, but check the figures that matter.",
-    "longChat": "This conversation is getting long: start a new one for a different topic."
+    "longChat": "This conversation is getting long: start a new one for a different topic.",
+    "tool_propose_mark_subscriptions_reviewed": "proposal: mark as reviewed",
+    "tool_propose_assign_owner": "proposal: assign an owner",
+    "tool_propose_mark_expenses_paid": "proposal: mark as paid",
+    "tool_propose_add_expense": "proposal: new expense"
   },
   "contracts": {
     "title": "Contracts & quotes",
@@ -2144,7 +2148,7 @@
     "s1b": "The text of your emails is not saved.",
     "aiTitle": "Where artificial intelligence comes in",
     "aiA": "To recognise receipts in your mail and to read uploaded invoices and PDF bank statements, SpendPilot uses Claude, a model made by Anthropic: the message or the document is sent to Anthropic only to extract its details (supplier, amount, dates).",
-    "aiB": "The assistant works the same way: your question and the data needed to answer it are sent to Anthropic. Conversations are not saved in SpendPilot.",
+    "aiB": "The assistant works the same way: your question and the data needed to answer it are sent to Anthropic. Conversations are not saved in SpendPilot. It can prepare a few changes, such as marking an expense as paid, but nothing changes until you confirm it yourself.",
     "s2Title": "Access and keys",
     "s2a": "The keys that connect your mailbox and your Slack channel are encrypted with AES-256 before they are stored.",
     "s2b": "API keys, invitation links and your private calendar address are shown once: only their fingerprint (SHA-256) is stored, so they cannot be read back from the database.",
@@ -2417,5 +2421,22 @@
     "name_USD": "US dollar",
     "name_GBP": "pound sterling",
     "name_CHF": "Swiss franc"
+  },
+  "assistantActions": {
+    "aria": "Change ready to confirm",
+    "eyebrow": "Ready to confirm",
+    "markReviewed": "Mark {count, plural, =1 {1 subscription} other {# subscriptions}} as reviewed",
+    "assignOwner": "Make {name} the owner of {count, plural, =1 {1 subscription} other {# subscriptions}}",
+    "markPaid": "Mark {count, plural, =1 {1 expense} other {# expenses}} as paid today",
+    "addExpense": "Add this expense",
+    "toPay": "still to pay",
+    "more": "and {count} more",
+    "confirm": "Confirm",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "note": "Nothing changes until you confirm. It is done with your own permissions and written to the activity log.",
+    "done": "Done: {count, plural, =1 {1 item} other {# items}} updated.",
+    "dismissed": "Cancelled: nothing was changed.",
+    "failed": "It couldn't be done. Nothing was changed."
   }
 }
