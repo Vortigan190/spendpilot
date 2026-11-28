@@ -27,7 +27,7 @@ export default async function SignUpPage() {
     <AuthShell>
       <div className="w-full max-w-md">
         <div className="panel p-6">
-          <h1 className="text-4xl">{t("signUpTitle")}</h1>
+          <h1 className="text-[1.75rem]">{t("signUpTitle")}</h1>
           <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("signUpBody")}</p>
           <SignUpForm />
         </div>

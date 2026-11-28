@@ -55,7 +55,7 @@ export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onOpen, on
   return (
     <div className="overflow-hidden panel">
       <table className="w-full text-sm">
-        <thead className="eyebrow bg-ink text-left text-[11px] text-white">
+        <thead className="eyebrow border-b border-line bg-muted text-left text-muted-foreground">
           <tr>
             <th scope="col" className="hidden px-4 py-2.5 font-medium sm:table-cell">
               {t("colDate")}
@@ -79,7 +79,7 @@ export function ExpenseTable({ items, canEdit, canEditRow, canDelete, onOpen, on
             )}
           </tr>
         </thead>
-        <tbody className="divide-y-2">
+        <tbody className="divide-y">
           {items.map((e) => {
             const open = OPEN.has(e.status);
             const mine = canEditRow(e);

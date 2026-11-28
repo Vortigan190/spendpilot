@@ -1,24 +1,27 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The mark: an orange tile with a thick outline. On paper the outline is ink,
- * on the night surfaces (`tone="ink"`) it is white.
+ * The mark: a midnight-blue square with the initial in the serif. On midnight
+ * surfaces (`tone="ink"`) the square is white and the letter blue.
  */
 export function LogoMark({ className, tone = "paper" }: { className?: string; tone?: "paper" | "ink" }) {
   return (
     <span
       aria-hidden
-      className={cn("inline-block size-[1.875rem] shrink-0 rounded-[9px] border-2 bg-orange", tone === "ink" ? "border-white" : "border-ink", className)}
-    />
+      className={cn(
+        "display inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-xl leading-none font-semibold",
+        tone === "ink" ? "bg-white text-[#0b1f3a]" : "bg-primary text-primary-foreground",
+        className,
+      )}
+    >
+      S
+    </span>
   );
 }
 
-/** The mark and the name, set in the condensed display face. */
+/** The name, set in the serif: no symbol beside it, like the head of a statement. */
 export function Logo({ className, tone = "paper" }: { className?: string; tone?: "paper" | "ink" }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", tone === "ink" && "text-white", className)}>
-      <LogoMark tone={tone} />
-      <span className="display text-[1.625rem] leading-none">SpendPilot</span>
-    </span>
+    <span className={cn("display text-[1.6875rem] leading-none font-semibold", tone === "ink" && "text-white", className)}>SpendPilot</span>
   );
 }

@@ -16,8 +16,8 @@ export function NativeSelect({
     <div className={cn("relative", className)}>
       <select
         className={cn(
-          "w-full appearance-none rounded-full border-input bg-card py-1 font-medium outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60 aria-invalid:border-destructive [&>option]:bg-popover [&>option]:font-normal [&>option]:text-popover-foreground",
-          quiet ? "h-9 border-2 pr-8 pl-3 text-sm" : "h-11 border-[3px] pr-10 pl-4 text-[0.9375rem]",
+          "w-full appearance-none rounded-md border-input bg-card py-1 font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60 aria-invalid:border-destructive [&>option]:bg-popover [&>option]:font-normal [&>option]:text-popover-foreground",
+          quiet ? "h-9 border pr-8 pl-3 text-sm" : "h-10 border pr-10 pl-4 text-[0.9375rem]",
         )}
         {...props}
       >

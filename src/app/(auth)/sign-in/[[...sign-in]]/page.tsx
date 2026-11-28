@@ -43,7 +43,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
     <AuthShell>
       <div className="w-full max-w-md">
         <div className="panel p-6">
-          <h1 className="text-4xl">{t("tryDemo")}</h1>
+          <h1 className="text-[1.75rem]">{t("tryDemo")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("tryDemoBody")}</p>
 
           {members.length === 0 ? (
@@ -59,9 +59,9 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in/[
                     <input type="hidden" name="next" value={nextValue} />
                     <button
                       type="submit"
-                      className="group flex w-full items-center gap-3 rounded-2xl border-2 border-line bg-card p-3 text-left transition-colors hover:bg-accent"
+                      className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left transition-colors hover:bg-accent"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-line bg-lilac text-sm font-semibold text-ink">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-lilac text-sm font-semibold text-ink">
                         {initials(m.name)}
                       </span>
                       <span className="min-w-0 flex-1">

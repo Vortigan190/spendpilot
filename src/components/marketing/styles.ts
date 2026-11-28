@@ -1,23 +1,22 @@
 // Class lists shared by the public pages (landing, pricing, security).
 
 /** Page width and side gutters. */
-export const wrap = "mx-auto w-full max-w-[85rem] px-5 md:px-10";
+export const wrap = "mx-auto w-full max-w-[77.5rem] px-5 md:px-10";
 
-/** The big pill button. The caller adds its fill, e.g. `inkButton`. */
-export const bigButton =
-  "press inline-flex min-h-[3.625rem] items-center justify-center gap-2 rounded-full px-7 text-center text-[1.0625rem] font-semibold outline-none [--line:#14091f] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink";
+/** A square button with a hairline in the heavy rule. The caller adds its fill. */
+export const btn =
+  "inline-flex min-h-[3.125rem] items-center justify-center gap-2 border border-rule px-6 text-center text-[0.96875rem] font-semibold outline-none transition-opacity hover:opacity-[0.88] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-rule";
+export const btnSolid = "bg-primary text-primary-foreground";
+export const btnPlain = "bg-card text-foreground";
+/** The lower button used in the header and inside tables. */
+export const btnSmall = "min-h-11 px-5";
 
-/** Ink button with a white step under it: for coloured backgrounds. */
-export const inkButton = "bg-ink text-white [--pop:#fff]";
-/** White button with an ink step under it. */
-export const whiteButton = "bg-white text-ink [--pop:#14091f]";
+/** The small spaced capitals above a title or under a figure. */
+export const label = "eyebrow text-[0.78125rem] text-muted-foreground";
 
-/** A small white label with a thick outline. */
-export const chip =
-  "inline-flex items-center gap-2 rounded-full border-[3px] border-ink bg-white px-4 py-2 text-[0.9375rem] leading-tight font-semibold text-ink";
+/** A section title in the serif. */
+export const title = "display text-[clamp(2rem,3.6vw,2.875rem)]";
 
-/** A card on a public page: rounder than the app's, always outlined and shadowed in ink. */
-export const popCard = "pop rounded-[1.75rem] shadow-[8px_8px_0_#14091f] [--line:#14091f] [--pop:#14091f]";
-
-/** The same card standing still: for cards with controls inside, which should not move under the pointer. */
-export const stillCard = "rounded-[1.75rem] border-[3px] border-ink shadow-[8px_8px_0_#14091f]";
+/** Cells of the public tables. */
+export const th = "border-b border-line px-3 py-3 sm:px-4 text-left text-[0.78125rem] font-medium tracking-[0.1em] text-muted-foreground uppercase";
+export const td = "border-b border-line px-3 py-3 sm:px-4 text-left text-[0.9375rem]";

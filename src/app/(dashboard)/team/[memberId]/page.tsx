@@ -28,7 +28,7 @@ export default async function MemberToolsPage({ params }: PageProps<"/team/[memb
         <ArrowLeft className="size-4" /> {t("title")}
       </Link>
       <div className="flex flex-wrap items-center gap-4">
-        <span className="flex size-12 items-center justify-center rounded-full border-2 border-line bg-lilac font-semibold text-ink">
+        <span className="flex size-12 items-center justify-center rounded-full border border-line bg-lilac font-semibold text-ink">
           {initials(who)}
         </span>
         <div className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ export default async function MemberToolsPage({ params }: PageProps<"/team/[memb
       </div>
 
       {subscriptions.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed bg-card px-6 py-14 text-center text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-dashed bg-card px-6 py-14 text-center text-sm text-muted-foreground">
           {isMe ? t("noToolsMe") : t("noToolsThem", { name: who })}
         </div>
       ) : (

@@ -51,13 +51,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <div className="bg-night relative overflow-hidden px-5 py-8 text-white sm:px-8 sm:py-10">
             <div aria-hidden className="gridlines pointer-events-none absolute inset-0" />
             <div className="relative max-w-2xl">
-              <p className="eyebrow text-sun">{t("startEyebrow")}</p>
-              <h1 className="mt-3 text-4xl sm:text-6xl">{t("emptyTitle")}</h1>
+              <p className="eyebrow text-white">{t("startEyebrow")}</p>
+              <h1 className="mt-3 text-3xl sm:text-[2.5rem]">{t("emptyTitle")}</h1>
               <p className="mt-3 text-pretty text-ink-muted">{t("emptyBody")}</p>
             </div>
           </div>
           {steps.length > 0 ? (
-            <ul className="divide-y-2">
+            <ul className="divide-y">
               {steps.map((s) => (
                 <li key={s.key}>
                   <Link href={s.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent sm:px-8">
@@ -65,8 +65,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                       aria-hidden
                       className={
                         s.done
-                          ? "flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-line bg-mint text-ink"
-                          : "size-6 shrink-0 rounded-full border-2 border-input"
+                          ? "flex size-6 shrink-0 items-center justify-center rounded-full border border-line bg-mint text-ink"
+                          : "size-6 shrink-0 rounded-full border border-input"
                       }
                     >
                       {s.done && <Check className="size-3.5" strokeWidth={3} />}
@@ -99,7 +99,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <h1 className="page-title mt-1">{t("title")}</h1>
         </div>
         {canEdit && (
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <div className="grid w-full grid-cols-1 gap-2 min-[340px]:grid-cols-2 sm:flex sm:w-auto [&>a]:min-w-0 [&>a]:px-3 sm:[&>a]:px-5">
             <Link href="/expenses?new=1" className={buttonVariants({ variant: "outline" })}>
               <Plus /> <span className="sm:hidden">{t("addExpenseMini")}</span>
               <span className="max-sm:hidden">{t("addExpense")}</span>
@@ -126,7 +126,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       {o.pendingCount > 0 && (
         <Link
           href="/subscriptions?status=PENDING_REVIEW"
-          className="flex items-center gap-3 rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-accent-foreground transition-colors hover:bg-accent/70"
+          className="flex items-center gap-3 rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-accent-foreground transition-colors hover:bg-accent/70"
         >
           <Inbox className="size-4 shrink-0" />
           <span className="flex-1">{t("pendingFound", { count: o.pendingCount })}</span>
@@ -138,7 +138,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <FxNoteLine note={o.fx} className="-mt-3 text-xs text-pretty text-muted-foreground" />
 
       {/* The summary line of a statement: four figures, each a way into its page. */}
-      <div className="panel grid grid-cols-2 gap-0.5 overflow-hidden bg-border lg:grid-cols-4">
+      <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
         <Fact
           href="/subscriptions"
           icon={<CreditCard className="size-3.5" />}
@@ -265,7 +265,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             {o.upcoming.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted-foreground">{t("noUpcoming")}</p>
             ) : (
-              <ul className="divide-y-2">
+              <ul className="divide-y">
                 {o.upcoming.map((s) => (
                   <li key={s.id}>
                     <Link

@@ -13,7 +13,7 @@ export function CreateWorkspaceForm({ firstName }: { firstName: string | null })
   const [state, action, pending] = useActionState<WorkspaceState, FormData>(createClerkWorkspace, {});
   return (
     <div className="pt-10">
-      <h1 className="text-4xl sm:text-5xl">
+      <h1 className="text-3xl sm:text-4xl">
         {firstName ? t("welcomeName", { name: firstName }) : ""}
         {t("whatsCompany")}
       </h1>

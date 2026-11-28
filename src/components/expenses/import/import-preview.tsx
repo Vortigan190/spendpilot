@@ -51,7 +51,7 @@ export function ImportPreview({
 
       <div className="overflow-hidden panel">
         <table className="w-full text-sm">
-          <thead className="eyebrow bg-ink text-left text-[11px] text-white">
+          <thead className="eyebrow border-b border-line bg-muted text-left text-muted-foreground">
             <tr>
               <th scope="col" className="w-10 px-3 py-2.5">
                 <Checkbox checked={allOn} onCheckedChange={(v) => onToggleAll(!!v)} aria-label={t("selectAll")} />
@@ -70,7 +70,7 @@ export function ImportPreview({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y-2">
+          <tbody className="divide-y">
             {rows.slice(0, SHOWN).map((r) => {
               const d = r.draft;
               const notes = [

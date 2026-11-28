@@ -3,92 +3,90 @@ import { getTranslations } from "next-intl/server";
 import { getFormat } from "@/i18n/server";
 import { PLANS } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
-import { Receipt } from "./receipt";
-import { SiteHeader } from "./site-header";
-import { bigButton, chip, inkButton, whiteButton, wrap } from "./styles";
+import { SAMPLE_COUNT, SAMPLE_MONTHLY } from "./sample";
+import { btn, btnPlain, btnSolid, label, td, th, wrap } from "./styles";
 
+/** The four named lines of the sample statement; `cat` is a message key, `soon` marks a renewal within the week. */
+const LINES = [
+  { name: "AWS", cat: "catCloud", days: 4, eur: 340, soon: true },
+  { name: "Datadog", cat: "catDev", days: 7, eur: 186, soon: false },
+  { name: "Adobe Creative Cloud", cat: "catDesign", days: 61, eur: 89.99, soon: false },
+  { name: "ChatGPT", cat: "catTrial", days: 2, eur: 60, soon: true },
+] as const;
+const NAMED = LINES.reduce((sum, l) => sum + l.eur, 0);
+
+/** The opening: what the product is, next to a sample statement that adds up. */
 export async function Hero() {
-  const [t, f] = await Promise.all([getTranslations("landing"), getFormat()]);
+  const [t, f] = await Promise.all([getTranslations("prospetto"), getFormat()]);
   const from = f.money(Math.min(...PLANS.map((p) => p.monthly)), "EUR");
-  const facts = [
-    { dot: "bg-[#18b26b]", text: t("chipBank") },
-    { dot: "bg-violet", text: t("chipAlerts") },
-    { dot: "bg-orange", text: t("chipPrice", { amount: from }) },
-  ];
+  const euro = (n: number) => f.money(n, "EUR", { cents: true });
   return (
-    <div className="bg-hero relative overflow-hidden text-ink">
-      <div aria-hidden className="dots pointer-events-none absolute inset-0" />
-      <SiteHeader overlay />
-      <section className={cn(wrap, "relative flex flex-wrap items-start gap-x-12 gap-y-10 pt-6 md:pt-9")}>
-        <div className="flex min-w-0 flex-[999_1_35rem] flex-col gap-7 lg:pb-24">
-          <p>
-            <span className={chip}>
-              <span aria-hidden className="size-2.5 rounded-full bg-pink" />
-              {t("heroChip")}
-            </span>
-          </p>
-          <h1 className="text-[clamp(3.25rem,11.5vw,11.25rem)] leading-[0.88]">
-            {t.rich("heroTitle", { w: (c) => <span className="text-white [text-shadow:0.03em_0.03em_0_#14091f]">{c}</span> })}
-          </h1>
-          <p className="max-w-[35rem] text-lg leading-normal font-medium text-pretty md:text-[1.3125rem]">{t("heroBody")}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/sign-up" className={cn(bigButton, inkButton)}>
-              {t("startNow")}
+    <section className="border-b border-line bg-paper">
+      <div className={cn(wrap, "flex flex-wrap items-center gap-x-14 gap-y-12 py-14 md:py-20")}>
+        <div className="flex min-w-0 flex-[1_1_28.75rem] flex-col gap-6">
+          <p className={label}>{t("heroLabel")}</p>
+          <h1 className="text-[clamp(2.5rem,5vw,4.125rem)]">{t("heroTitle")}</h1>
+          <p className="max-w-[32.5rem] text-lg leading-[1.6] text-body md:text-[1.15625rem]">{t("heroBody")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/sign-up" className={cn(btn, btnSolid)}>
+              {t("heroStart", { amount: from })}
             </Link>
-            <Link href="#demo" className={cn(bigButton, whiteButton)}>
-              {t("heroCut")}
+            <Link href="#moduli" className={cn(btn, btnPlain)}>
+              {t("heroModules")}
             </Link>
           </div>
-          <ul className="flex flex-wrap gap-2.5">
-            {facts.map((c) => (
-              <li key={c.text} className={cn(chip, "text-sm")}>
-                <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", c.dot)} />
-                {c.text}
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="relative -mb-[4.5rem] flex min-w-0 flex-[1_1_22.5rem] justify-center">
-          <Receipt />
-          <p
-            aria-hidden
-            className="anim-bob absolute top-28 right-[calc(100%-1rem)] hidden rounded-[1.125rem] border-[3px] border-ink bg-sun px-4 py-3 text-[0.9375rem] font-semibold whitespace-nowrap shadow-[5px_5px_0_#14091f] xl:block"
-          >
-            {t("tagBudget")}
-          </p>
-          <p
-            aria-hidden
-            className="anim-bob-slow absolute -top-7 -right-5 hidden rounded-[1.125rem] border-[3px] border-ink bg-violet px-4 py-3 text-[0.9375rem] font-semibold whitespace-nowrap text-white shadow-[5px_5px_0_#14091f] xl:block"
-          >
-            {t("tagDuplicates")}
-          </p>
-        </div>
-      </section>
-    </div>
-  );
-}
 
-const NAMES = ["AWS", "Adobe", "Datadog", "ChatGPT", "Asana", "Confluence", "Buffer", "Calendly", "Canva"];
-
-/** The ink band of tool names running under the hero. */
-export async function Marquee() {
-  const t = await getTranslations("landing");
-  const run = (
-    <span className="pr-10">
-      {NAMES.map((n, i) => (
-        <span key={n}>
-          {n} <span className={i % 2 ? "text-pink" : "text-orange"}>→</span>{" "}
-        </span>
-      ))}
-      <span className="text-white">{t("marquee")}</span> <span className="text-pink">→</span>
-    </span>
-  );
-  return (
-    <div aria-hidden className="overflow-hidden bg-ink py-4 text-sun">
-      <div className="marquee-track display text-[2rem] md:text-[2.75rem]">
-        {run}
-        {run}
+        <figure aria-label={t("tableLabel", { total: f.money(SAMPLE_MONTHLY, "EUR") })} className="min-w-0 flex-[1_1_30rem] border border-line bg-card">
+          <figcaption className="flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-rule px-5 py-4">
+            <span className="display text-[1.3125rem]">{t("tableTitle")}</span>
+            <span className={label}>{t("tableCompany")}</span>
+          </figcaption>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse sm:min-w-[26rem]">
+              <thead>
+                <tr>
+                  <th scope="col" className={th}>
+                    {t("colItem")}
+                  </th>
+                  <th scope="col" className={cn(th, "max-[420px]:hidden")}>
+                    {t("colRenewal")}
+                  </th>
+                  <th scope="col" className={cn(th, "text-right")}>
+                    {t("colAmount")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {LINES.map((l) => (
+                  <tr key={l.name}>
+                    <td className={td}>
+                      {l.name}
+                      <span className="block text-[0.8125rem] text-muted-foreground">{t(l.cat)}</span>
+                    </td>
+                    <td className={cn(td, "num max-[420px]:hidden", l.soon && "text-danger")}>{t("days", { count: l.days })}</td>
+                    <td className={cn(td, "num text-right whitespace-nowrap")}>{euro(l.eur)}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td className={td}>{t("others", { count: SAMPLE_COUNT - LINES.length })}</td>
+                  <td className={cn(td, "num max-[420px]:hidden")}>—</td>
+                  <td className={cn(td, "num text-right whitespace-nowrap")}>{euro(SAMPLE_MONTHLY - NAMED)}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" className="px-3 py-3.5 text-left text-[0.9375rem] font-semibold sm:px-4">
+                    {t("total")}
+                  </th>
+                  <td className="max-[420px]:hidden" />
+                  <td className="num px-3 py-3.5 text-right text-[1.0625rem] font-medium whitespace-nowrap sm:px-4 sm:text-[1.1875rem]">{euro(SAMPLE_MONTHLY)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </figure>
       </div>
-    </div>
+    </section>
   );
 }

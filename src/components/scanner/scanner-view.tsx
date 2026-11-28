@@ -90,13 +90,13 @@ export function ScannerView({ error }: { error?: string }) {
       </div>
 
       {error && ERRORS[error] && (
-        <p role="alert" className="rounded-2xl border-2 border-line bg-rose px-4 py-3 text-sm text-ink">
+        <p role="alert" className="rounded-2xl border border-line bg-rose px-4 py-3 text-sm text-ink">
           {ERRORS[error]}
         </p>
       )}
 
       {s && !hasFeature(s.plan, "emailScanner") && (
-        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+        <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("locked", { plan: planName(s.plan) })}{" "}
           <a href="/settings/billing" className="font-medium underline">
             {tc("seePlans")}
@@ -173,10 +173,10 @@ export function ScannerView({ error }: { error?: string }) {
         s.connections.length > 0 && (
           <section aria-labelledby="inboxes-h" className="space-y-3">
             <h2 id="inboxes-h" className="text-sm font-semibold">{t("connectedInboxes")}</h2>
-            <ul className="divide-y-2 panel">
+            <ul className="divide-y panel">
               {s.connections.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                  <span className="flex size-9 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+                  <span className="flex size-9 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
                     {c.demo ? <Inbox className="size-4" /> : <Mail className="size-4" />}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ function ConnectCard({
 }) {
   return (
     <div className="flex flex-col panel p-5">
-      <span className="flex size-9 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">{icon}</span>
+      <span className="flex size-9 items-center justify-center rounded-2xl border border-line bg-sun text-ink">{icon}</span>
       <p className="mt-3 font-medium">{title}</p>
       <p className="mt-1 mb-4 flex-1 text-sm text-muted-foreground">{body}</p>
       {children}

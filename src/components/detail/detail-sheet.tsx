@@ -61,7 +61,7 @@ export function DetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="border-b-2 px-5 pt-5 pb-4">
+        <SheetHeader className="border-b px-5 pt-5 pb-4">
           <p className="eyebrow text-[10.5px] text-muted-foreground">{eyebrow}</p>
           <SheetTitle className="pr-8 font-display text-xl leading-snug font-medium [overflow-wrap:anywhere]">{title}</SheetTitle>
           <SheetDescription className="sr-only">{t("description")}</SheetDescription>
@@ -75,7 +75,7 @@ export function DetailSheet({
         </SheetHeader>
 
         <Tabs defaultValue="details" className="gap-0">
-          <TabsList variant="line" className="h-10 w-full justify-start gap-4 rounded-none border-b-2 px-5">
+          <TabsList variant="line" className="h-10 w-full justify-start gap-4 rounded-none border-b px-5">
             <TabsTrigger value="details" className="flex-none px-0">
               {t("details")}
             </TabsTrigger>
@@ -90,7 +90,7 @@ export function DetailSheet({
           </TabsList>
 
           <TabsContent value="details" className="px-5 py-4">
-            <dl className="divide-y-2">
+            <dl className="divide-y">
               {facts.map((fact) => (
                 <div key={fact.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-2.5 text-sm">
                   <dt className="text-muted-foreground">{fact.label}</dt>
@@ -129,7 +129,7 @@ function ApprovalTrail({ steps }: { steps: ApprovalStep[] }) {
       {steps.map((s, i) => (
         <li key={s.label} className="relative flex gap-3">
           {i < steps.length - 1 && <span aria-hidden className="absolute top-4 left-[5px] h-[calc(100%+0.5rem)] w-px bg-border" />}
-          <span aria-hidden className={`relative mt-1 size-[11px] shrink-0 rounded-full border-2 ${DOT[s.state]}`} />
+          <span aria-hidden className={`relative mt-1 size-[11px] shrink-0 rounded-full border ${DOT[s.state]}`} />
           <div className="min-w-0 text-sm">
             <p className={s.state === "todo" ? "text-muted-foreground" : "font-medium"}>{s.label}</p>
             {s.detail && <p className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{s.detail}</p>}

@@ -99,7 +99,7 @@ export function ProposalCard({ proposal: p }: { proposal: AssistantProposal }) {
         : p.names;
 
   return (
-    <section aria-label={t("aria")} className="mt-3 rounded-2xl border-2 border-line bg-butter text-ink p-3 text-sm">
+    <section aria-label={t("aria")} className="mt-3 rounded-2xl border border-line bg-butter text-ink p-3 text-sm">
       <p className="eyebrow flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
         <ClipboardCheck className="size-3.5" aria-hidden /> {t("eyebrow")}
       </p>

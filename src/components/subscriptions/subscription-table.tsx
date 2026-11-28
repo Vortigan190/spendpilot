@@ -28,18 +28,10 @@ function renewalClass(date: Date | null) {
   return days <= 7 ? "font-semibold text-danger" : days <= 30 ? "font-medium text-warning" : "";
 }
 
-/** Pastel behind a category, picked from its name so it never changes. */
-const CATEGORY_FILLS = [
-  { pill: "bg-peach", select: "[&_select]:bg-peach" },
-  { pill: "bg-lilac", select: "[&_select]:bg-lilac" },
-  { pill: "bg-mint", select: "[&_select]:bg-mint" },
-  { pill: "bg-rose", select: "[&_select]:bg-rose" },
-  { pill: "bg-sun", select: "[&_select]:bg-sun" },
-  { pill: "bg-sand", select: "[&_select]:bg-sand" },
-] as const;
-const NO_CATEGORY = { pill: "bg-white", select: "[&_select]:bg-white" } as const;
+/** Pale fill behind a category label, picked from its name so it never changes. */
+const CATEGORY_FILLS = ["bg-peach", "bg-lilac", "bg-mint", "bg-rose", "bg-sun", "bg-sand"] as const;
 function categoryFill(name: string | null) {
-  if (!name) return NO_CATEGORY;
+  if (!name) return "bg-white";
   let sum = 0;
   for (const ch of name) sum += ch.codePointAt(0) ?? 0;
   return CATEGORY_FILLS[sum % CATEGORY_FILLS.length];
@@ -55,7 +47,7 @@ export function SubscriptionTable(p: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[820px] text-[0.9375rem]">
-        <thead className="eyebrow bg-ink text-left text-white">
+        <thead className="eyebrow border-b border-line bg-muted text-left text-muted-foreground">
           <tr>
             {p.canEdit && (
               <th className="w-11 py-3.5 pr-1 pl-4">
@@ -80,7 +72,7 @@ export function SubscriptionTable(p: Props) {
           {p.rows.map((s) => (
             <tr
               key={s.id}
-              className={cn("border-b-2 border-line transition-colors last:border-b-0 hover:bg-accent", p.selected.has(s.id) && "bg-accent")}
+              className={cn("border-b transition-colors last:border-b-0 hover:bg-accent", p.selected.has(s.id) && "bg-accent")}
             >
               {p.canEdit && (
                 <td className="py-2.5 pr-1 pl-4">
@@ -94,7 +86,7 @@ export function SubscriptionTable(p: Props) {
                 </td>
               )}
               <td className="px-3 py-2.5 first:pl-5">
-                <Link href={`/subscriptions/${s.id}`} className="flex items-center gap-3 font-semibold hover:underline">
+                <Link href={`/subscriptions/${s.id}`} className="flex items-center gap-3 font-medium hover:underline">
                   <SubscriptionLogo name={s.name} logoUrl={s.logoUrl} />
                   <span className={cn("truncate", GONE.has(s.status) && "text-muted-foreground line-through")}>{s.name}</span>
                 </Link>
@@ -106,7 +98,7 @@ export function SubscriptionTable(p: Props) {
                     aria-label={`${t("category")} — ${s.name}`}
                     value={s.categoryId ?? ""}
                     onChange={(e) => p.onInlineChange(s.id, { categoryId: e.target.value || null })}
-                    className={cn("w-40 [&_select]:text-ink [&_svg]:text-ink", categoryFill(s.categoryName).select)}
+                    className="w-44"
                   >
                     <option value="">{t("uncategorized")}</option>
                     {p.categories.map((c) => (
@@ -116,7 +108,7 @@ export function SubscriptionTable(p: Props) {
                     ))}
                   </NativeSelect>
                 ) : (
-                  <span className={cn("stamp", categoryFill(s.categoryName).pill)}>{s.categoryName ?? t("uncategorized")}</span>
+                  <span className={cn("stamp", categoryFill(s.categoryName))}>{s.categoryName ?? t("uncategorized")}</span>
                 )}
               </td>
               <td className="px-3 py-2.5">

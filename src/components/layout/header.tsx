@@ -56,7 +56,7 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
   const shortcut = useShortcutLabel();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[3px] border-line bg-background px-4 md:h-[4.5rem] md:gap-3 md:px-8">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-4 md:h-16 md:gap-3 md:px-8">
       {/* Phone: the workspace is named here; on wider screens it lives in the sidebar. */}
       <Link href="/dashboard" className="md:hidden" aria-label={tn("home")}>
         <LogoMark />
@@ -69,11 +69,11 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
       <button
         type="button"
         onClick={openSearch}
-        className="hidden h-11 w-full max-w-lg items-center gap-2.5 rounded-full border-[3px] border-line bg-card px-4 text-[0.9375rem] text-muted-foreground outline-none transition-shadow hover:shadow-paper focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
+        className="hidden h-10 w-full max-w-lg items-center gap-2.5 rounded-md border border-input bg-card px-3.5 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
       >
-        <Search className="size-4 shrink-0 text-foreground" aria-hidden />
+        <Search className="size-4 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1 truncate text-left">{ts("placeholder")}</span>
-        <kbd className="stamp bg-sun">{shortcut}</kbd>
+        <kbd className="num rounded-sm border bg-muted px-1.5 py-0.5 text-[10px] font-medium">{shortcut}</kbd>
       </button>
       <div className="hidden flex-1 md:block" />
 
@@ -86,7 +86,7 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
       <Button
         variant="outline"
         size="icon-sm"
-        className="max-sm:hidden md:size-11"
+        className="max-sm:hidden md:size-10"
         aria-label={dark ? t("toLight") : t("toDark")}
         onClick={() => setTheme(dark ? "light" : "dark")}
       >
@@ -97,18 +97,20 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
         href="/alerts"
         aria-label={openAlerts ? t("alertsOpen", { count: openAlerts }) : t("alerts")}
         className={cn(
-          "press-sm relative flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 text-[0.9375rem] font-semibold text-ink outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring md:h-11 md:border-[3px] md:px-4",
-          openAlerts > 0 ? "bg-rose" : "bg-white",
+          "relative flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border px-2.5 text-[0.9375rem] font-medium outline-none hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:h-10 md:px-3.5",
+          openAlerts > 0 ? "border-rule bg-card text-foreground" : "border-input bg-card text-foreground",
         )}
       >
         <Bell className="size-4 md:hidden" aria-hidden />
         <span className="max-md:hidden">{t("alerts")}</span>
-        {openAlerts > 0 && <span className="num text-[0.8125rem]">{openAlerts > 99 ? "99+" : openAlerts}</span>}
+        {openAlerts > 0 && (
+          <span className="num flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary px-1 text-[11px] font-semibold text-primary-foreground">{openAlerts > 99 ? "99+" : openAlerts}</span>
+        )}
       </Link>
 
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="press-sm flex size-9 shrink-0 items-center justify-center rounded-full bg-violet text-xs font-semibold text-white outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring md:size-11 md:border-[3px] md:text-sm"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:size-10 md:text-sm"
           aria-label={t("accountMenu")}
         >
           {initials(user.name ?? user.email)}

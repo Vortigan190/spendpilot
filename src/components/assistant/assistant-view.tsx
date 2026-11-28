@@ -120,7 +120,7 @@ export function AssistantView() {
                       type="button"
                       disabled={limitReached}
                       onClick={() => send(t(k))}
-                      className="rounded-full border-2 bg-card px-3 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                      className="rounded-full border bg-card px-3 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
                     >
                       {t(k)}
                     </button>
@@ -136,7 +136,7 @@ export function AssistantView() {
                 <div
                   className={cn(
                     "max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                    turn.role === "user" ? "bg-primary text-primary-foreground" : "border-2 bg-card",
+                    turn.role === "user" ? "bg-primary text-primary-foreground" : "border bg-card",
                     turn.outcome && turn.outcome !== "answered" && "text-muted-foreground",
                   )}
                 >
@@ -144,7 +144,7 @@ export function AssistantView() {
                   {turn.role === "assistant" ? <AnswerText text={turn.text} /> : <p className="whitespace-pre-wrap">{turn.text}</p>}
                   {turn.proposals?.map((p, n) => <ProposalCard key={n} proposal={p} />)}
                   {turn.toolsUsed && turn.toolsUsed.length > 0 && (
-                    <p className="mt-2 border-t-2 pt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">
                       {t("sources", { list: turn.toolsUsed.map((n) => t(`tool_${n}`)).join(", ") })}
                     </p>
                   )}
@@ -153,7 +153,7 @@ export function AssistantView() {
             ))}
             {ask.isPending && (
               <div className="flex justify-start">
-                <p className="flex items-center gap-2 rounded-2xl border-2 bg-card px-4 py-3 text-sm text-muted-foreground">
+                <p className="flex items-center gap-2 rounded-2xl border bg-card px-4 py-3 text-sm text-muted-foreground">
                   <Sparkles className="size-4 animate-pulse text-link" /> {t("thinking")}
                 </p>
               </div>
@@ -164,7 +164,7 @@ export function AssistantView() {
           {turns.length >= MAX_HISTORY && <p className="text-xs text-muted-foreground">{t("longChat")}</p>}
 
           {limitReached ? (
-            <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+            <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
               {t("limitReached", { limit: s.limit! })}{" "}
               <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
                 {t("seePlans")}
@@ -172,7 +172,7 @@ export function AssistantView() {
             </p>
           ) : (
             <form
-              className="sticky bottom-20 flex items-end gap-2 rounded-2xl border-2 bg-card p-2 shadow-paper md:bottom-4"
+              className="sticky bottom-20 flex items-end gap-2 rounded-2xl border bg-card p-2 md:bottom-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 send(draft);

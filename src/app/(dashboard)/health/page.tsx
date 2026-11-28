@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const SEVERITY = {
   critical: { icon: OctagonAlert, className: "text-danger", key: "sevCritical" },
   warning: { icon: AlertTriangle, className: "text-warning", key: "sevWarning" },
-  info: { icon: Info, className: "text-[#5b21d6] dark:text-lilac", key: "sevInfo" },
+  info: { icon: Info, className: "text-link", key: "sevInfo" },
 } as const;
 
 const HEADLINE: Record<Grade, string> = {
@@ -136,7 +136,7 @@ export default async function HealthPage() {
                         <li key={s.id}>
                           <Link
                             href={`/subscriptions/${s.id}`}
-                            className="flex items-center gap-2 rounded-lg border-2 py-1 pr-3 pl-1 text-sm hover:border-line hover:bg-accent"
+                            className="flex items-center gap-2 rounded-lg border py-1 pr-3 pl-1 text-sm hover:border-line hover:bg-accent"
                           >
                             <SubscriptionLogo name={s.name} logoUrl={s.logoUrl} className="size-6 rounded-md [&_img]:size-4" />
                             {s.name}

@@ -161,10 +161,10 @@ export function CommandPalette() {
         }
       }}
     >
-      <DialogContent showCloseButton={false} className="top-[12vh] translate-y-0 gap-0 overflow-hidden p-0 shadow-raised sm:max-w-xl">
+      <DialogContent showCloseButton={false} className="top-[12vh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
         <DialogTitle className="sr-only">{t("title")}</DialogTitle>
         <DialogDescription className="sr-only">{t("description")}</DialogDescription>
-        <div className="flex items-center gap-3 border-b-2 px-4">
+        <div className="flex items-center gap-3 border-b px-4">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
             value={text}
@@ -220,7 +220,7 @@ export function CommandPalette() {
           {nothing && <li className="px-3 py-6 text-center text-sm text-muted-foreground">{t("empty", { q })}</li>}
         </ul>
 
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t-2 bg-muted/50 px-4 py-2 text-[11px] text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/50 px-4 py-2 text-[11px] text-muted-foreground">
           {q.length < 2 ? <span>{t("hintType")}</span> : <span>{t("hintKeys")}</span>}
         </p>
       </DialogContent>

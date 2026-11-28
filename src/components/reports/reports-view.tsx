@@ -87,15 +87,15 @@ export function ReportsView() {
       ) : !list.data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : list.data.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
             <FileText className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
           <p className="mt-1 max-w-md text-sm text-muted-foreground">{t("emptyBody")}</p>
         </div>
       ) : (
-        <ul className="divide-y-2 panel">
+        <ul className="divide-y panel">
           {list.data.map((r) => (
             <li key={r.period} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">

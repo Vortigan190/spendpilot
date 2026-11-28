@@ -108,8 +108,8 @@ export function ContractsTab() {
       ) : !list.data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
             <FileSignature className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -117,7 +117,7 @@ export function ContractsTab() {
         </div>
       ) : (
         <>
-          <dl className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-2xl border-2 bg-border">
+          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border bg-border">
             {[
               [t("statActive"), String(live.length)],
               [t("statYearly"), f.money(yearly, "EUR")],

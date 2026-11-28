@@ -128,7 +128,7 @@ export function AuditView() {
     return (
       <div className="max-w-3xl space-y-6">
         {header}
-        <p className="flex items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border border-dashed px-4 py-6 text-sm text-muted-foreground">
           <Lock className="size-4 shrink-0" /> {t("adminOnly")}
         </p>
       </div>
@@ -190,8 +190,8 @@ export function AuditView() {
       ) : list.isError ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : entries.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
             <History className="size-5" />
           </span>
           {filtered ? (
@@ -215,7 +215,7 @@ export function AuditView() {
               <h2 id={`day-${d.day}`} className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {recent(d.at) ? `${f.relativeDays(d.at)} · ${f.day(d.at, true)}` : f.day(d.at, true)}
               </h2>
-              <ol className="divide-y-2 panel">
+              <ol className="divide-y panel">
                 {d.entries.map((e) => (
                   <li key={e.id} className="flex gap-3 px-4 py-3">
                     <time dateTime={new Date(e.at).toISOString()} className="num w-14 shrink-0 pt-0.5 text-xs text-muted-foreground">

@@ -45,7 +45,7 @@ export function InvoicesView() {
           {status.data && !status.data.canUpload ? (
             <UpgradePrompt feature="invoiceStorage" compact={invoices.length > 0} pitch={t("lockedPitch")} />
           ) : status.data && !status.data.storage ? (
-            <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+            <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
               {t("storageOff")}
             </p>
           ) : (

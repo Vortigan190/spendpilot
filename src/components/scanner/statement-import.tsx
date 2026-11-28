@@ -108,7 +108,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-3 panel p-5 sm:flex-row sm:items-center">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
           <FileSpreadsheet className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -138,7 +138,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
 
       {result && (
         <div className="panel">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 px-4 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
             <p className="text-sm font-medium">{t("resultCount", { found: result.found.length, lines: result.charges })}</p>
             <p className="text-xs text-muted-foreground">
               {result.skipped > 0 && `${t("unreadable", { count: result.skipped })} · `}
@@ -149,7 +149,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
 
           {result.found.length > 0 && (
             <>
-              <ul className="divide-y-2">
+              <ul className="divide-y">
                 {result.found.map((found) => (
                   <li key={found.key} className="flex items-center gap-3 px-4 py-3">
                     <input
@@ -183,7 +183,7 @@ export function StatementImport({ canEdit }: { canEdit: boolean }) {
                   </li>
                 ))}
               </ul>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
                 <p className="text-xs text-muted-foreground">
                   {result.currencyKnown
                     ? t("pickedNote", { count: picked.size, currency: result.currency })

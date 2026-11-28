@@ -148,18 +148,18 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
           </p>
         </div>
         {canEdit && (
-          <Link href="/subscriptions/new" className={buttonVariants({ size: "lg" })}>
+          <Link href="/subscriptions/new" className={buttonVariants()}>
             <Plus /> {t("add")}
           </Link>
         )}
       </div>
 
       {rows.length > 0 && (
-        <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <Stat tone="bg-sun text-ink" label={t("statMonthly")} value={f.money(monthly, currency)} note={t("statMonthlyNote", { count: active.length })} />
-          <Stat tone="bg-rose text-ink" label={t("statSoon")} value={String(soon)} note={t("statSoonNote", { count: soon })} />
-          <Stat tone="bg-lilac text-ink" label={t("statNoOwner")} value={String(orphans)} note={t("statNoOwnerNote")} />
-          <Stat tone="bg-ink text-sun" label={t("statTrial")} value={String(trials)} note={t("statTrialNote")} />
+        <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+          <Stat label={t("statMonthly")} value={f.money(monthly, currency)} note={t("statMonthlyNote", { count: active.length })} />
+          <Stat label={t("statSoon")} value={String(soon)} note={t("statSoonNote", { count: soon })} alert={soon > 0} />
+          <Stat label={t("statNoOwner")} value={String(orphans)} note={t("statNoOwnerNote")} alert={orphans > 0} />
+          <Stat label={t("statTrial")} value={String(trials)} note={t("statTrialNote")} />
         </dl>
       )}
 
@@ -177,7 +177,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       />
 
       {canEdit && pendingIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-line bg-sun px-4 py-3 text-sm text-ink">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sun px-4 py-3 text-sm text-ink">
           <span className="flex-1">
             {t.rich("pendingBanner", { count: pendingIds.length, b: (c) => <strong>{c}</strong> })}
           </span>
@@ -237,7 +237,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       ) : rows.length === 0 ? (
         <EmptyState filtered={Object.values(filters).some(Boolean)} canEdit={canEdit} />
       ) : (
-        <div className="panel overflow-hidden shadow-raised">
+        <div className="panel overflow-hidden">
           {view === "cards" ? (
             <div className="p-4 sm:p-5">
               <SubscriptionCards rows={visible} />
@@ -262,7 +262,7 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
               </div>
             </>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-line bg-background px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted px-4 py-3 sm:px-5">
             <p className="eyebrow text-muted-foreground">{t("shownOf", { shown: visible.length, total: rows.length })}</p>
             {rows.length > visible.length && (
               <Button size="sm" variant="outline" onClick={() => setShown((n) => n + PAGE)}>
@@ -281,13 +281,13 @@ function daysUntil(date: Date | string) {
   return (new Date(date).getTime() - Date.now()) / 86_400_000;
 }
 
-/** One headline figure in a coloured card that jumps under the pointer. */
-function Stat({ tone, label, value, note }: { tone: string; label: string; value: string; note: string }) {
+/** One headline figure in a cell of the ruled strip above the table. */
+function Stat({ label, value, note, alert }: { label: string; value: string; note: string; alert?: boolean }) {
   return (
-    <div className={`pop min-w-0 p-4 sm:p-5 ${tone}`}>
-      <dt className="eyebrow text-[0.6875rem] sm:text-xs">{label}</dt>
-      <dd className="figure mt-2 text-2xl break-words min-[360px]:text-[1.75rem] sm:text-[2.5rem]">{value}</dd>
-      <dd className="mt-1 text-xs font-medium opacity-80 sm:text-sm">{note}</dd>
+    <div className="min-w-0 bg-card p-4 sm:p-5">
+      <dt className="eyebrow text-[0.6875rem] text-muted-foreground">{label}</dt>
+      <dd className={`figure mt-2 text-2xl break-words sm:text-[2rem] ${alert ? "text-danger" : ""}`}>{value}</dd>
+      <dd className="mt-1 text-xs text-muted-foreground sm:text-[0.8125rem]">{note}</dd>
     </div>
   );
 }
@@ -296,7 +296,7 @@ function EmptyState({ filtered, canEdit }: { filtered: boolean; canEdit: boolean
   const t = useTranslations("subs");
   return (
     <div className="panel border-dashed px-6 py-16 text-center">
-      <p className="display text-3xl">{filtered ? t("emptyFilteredTitle") : t("noneYet")}</p>
+      <p className="display text-2xl">{filtered ? t("emptyFilteredTitle") : t("noneYet")}</p>
       <p className="mt-1 text-sm text-muted-foreground">{filtered ? t("emptyFilteredBody") : t("emptyBody")}</p>
       {!filtered && canEdit && (
         <Link href="/subscriptions/new" className={buttonVariants({ className: "mt-5" })}>

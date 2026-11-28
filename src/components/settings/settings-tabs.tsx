@@ -26,7 +26,7 @@ export function SettingsTabs() {
     current.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [pathname, isAdmin]);
   return (
-    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto border-b-2 [scrollbar-width:none]">
+    <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto border-b [scrollbar-width:none]">
       {TABS.filter((tab) => !tab.adminOnly || isAdmin).map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
@@ -36,7 +36,7 @@ export function SettingsTabs() {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px shrink-0 border-b-2 px-2.5 py-2 text-sm sm:px-3 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground",
+              "-mb-px shrink-0 border-b px-2.5 py-2 text-sm sm:px-3 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground",
               active ? "border-primary font-medium text-foreground" : "border-transparent",
             )}
           >

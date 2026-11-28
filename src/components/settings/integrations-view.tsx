@@ -76,7 +76,7 @@ export function IntegrationsView() {
     return (
       <div className="max-w-3xl space-y-6">
         {header}
-        <p className="flex items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-2xl border border-dashed px-4 py-6 text-sm text-muted-foreground">
           <Lock className="size-4 shrink-0" /> {t("adminOnly")}
         </p>
       </div>
@@ -115,7 +115,7 @@ export function IntegrationsView() {
                 </p>
               </div>
               {conn.lastError && (
-                <p className="flex items-start gap-2 rounded-2xl border-2 border-line bg-sun p-3 text-sm text-ink">
+                <p className="flex items-start gap-2 rounded-2xl border border-line bg-sun p-3 text-sm text-ink">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {t("errorNote", { error: conn.lastError })}
                 </p>
               )}
@@ -147,7 +147,7 @@ export function IntegrationsView() {
                 </NativeSelect>
               </label>
 
-              <div className="flex flex-wrap items-center gap-2 border-t-2 pt-4">
+              <div className="flex flex-wrap items-center gap-2 border-t pt-4">
                 <Button variant="outline" size="sm" disabled={test.isPending} onClick={() => test.mutate()}>
                   <Send /> {t("test")}
                 </Button>

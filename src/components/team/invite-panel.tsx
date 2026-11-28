@@ -102,7 +102,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
       </form>
 
       {result && (result.created.length > 0 || result.skipped.length > 0) && (
-        <div className="mt-5 space-y-3 border-t-2 pt-4 text-sm">
+        <div className="mt-5 space-y-3 border-t pt-4 text-sm">
           {result.created.length > 0 && (
             <ul className="space-y-2">
               {result.created.map((c) => (

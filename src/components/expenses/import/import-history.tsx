@@ -42,7 +42,7 @@ export function ImportHistory({ canEdit, onUndone }: { canEdit: boolean; onUndon
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{list.isPending ? "…" : t("noHistory")}</p>
       ) : (
-        <ul className="divide-y-2 panel">
+        <ul className="divide-y panel">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">

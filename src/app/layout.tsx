@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { enUS, itIT } from "@clerk/localizations";
 import { Analytics } from "@vercel/analytics/next";
@@ -14,8 +14,8 @@ import "./globals.css";
 const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
 // Every figure and small label.
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500", "600"] });
-// Display face for titles: the width axis lets them be set condensed (font-stretch: 75%).
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz", "wdth"] });
+// Serif for titles.
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing");
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${plexSans.variable} ${plexMono.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
@@ -60,8 +60,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       signUpUrl="/sign-up"
       afterSignOutUrl="/"
       localization={locale === "it" ? itIT : enUS}
-      // Clerk's own boxes in the site's colours: ink buttons, round corners.
-      appearance={{ variables: { colorPrimary: "#14091f", borderRadius: "0.875rem" } }}
+      // Clerk's own boxes in the site's colours: midnight-blue buttons, square corners.
+      appearance={{ variables: { colorPrimary: "#0b1f3a", borderRadius: "0.125rem" } }}
     >
       {page}
     </ClerkProvider>

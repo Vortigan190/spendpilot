@@ -32,12 +32,12 @@ export function UpgradePrompt({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-2xl border-2 border-dashed bg-card text-center",
+        "flex flex-col items-center rounded-2xl border border-dashed bg-card text-center",
         compact ? "gap-2 px-4 py-5" : "gap-3 px-6 py-14",
         className,
       )}
     >
-      <span className="flex size-9 items-center justify-center rounded-full border-2 border-line bg-sun text-ink">
+      <span className="flex size-9 items-center justify-center rounded-full border border-line bg-sun text-ink">
         <Lock className="size-4" />
       </span>
       <p className="font-medium">{message}</p>

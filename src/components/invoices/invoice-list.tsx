@@ -51,14 +51,14 @@ export function InvoiceList({ invoices, canEdit, subscriptionId }: { invoices: I
   return (
     <>
     <InvoiceDetail invoice={viewed} onClose={() => setViewing(null)} />
-    <ul className="divide-y-2 panel">
+    <ul className="divide-y panel">
       {invoices.map((inv) => {
         const Icon = inv.mimeType === "application/pdf" ? FileText : ImageIcon;
         const href = `/api/invoices/${inv.id}/file`;
         return (
           <li key={inv.id} className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
                 <Icon className="size-4" />
               </span>
               <div className="min-w-0">
@@ -187,14 +187,14 @@ function InvoiceDetail({ invoice: inv, onClose }: { invoice: Invoice | null; onC
       }
       body={
         inv && (
-          <div className="overflow-hidden rounded-lg border-2 bg-muted/40">
+          <div className="overflow-hidden rounded-lg border bg-muted/40">
             {inv.mimeType === "application/pdf" ? (
               <iframe src={href} title={inv.fileName} className="h-[28rem] w-full bg-white" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element -- served by our own route, after the access check
               <img src={href} alt={inv.fileName} className="max-h-[28rem] w-full object-contain" />
             )}
-            <div className="flex justify-end border-t-2 bg-card px-3 py-2">
+            <div className="flex justify-end border-t bg-card px-3 py-2">
               <a href={`${href}?download`} className="inline-flex items-center gap-1.5 text-sm font-medium text-link hover:underline">
                 <Download className="size-4" /> {td("download")}
               </a>

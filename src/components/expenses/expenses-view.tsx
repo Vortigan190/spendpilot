@@ -235,10 +235,10 @@ function ExpensesList() {
         )}
       </div>
 
-      {!canEdit && org && <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {!canEdit && org && <p className="rounded-2xl border border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
       {canEdit && !canManage && <p className="text-sm text-muted-foreground">{t("editorNote")}</p>}
       {canEdit && limitReached && s?.usage.limit && (
-        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+        <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("limitReached", { limit: s.usage.limit })}{" "}
           <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
             {t("seePlans")}
@@ -251,7 +251,7 @@ function ExpensesList() {
         <Skeleton className="h-28 w-full rounded-2xl" />
       ) : s ? (
         <>
-          <dl className="grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border-2 bg-border lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border lg:grid-cols-4">
             <Stat label={t("thisMonth")} value={f.money(s.thisMonth, s.currency)}>
               {change === null ? t("noLast") : t("vsLast", { pct: f.percent(change) })}
             </Stat>
@@ -387,10 +387,10 @@ function ExpensesList() {
         <Skeleton className="h-64 w-full rounded-2xl" />
       ) : items.length === 0 ? (
         filtered || (s?.total ?? 0) > 0 ? (
-          <p className="rounded-2xl border-2 border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
+          <p className="rounded-2xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
         ) : (
-          <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
-            <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+          <div className="flex flex-col items-center rounded-2xl border border-dashed px-4 py-14 text-center">
+            <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
               <Receipt className="size-5" />
             </span>
             <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -412,7 +412,7 @@ function ExpensesList() {
               <p className="mt-0.5 text-xs text-muted-foreground">{t("dupsIntro")}</p>
               <ul className="mt-3 space-y-2">
                 {dups.data.slice(0, 5).map((group) => (
-                  <li key={group.map((e) => e.id).join()} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 bg-card px-3 py-2 text-sm">
+                  <li key={group.map((e) => e.id).join()} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2 text-sm">
                     <div className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
                       {group.map((e) => (
                         <button key={e.id} type="button" onClick={() => setViewing(e.id)} className="min-w-0 text-left hover:underline">
@@ -485,7 +485,7 @@ function ExpensesList() {
 
 function FilterChip({ label, clearLabel, onClear }: { label: string; clearLabel: string; onClear: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border-2 bg-card py-0.5 pr-1 pl-3 text-sm">
+    <span className="inline-flex items-center gap-1 rounded-full border bg-card py-0.5 pr-1 pl-3 text-sm">
       {label}
       <button
         type="button"

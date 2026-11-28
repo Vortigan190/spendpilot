@@ -33,7 +33,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         aria-label={`Language: ${LOCALE_LABEL[current as "it"] ?? current}`}
         disabled={pending}
         className={cn(
-          "press-sm num flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-card px-2.5 text-[0.8125rem] font-semibold text-card-foreground uppercase outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 md:h-11 md:min-w-11 md:border-[3px] md:px-3.5",
+          "num flex h-9 min-w-9 shrink-0 items-center justify-center rounded-md border border-input bg-card px-2.5 text-[0.8125rem] font-medium text-card-foreground uppercase outline-none hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 md:h-10 md:min-w-10 md:px-3",
           className,
         )}
       >

@@ -14,17 +14,17 @@ export async function AuthShell({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("auth");
   return (
     <main className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="bg-night relative hidden overflow-hidden border-r-[3px] border-line p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <aside className="bg-night relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden className="gridlines pointer-events-none absolute inset-0" />
-        <Link href="/" className="relative self-start rounded-md outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white">
+        <Link href="/" className="relative self-start rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           <Logo tone="ink" />
         </Link>
         <div className="relative max-w-lg">
-          <p className="display text-6xl xl:text-7xl">{t("asideTitle")}</p>
+          <p className="display text-4xl xl:text-5xl">{t("asideTitle")}</p>
           <ul className="mt-9 space-y-3.5 text-[1.0625rem] text-ink-muted">
             {POINTS.map((key) => (
               <li key={key} className="flex gap-3">
-                <Check className="mt-1 size-4 shrink-0 text-sun" strokeWidth={3} aria-hidden />
+                <Check className="mt-1 size-4 shrink-0 text-[#c9d1dc]" aria-hidden />
                 {t(key)}
               </li>
             ))}
@@ -32,7 +32,7 @@ export async function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <div className="dots flex min-w-0 flex-col items-center justify-center gap-8 px-4 py-12 sm:py-16">
-        <Link href="/" className="rounded-md outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring lg:hidden">
+        <Link href="/" className="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:hidden">
           <Logo />
         </Link>
         {children}

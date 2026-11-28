@@ -77,7 +77,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
   }
   if (detail.error || !detail.data) {
     return (
-      <div className="rounded-2xl border-2 border-dashed px-6 py-16 text-center">
+      <div className="rounded-2xl border border-dashed px-6 py-16 text-center">
         <p className="font-medium">{t("gone")}</p>
         <Link href="/subscriptions" className="mt-3 inline-block text-sm text-link hover:underline">
           {t("backLink")}

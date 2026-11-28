@@ -138,7 +138,7 @@ export function CalendarView({ initialMonth, today }: CalendarViewProps) {
         <p className="panel px-4 py-6 text-sm text-danger">{query.error?.message}</p>
       ) : (
         <>
-          <dl className="panel grid grid-cols-1 gap-0.5 overflow-hidden bg-border sm:grid-cols-3">
+          <dl className="panel grid grid-cols-1 gap-px overflow-hidden bg-border sm:grid-cols-3">
             <div className="bg-card p-4 sm:p-5">
               <dt className="eyebrow text-[10px] text-muted-foreground">{past ? t("sumTotal") : t("sumDue")}</dt>
               <dd className="figure mt-2 text-3xl font-medium break-words">{amounts(past ? summary.total : summary.due)}</dd>
@@ -162,7 +162,7 @@ export function CalendarView({ initialMonth, today }: CalendarViewProps) {
           <div className="panel hidden overflow-hidden md:block">
             <table className="w-full table-fixed border-collapse" aria-label={t("gridAria", { month: monthName })}>
               <thead>
-                <tr className="border-b-2 bg-muted/50">
+                <tr className="border-b bg-muted/50">
                   {weekdays.map((w) => (
                     <th key={w.long} scope="col" className="eyebrow px-2 py-2 text-left text-[10px] text-muted-foreground">
                       <abbr title={w.long} className="no-underline">
@@ -174,12 +174,12 @@ export function CalendarView({ initialMonth, today }: CalendarViewProps) {
               </thead>
               <tbody>
                 {weeks.map((week) => (
-                  <tr key={week[0]} className="border-b-2 last:border-b-0">
+                  <tr key={week[0]} className="border-b last:border-b-0">
                     {week.map((day) => {
                       const inMonth = day.startsWith(month);
                       const list = inMonth ? (byDay.get(day) ?? []) : [];
                       return (
-                        <td key={day} className={cn("h-28 border-r-2 align-top last:border-r-0", inMonth ? "bg-card" : "bg-muted/40")}>
+                        <td key={day} className={cn("h-28 border-r align-top last:border-r-0", inMonth ? "bg-card" : "bg-muted/40")}>
                           <div className="p-1.5">
                             <span
                               className={cn(
@@ -237,13 +237,13 @@ export function CalendarView({ initialMonth, today }: CalendarViewProps) {
               {current ? t("agendaFromToday") : t("agenda")}
             </h2>
             {days.length === 0 ? (
-              <div className="mt-3 rounded-2xl border-2 border-dashed bg-card px-6 py-12 text-center">
+              <div className="mt-3 rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
                 <p className="font-medium">{t("empty", { month: monthName })}</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-pretty text-muted-foreground">{t("emptyBody")}</p>
               </div>
             ) : (
               <>
-                {ahead.length > 0 ? <ol className="panel mt-3 divide-y-2">{ahead.map(dayRow)}</ol> : <p className="panel mt-3 px-4 py-5 text-sm text-muted-foreground">{t("agendaNothingAhead")}</p>}
+                {ahead.length > 0 ? <ol className="panel mt-3 divide-y">{ahead.map(dayRow)}</ol> : <p className="panel mt-3 px-4 py-5 text-sm text-muted-foreground">{t("agendaNothingAhead")}</p>}
                 {/* This month's days already behind us: one tap away, not in the way. */}
                 {earlier.length > 0 && (
                   <details className="group mt-3">
@@ -251,7 +251,7 @@ export function CalendarView({ initialMonth, today }: CalendarViewProps) {
                       <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
                       {t("agendaEarlier", { count: earlier.length })}
                     </summary>
-                    <ol className="panel mt-3 divide-y-2">{earlier.map(dayRow)}</ol>
+                    <ol className="panel mt-3 divide-y">{earlier.map(dayRow)}</ol>
                   </details>
                 )}
               </>

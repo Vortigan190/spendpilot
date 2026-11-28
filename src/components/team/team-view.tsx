@@ -123,7 +123,7 @@ export function TeamView() {
       </div>
 
       {isAdmin && seatsLeft <= 0 && (
-        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+        <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
           {t.rich("seatsFull", {
             up: (c) => (
               <Link href="/settings/billing" className="font-medium underline">
@@ -141,7 +141,7 @@ export function TeamView() {
         <h2 id="members-h" className="text-sm font-semibold">
           {t("members")} <span className="font-normal text-muted-foreground">({team.members.length})</span>
         </h2>
-        <ul className="divide-y-2 panel">
+        <ul className="divide-y panel">
           {team.members.map((m) => {
             const isMe = m.id === me.id;
             const name = m.name ?? m.email;
@@ -149,7 +149,7 @@ export function TeamView() {
             const removable = canRemove(me, m).ok;
             return (
               <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-line bg-lilac text-sm font-semibold text-ink">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-lilac text-sm font-semibold text-ink">
                   {initials(name)}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -207,7 +207,7 @@ export function TeamView() {
           })}
           {team.unowned.count > 0 && (
             <li className="flex items-center gap-3 bg-muted/30 px-4 py-3 text-sm">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-dashed text-muted-foreground">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed text-muted-foreground">
                 ?
               </span>
               <span className="flex-1 text-muted-foreground">{t("nobodyYet")}</span>
@@ -231,7 +231,7 @@ export function TeamView() {
           <h2 id="invites-h" className="text-sm font-semibold">
             {t("pendingInvites")} <span className="font-normal text-muted-foreground">({team.invites.length})</span>
           </h2>
-          <ul className="divide-y-2 panel">
+          <ul className="divide-y panel">
             {team.invites.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <Mail className="size-4 shrink-0 text-muted-foreground" />
@@ -335,7 +335,7 @@ function RemoveMember({
       </DialogHeader>
       {owns ? (
         <div className="space-y-3 text-sm">
-          <p className="rounded-lg border-2 bg-muted/40 px-3 py-2.5">
+          <p className="rounded-lg border bg-muted/40 px-3 py-2.5">
             {t("removeOwns", { tools: leaving.toolCount, contracts: leaving.contractCount })}
             {leaving.toolCount > 0 && (
               <span className="block text-xs text-muted-foreground">

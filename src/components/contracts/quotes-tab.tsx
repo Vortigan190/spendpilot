@@ -116,8 +116,8 @@ export function QuotesTab() {
       ) : !list.data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : groups.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
             <FileText className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -127,11 +127,11 @@ export function QuotesTab() {
         <ul className="space-y-4">
           {groups.map((g) => (
             <li key={g.quotes[0].id} className="overflow-hidden panel">
-              <div className="flex items-baseline justify-between gap-3 border-b-2 bg-muted/40 px-4 py-2.5">
+              <div className="flex items-baseline justify-between gap-3 border-b bg-muted/40 px-4 py-2.5">
                 <h3 className="truncate text-sm font-semibold">{g.request ?? t("single")}</h3>
                 <span className="shrink-0 text-xs text-muted-foreground">{t("count", { count: g.quotes.length })}</span>
               </div>
-              <ul className="divide-y-2">
+              <ul className="divide-y">
                 {g.quotes.map((q) => {
                   const open = q.shown === "PENDING";
                   const others = g.quotes.filter((x) => x.id !== q.id && x.status === "PENDING").length;

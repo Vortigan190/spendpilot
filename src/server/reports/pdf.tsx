@@ -6,13 +6,13 @@ import { translatorFor } from "@/i18n/messages";
 import type { MonthlyReport } from "./monthly";
 
 const C = {
-  ink: "#14091f",
-  muted: "#4a4350",
+  ink: "#0b1f3a",
+  muted: "#4a5565",
   line: "#e1e4ea",
   soft: "#eef0f4",
-  primary: "#ff5a1f",
+  primary: "#0b1f3a",
   green: "#1b9e77",
-  forecast: "#7a3cff",
+  forecast: "#2457a6",
   ok: "#0b7f56",
   warning: "#b45309",
   over: "#c93a2e",
@@ -96,7 +96,7 @@ function ReportDocument({ r, locale }: { r: MonthlyReport; locale: Locale }) {
                 <View key={m.month} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
                   <Text style={{ fontSize: 7.5, color: C.muted, marginBottom: 2 }}>{total ? clean(f.money(total, r.currency, { compact: true })) : ""}</Text>
                   <View style={{ width: "70%", height: (m.expenses / max) * 96, backgroundColor: C.green }} />
-                  <View style={{ width: "70%", height: (m.subscriptions / max) * 96, backgroundColor: m.month === r.period ? C.primary : "#ffc9a8" }} />
+                  <View style={{ width: "70%", height: (m.subscriptions / max) * 96, backgroundColor: m.month === r.period ? C.primary : "#c9d1dc" }} />
                 </View>
               );
             })}

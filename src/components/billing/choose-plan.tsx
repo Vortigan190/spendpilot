@@ -57,7 +57,7 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
   return (
     <div className="pt-8">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl sm:text-6xl">
+        <h1 className="text-3xl sm:text-[2.75rem]">
           {lapsed ? t("headLapsed", { org: orgName }) : t("headNew", { org: orgName })}
         </h1>
         <p className="mt-3 text-muted-foreground">
@@ -67,27 +67,27 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
 
       <div className="mx-auto mt-6 max-w-2xl space-y-3">
         {confirming && (
-          <p role="status" className="rounded-2xl border-2 border-line bg-mint text-ink px-4 py-3 text-sm">
+          <p role="status" className="rounded-2xl border border-line bg-mint text-ink px-4 py-3 text-sm">
             {t("confirming")}
           </p>
         )}
         {cancelled && !confirming && (
-          <p role="status" className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">
+          <p role="status" className="rounded-2xl border border-line bg-muted px-4 py-3 text-sm">
             {t("cancelled")}
           </p>
         )}
         {mode === "demo" && canPay && (
-          <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+          <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
             {t("demo")}
           </p>
         )}
         {mode === "closed" && (
-          <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+          <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
             {t("closed")}
           </p>
         )}
         {!canPay && (
-          <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+          <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
             {t("ownerOnly", { owner: ownerName ?? t("them") })}
           </p>
         )}
@@ -106,13 +106,13 @@ export function ChoosePlan({ orgName, canPay, ownerName, mode, cancelled, confir
                     : checkout.mutate({ plan: p.key, interval, returnTo: "choose-plan" })
                 }
                 className={cn(
-                  buttonVariants({ variant: p.featured ? "default" : "outline", size: "lg", className: "w-full [--line:#14091f] [--pop:#14091f]" }),
+                  buttonVariants({ variant: p.featured ? "default" : "outline", className: "w-full" }),
                 )}
               >
                 {mode === "closed" ? t("comingSoon") : tp(p.cta)}
               </button>
             ) : (
-              <div className="h-[3.375rem]" />
+              <div className="h-10" />
             )
           }
         />

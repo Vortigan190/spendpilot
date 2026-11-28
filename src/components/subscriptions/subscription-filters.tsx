@@ -32,7 +32,7 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
   return (
     <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-foreground" />
         <Input
           type="search"
           placeholder={t("searchPlaceholder")}
@@ -85,7 +85,7 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
           ))}
         </NativeSelect>
       </div>
-      <div className="hidden shrink-0 gap-1.5 sm:flex" role="group" aria-label={t("view")}>
+      <div className="hidden shrink-0 sm:flex" role="group" aria-label={t("view")}>
         {(["table", "cards"] as const).map((v) => (
           <button
             key={v}
@@ -93,8 +93,8 @@ export function SubscriptionFilters({ value, onChange, view, onViewChange, categ
             onClick={() => onViewChange(v)}
             aria-pressed={view === v}
             className={cn(
-              "flex h-11 items-center gap-2 rounded-full border-[3px] border-line px-4 text-[0.9375rem] font-semibold outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              view === v ? "bg-ink text-white" : "bg-card text-card-foreground hover:bg-accent",
+              "flex h-10 items-center gap-2 border border-input px-3.5 text-[0.9375rem] font-medium outline-none first:rounded-l-md last:rounded-r-md last:border-l-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              view === v ? "border-primary bg-primary text-primary-foreground" : "bg-card text-card-foreground hover:bg-accent",
             )}
           >
             {v === "table" ? <List className="size-4" aria-hidden /> : <LayoutGrid className="size-4" aria-hidden />}

@@ -86,24 +86,24 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
       </div>
 
       {checkout === "success" && (
-        <p role="status" className="rounded-2xl border-2 border-line bg-mint text-ink px-4 py-3 text-sm">
+        <p role="status" className="rounded-2xl border border-line bg-mint text-ink px-4 py-3 text-sm">
           {t("thanks")}
         </p>
       )}
       {checkout === "cancelled" && (
-        <p role="status" className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">
+        <p role="status" className="rounded-2xl border border-line bg-muted px-4 py-3 text-sm">
           {t("cancelled")}
         </p>
       )}
       {s.demoPlans && (
-        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">{t("demo")}</p>
+        <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">{t("demo")}</p>
       )}
-      {!onSale && <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">{t("closed")}</p>}
+      {!onSale && <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">{t("closed")}</p>}
 
       {/* Current plan */}
       <section className="panel p-5" aria-labelledby="current-h">
         <div className="flex flex-wrap items-start gap-4">
-          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+          <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
             <CreditCard className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -152,7 +152,7 @@ export function BillingView({ checkout, highlight }: { checkout?: "success" | "c
           <h2 id="plans-h" className="text-sm font-semibold">
             {t("plans")}
           </h2>
-          <div role="group" aria-label={tp("billingPeriod")} className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm">
+          <div role="group" aria-label={tp("billingPeriod")} className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
             {(["month", "year"] as const).map((i) => (
               <button
                 key={i}

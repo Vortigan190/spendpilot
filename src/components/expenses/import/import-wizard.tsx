@@ -133,7 +133,7 @@ export function ImportWizard() {
     return (
       <div className="space-y-6">
         <Header />
-        <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>
+        <p className="rounded-2xl border border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>
         <ImportHistory canEdit={false} />
       </div>
     );
@@ -352,7 +352,7 @@ function Header() {
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">{children}</p>;
+  return <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">{children}</p>;
 }
 
 function Select({

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Comparison } from "@/components/marketing/comparison";
-import { PricingCards } from "@/components/marketing/pricing-cards";
-import { Faq, FinalCta } from "@/components/marketing/sections";
+import { PlansTable } from "@/components/marketing/plans-table";
+import { Closing, Faq } from "@/components/marketing/sections";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
-import { chip, wrap } from "@/components/marketing/styles";
-import { cn } from "@/lib/utils";
+import { label, wrap } from "@/components/marketing/styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing");
@@ -13,26 +12,27 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PricingPage() {
-  const [t, tl] = await Promise.all([getTranslations("marketing"), getTranslations("landing")]);
+  const [t, tp] = await Promise.all([getTranslations("marketing"), getTranslations("prospetto")]);
   return (
-    <div className="force-light flex flex-1 flex-col overflow-x-clip bg-paper text-ink">
+    <div className="force-light flex flex-1 flex-col overflow-x-clip bg-card text-foreground">
       <SiteHeader />
       <main className="flex-1">
-        <section className="dots">
-          <div className={`${wrap} flex flex-col gap-10 pt-14 pb-20 md:pt-20 md:pb-28`}>
-            <div>
-              <p>
-                <span className={cn(chip, "bg-sun")}>{t("pricing")}</span>
-              </p>
-              <h1 className="mt-6 max-w-[70rem] text-[clamp(3rem,8vw,8rem)] leading-[0.88]">{tl("pricingTitle")}</h1>
-              <p className="mt-6 max-w-2xl text-xl leading-normal font-medium text-pretty">{t("pricingPageIntro")}</p>
-            </div>
-            <PricingCards />
+        <section className="border-b border-line bg-paper">
+          <div className={`${wrap} flex flex-col gap-5 py-14 md:py-20`}>
+            <p className={label}>{tp("plansLabel")}</p>
+            <h1 className="max-w-[50rem] text-[clamp(2.5rem,5vw,4.125rem)]">{tp("plansTitle")}</h1>
+            <p className="max-w-[40rem] text-lg leading-[1.6] text-body">{t("pricingPageIntro")}</p>
+            <p className="max-w-[40rem] text-[0.9375rem] leading-[1.6] text-body">{tp("plansNote")}</p>
+          </div>
+        </section>
+        <section className="bg-card">
+          <div className={`${wrap} pt-14 md:pt-16`}>
+            <PlansTable />
           </div>
         </section>
         <Comparison />
         <Faq />
-        <FinalCta />
+        <Closing />
       </main>
       <SiteFooter />
     </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { useFormat } from "@/i18n/use-format";
 import { PLANS, ULTRA, ultraContactHref, type PricingPlan } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
@@ -12,8 +13,8 @@ export type Interval = "month" | "year";
 
 interface PricingCardsProps {
   /**
-   * The button under each self-serve plan. Default: a link to sign up (the
-   * landing page). The plan picker passes its own buttons that start checkout.
+   * The button under each self-serve plan. Default: a link to sign up. The
+   * plan picker passes its own buttons that start checkout.
    */
   renderCta?: (plan: PricingPlan, interval: Interval) => React.ReactNode;
 }
@@ -21,11 +22,9 @@ interface PricingCardsProps {
 /** Prices are in euro: SpendPilot is sold to Italian and European teams. */
 const CURRENCY = "EUR";
 
-const card = "pop relative flex h-full flex-col gap-5 rounded-[1.75rem] p-7 text-ink shadow-[8px_8px_0_#14091f] [--line:#14091f] [--pop:#14091f]";
-const cta =
-  "press mt-auto inline-flex min-h-[3.375rem] w-full items-center justify-center rounded-full px-5 text-center text-[1.0625rem] font-semibold outline-none [--line:#14091f] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ink";
+const card = "panel relative flex h-full flex-col gap-5 p-6";
 
-/** One card per plan: white, the featured one on the hero's colours, Ultra in ink. */
+/** One column per plan, with a monthly / yearly switch. Used where a plan is chosen inside the app. */
 export function PricingCards({ renderCta }: PricingCardsProps) {
   const t = useTranslations("plans");
   const f = useFormat();
@@ -34,8 +33,8 @@ export function PricingCards({ renderCta }: PricingCardsProps) {
   const ultraHref = ultraContactHref();
 
   return (
-    <div className="text-ink">
-      <div role="group" aria-label={t("billingPeriod")} className="inline-flex flex-wrap gap-1 rounded-full border-[3px] border-ink bg-white p-1.5 text-[0.9375rem] font-semibold">
+    <div>
+      <div role="group" aria-label={t("billingPeriod")} className="inline-flex text-[0.9375rem] font-medium">
         {[
           { value: false, label: t("monthly") },
           { value: true, label: t("annual"), note: t("twoMonthsFree") },
@@ -46,83 +45,81 @@ export function PricingCards({ renderCta }: PricingCardsProps) {
             aria-pressed={annual === o.value}
             onClick={() => setAnnual(o.value)}
             className={cn(
-              "rounded-full px-4 py-2 transition-colors outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink",
-              annual === o.value ? "bg-ink text-white" : "hover:bg-butter",
+              "border border-input px-4 py-2 outline-none first:rounded-l-md last:rounded-r-md last:border-l-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              annual === o.value ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent",
             )}
           >
             {o.label}
-            {o.note && <span className={cn("num ml-2 text-xs", annual === o.value ? "text-sun" : "text-[#c73a06]")}>{o.note}</span>}
+            {o.note && <span className={cn("num ml-2 text-xs", annual === o.value ? "opacity-80" : "text-muted-foreground")}>{o.note}</span>}
           </button>
         ))}
       </div>
 
-      <ul className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <ul className="mt-8 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p) => {
           const perMonth = annual ? p.annual / 12 : p.monthly;
           return (
-            <li key={p.key} className={cn(card, p.featured ? "bg-hero" : "bg-white")}>
-              {p.featured && (
-                <span className="absolute -top-5 right-5 rotate-6 rounded-full border-[3px] border-ink bg-sun px-4 py-2 text-sm leading-tight font-semibold">
-                  {t("mostTeams")}
-                </span>
-              )}
+            <li key={p.key} className={cn(card, p.featured && "border-t-2 border-t-rule")}>
               <div>
-                <h3 className="display text-[2.5rem]">{p.name}</h3>
-                <p className={cn("mt-2 text-[0.9375rem]", p.featured ? "font-medium" : "text-[#4a4350]")}>{t(p.blurb)}</p>
+                {p.featured && <p className="eyebrow mb-2 text-[0.6875rem] text-muted-foreground">{t("mostTeams")}</p>}
+                <h3 className="display text-2xl">{p.name}</h3>
+                <p className="mt-1.5 text-sm text-muted-foreground">{t(p.blurb)}</p>
               </div>
               <div>
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="num text-[3.25rem] leading-none font-semibold">{f.money(perMonth, CURRENCY, { cents: perMonth % 1 !== 0 })}</span>
-                  <span className="text-[1.0625rem]">{t("perMonth")}</span>
+                <p className="flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="num text-[2.25rem] leading-none font-medium">{f.money(perMonth, CURRENCY, { cents: perMonth % 1 !== 0 })}</span>
+                  <span className="text-sm text-muted-foreground">{t("perMonth")}</span>
                 </p>
-                <p className={cn("num mt-2 min-h-5 text-xs", !p.featured && "text-[#4a4350]")}>
+                <p className="mt-2 min-h-5 text-xs text-muted-foreground">
                   {annual ? t("billedYearly", { amount: f.money(p.annual, CURRENCY) }) : p.key === "SOLO" ? t("forOnePerson") : t("flatNotPerSeat")}
                 </p>
               </div>
               <Features limits={p.limits} features={p.features} />
-              {renderCta ? (
-                <div className="mt-auto">{renderCta(p, interval)}</div>
-              ) : (
-                <Link href="/sign-up" className={cn(cta, p.featured ? "bg-ink text-white [--pop:#fff]" : "bg-white [--pop:#14091f]")}>
-                  {t(p.cta)}
-                </Link>
-              )}
+              <div className="mt-auto">
+                {renderCta ? (
+                  renderCta(p, interval)
+                ) : (
+                  <Link href="/sign-up" className={buttonVariants({ variant: p.featured ? "default" : "outline", className: "w-full" })}>
+                    {t(p.cta)}
+                  </Link>
+                )}
+              </div>
             </li>
           );
         })}
 
-        <li className={cn(card, "bg-ink text-white")}>
+        <li className={card}>
           <div>
-            <h3 className="display text-[2.5rem]">{ULTRA.name}</h3>
-            <p className="mt-2 text-[0.9375rem] text-ink-muted">{t(ULTRA.blurb)}</p>
+            <h3 className="display text-2xl">{ULTRA.name}</h3>
+            <p className="mt-1.5 text-sm text-muted-foreground">{t(ULTRA.blurb)}</p>
           </div>
           <div>
-            <p className="num text-[2.5rem] leading-[1.3] font-semibold text-sun">{t("custom")}</p>
-            <p className="num mt-2 min-h-5 text-xs text-ink-muted">{t("annualContract")}</p>
+            <p className="display text-[2.25rem] leading-none">{t("custom")}</p>
+            <p className="mt-2 min-h-5 text-xs text-muted-foreground">{t("annualContract")}</p>
           </div>
-          <Features limits={[...ULTRA.limits]} features={[...ULTRA.features]} tone="ink" />
-          {ultraHref ? (
-            <a href={ultraHref} className={cn(cta, "bg-sun text-ink [--pop:#ff3d8b]")}>
-              {t(ULTRA.cta)}
-            </a>
-          ) : (
-            <p className="mt-auto flex min-h-[3.375rem] items-center justify-center rounded-full border-[3px] border-dashed border-white/40 px-5 text-center text-[0.9375rem] text-ink-muted">
-              {t("contactSoon")}
-            </p>
-          )}
+          <Features limits={[...ULTRA.limits]} features={[...ULTRA.features]} />
+          <div className="mt-auto">
+            {ultraHref ? (
+              <a href={ultraHref} className={buttonVariants({ variant: "outline", className: "w-full" })}>
+                {t(ULTRA.cta)}
+              </a>
+            ) : (
+              <p className="flex min-h-10 items-center justify-center border border-dashed px-4 text-center text-sm text-muted-foreground">{t("contactSoon")}</p>
+            )}
+          </div>
         </li>
       </ul>
     </div>
   );
 }
 
-function Features({ limits, features, tone = "paper" }: { limits: string[]; features: string[]; tone?: "paper" | "ink" }) {
+function Features({ limits, features }: { limits: string[]; features: string[] }) {
   const t = useTranslations("plans");
   return (
-    <ul className="space-y-2 text-[0.9375rem] leading-snug">
+    <ul className="space-y-2 border-t pt-4 text-sm leading-snug">
       {[...limits, ...features].map((key, i) => (
-        <li key={key} className={cn("flex gap-2.5", i < limits.length && "font-semibold")}>
-          <Check className={cn("mt-0.5 size-4 shrink-0", tone === "ink" && "text-sun")} strokeWidth={3} aria-hidden />
+        <li key={key} className={cn("flex gap-2.5", i < limits.length && "font-medium")}>
+          <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           {t(key)}
         </li>
       ))}

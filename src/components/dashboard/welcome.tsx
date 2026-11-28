@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PartyPopper, X } from "lucide-react";
 
-const COLORS = ["#ff5a1f", "#1b9e77", "#c47f06", "#c2477f", "#2a8fd0"];
+const COLORS = ["#0b1f3a", "#1b9e77", "#c47f06", "#c2477f", "#2a8fd0"];
 
 /** One short burst of confetti (canvas, no library). Skipped with reduced motion. */
 function Confetti() {
@@ -71,7 +71,7 @@ export function WelcomeBanner() {
   return (
     <>
       <Confetti />
-      <div role="status" className="flex items-start gap-3 rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-accent-foreground">
+      <div role="status" className="flex items-start gap-3 rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-accent-foreground">
         <PartyPopper className="mt-0.5 size-4 shrink-0" />
         <p className="flex-1">
           <strong>{t("welcomeTitle")}</strong> {t("welcomeBody")}

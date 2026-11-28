@@ -87,7 +87,7 @@ export function OnboardingWizard() {
       {step === "connect" && (
         <section className="space-y-6">
           <div>
-            <h1 className="text-4xl sm:text-5xl">{t("connectTitle")}</h1>
+            <h1 className="text-3xl sm:text-4xl">{t("connectTitle")}</h1>
             <p className="mt-2 text-muted-foreground">{t("connectBody")}</p>
           </div>
 
@@ -152,7 +152,7 @@ export function OnboardingWizard() {
 
       {step === "review" && (
         <section className="space-y-6">
-          <h1 className="text-4xl sm:text-5xl">{t("reviewTitle")}</h1>
+          <h1 className="text-3xl sm:text-4xl">{t("reviewTitle")}</h1>
           <ScanResults pending={scanner.data.pending} canEdit />
           <Button onClick={() => setStep("invite")}>
             {t("continue")} <ArrowRight />
@@ -163,7 +163,7 @@ export function OnboardingWizard() {
       {step === "invite" && (
         <section className="space-y-6">
           <div>
-            <h1 className="text-4xl sm:text-5xl">{t("inviteTitle")}</h1>
+            <h1 className="text-3xl sm:text-4xl">{t("inviteTitle")}</h1>
             <p className="mt-2 text-muted-foreground">{t("inviteBody")}</p>
           </div>
           {PLAN_LIMITS[plan].users > 1 ? (

@@ -16,7 +16,7 @@ export default async function NotFound() {
         <Logo />
       </Link>
       <p className="num text-sm text-link">404</p>
-      <h1 className="mt-2 text-5xl sm:text-7xl">{t("notFoundHeading")}</h1>
+      <h1 className="mt-2 text-4xl sm:text-5xl">{t("notFoundHeading")}</h1>
       <p className="mt-3 max-w-md text-muted-foreground">{t("notFoundBody")}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href="/dashboard" className={buttonVariants()}>

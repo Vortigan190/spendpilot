@@ -123,7 +123,7 @@ export function RequestsView() {
         <p className="panel px-4 py-6 text-sm text-danger">{list.error?.message}</p>
       ) : (
         <>
-          <dl className="panel grid grid-cols-1 gap-0.5 overflow-hidden bg-border sm:grid-cols-3">
+          <dl className="panel grid grid-cols-1 gap-px overflow-hidden bg-border sm:grid-cols-3">
             <div className="bg-card p-4 sm:p-5">
               <dt className="eyebrow text-[10px] text-muted-foreground">{t("sumPending")}</dt>
               <dd className={cn("figure mt-2 text-3xl font-medium", totals.pending > 0 && "text-warning")}>{totals.pending}</dd>
@@ -145,7 +145,7 @@ export function RequestsView() {
             </div>
           </dl>
 
-          <div role="group" aria-label={t("filterLabel")} className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm shadow-paper">
+          <div role="group" aria-label={t("filterLabel")} className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
             {FILTERS.map((key) => (
               <button
                 key={key}
@@ -164,8 +164,8 @@ export function RequestsView() {
           </div>
 
           {rows.length === 0 ? (
-            <div className="rounded-2xl border-2 border-dashed bg-card px-6 py-14 text-center">
-              <span className="mx-auto flex size-10 items-center justify-center rounded-full border-2 border-line bg-sun text-ink">
+            <div className="rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
+              <span className="mx-auto flex size-10 items-center justify-center rounded-full border border-line bg-sun text-ink">
                 <ShoppingBag className="size-5" aria-hidden />
               </span>
               <p className="mt-3 font-medium">{all.length === 0 ? t("emptyTitle") : t("emptyOpen")}</p>
@@ -177,7 +177,7 @@ export function RequestsView() {
               )}
             </div>
           ) : (
-            <ul className="panel divide-y-2">
+            <ul className="panel divide-y">
               {rows.map((r) => {
                 const cycle = subscriptionCycle(r.cadence);
                 const addHref = cycle
@@ -221,7 +221,7 @@ export function RequestsView() {
                     )}
 
                     {rejecting === r.id ? (
-                      <div className="mt-4 space-y-2 rounded-lg border-2 bg-muted/40 p-3">
+                      <div className="mt-4 space-y-2 rounded-lg border bg-muted/40 p-3">
                         <label htmlFor={`note-${r.id}`} className="text-sm font-medium">
                           {t("rejectNote")}
                         </label>
@@ -338,7 +338,7 @@ function RequestDetail({ request: r, onClose }: { request: RequestRow | null; on
         { label: t("fNeededBy"), value: r.neededBy ? <span className="num">{f.day(r.neededBy, true)}</span> : "—" },
         ...(r.cadence !== "ONE_TIME" ? [{ label: td("perYear"), value: <span className="num">{f.money(yearlyCost(r.amount, r.cadence), r.currency)}</span> }] : []),
       ]}
-      body={r.reason ? <p className="rounded-lg border-2 bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{r.reason}</p> : undefined}
+      body={r.reason ? <p className="rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{r.reason}</p> : undefined}
       approval={approval}
       entity={{ type: "purchaseRequest", id: r.id }}
     />

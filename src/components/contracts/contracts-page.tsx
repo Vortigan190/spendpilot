@@ -20,7 +20,7 @@ export function ContractsPage() {
         <h1 className="page-title">{t("title")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
-      <div role="group" className="inline-flex rounded-lg border-2 bg-card p-0.5 text-sm">
+      <div role="group" className="inline-flex rounded-lg border bg-card p-0.5 text-sm">
         {(["contracts", "quotes"] as const).map((k) => (
           <button
             key={k}

@@ -102,9 +102,9 @@ export function BudgetsView() {
         )}
       </div>
 
-      {org && !isAdmin && <p className="rounded-2xl border-2 border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
+      {org && !isAdmin && <p className="rounded-2xl border border-line bg-muted px-4 py-3 text-sm">{t("viewerNote")}</p>}
       {isAdmin && full && (
-        <p className="rounded-2xl border-2 border-line bg-butter px-4 py-3 text-sm text-ink">
+        <p className="rounded-2xl border border-line bg-butter px-4 py-3 text-sm text-ink">
           {t("limitReached", { limit: limit! })}{" "}
           <Link href="/settings/billing" className="font-medium underline-offset-4 hover:underline">
             {t("seePlans")}
@@ -117,8 +117,8 @@ export function BudgetsView() {
       ) : !data ? (
         <p className="text-sm text-danger">{t("loadError")}</p>
       ) : data.budgets.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border-2 border-dashed px-4 py-14 text-center">
-          <span className="flex size-10 items-center justify-center rounded-2xl border-2 border-line bg-sun text-ink">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed px-4 py-14 text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl border border-line bg-sun text-ink">
             <Gauge className="size-5" />
           </span>
           <h2 className="mt-4 font-semibold">{t("empty")}</h2>
@@ -185,7 +185,7 @@ export function BudgetsView() {
                   </span>
                   <span>{t("daysLeft", { count: p.period.daysLeft })}</span>
                 </div>
-                <div className="mt-3 space-y-1 border-t-2 pt-3 text-xs text-muted-foreground">
+                <div className="mt-3 space-y-1 border-t pt-3 text-xs text-muted-foreground">
                   {p.committed > p.spent && <p>{t("committed", { amount: money(p.committed) })}</p>}
                   {b.scope === "ALL" && (
                     <p>{t("split", { expenses: money(p.fromExpenses), subscriptions: money(p.fromSubscriptions) })}</p>
