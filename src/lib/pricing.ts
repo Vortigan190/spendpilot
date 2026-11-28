@@ -1,5 +1,6 @@
 // Pricing table (spec §1.3). Shared by the landing page and /pricing.
 
+import { COMPANY, type Company } from "./company";
 import type { SelfServePlan } from "./plans";
 
 export interface PricingPlan {
@@ -59,10 +60,11 @@ export const ULTRA = {
 } as const;
 
 /**
- * Where Ultra requests go: NEXT_PUBLIC_SALES_EMAIL, set in Vercel (no address
- * lives in the code). Without it the card says contact details are coming.
+ * Where Ultra requests go: NEXT_PUBLIC_SALES_EMAIL if it is set in Vercel,
+ * otherwise the company's own address in src/lib/company.ts. With neither, the
+ * card says contact details are coming.
  */
-export function ultraContactHref(): string | null {
-  const email = process.env.NEXT_PUBLIC_SALES_EMAIL?.trim();
+export function ultraContactHref(company: Pick<Company, "email"> = COMPANY): string | null {
+  const email = process.env.NEXT_PUBLIC_SALES_EMAIL?.trim() || company.email.trim();
   return email ? `mailto:${email}?subject=${encodeURIComponent("SpendPilot Ultra")}` : null;
 }

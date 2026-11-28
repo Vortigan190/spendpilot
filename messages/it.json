@@ -2690,5 +2690,18 @@
     "a6": "No. Si parte da {amount} al mese e si disdice quando si vuole da Pagamenti: il piano resta attivo fino alla fine del periodo pagato.",
     "closeTitle": "Mettete ordine nelle spese prima del prossimo rinnovo.",
     "heroTitleMix": "Le spese dell'azienda, tenute con <m>il rigore di un bilancio.</m>"
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Termini",
+    "contact": "Contatti",
+    "updated": "Ultima revisione: {date}",
+    "notRevised": "da indicare",
+    "draftTitle": "Bozza: questa pagina non è ancora pubblica",
+    "draftBody": "Mancano i dati dell'azienda ({fields}). Vanno scritti in src/lib/company.ts e il testo va fatto leggere a un legale. Fino ad allora questa pagina sul sito online non esiste e nessun link porta qui.",
+    "seeTerms": "Leggi i Termini di servizio",
+    "seePrivacy": "Leggi l'Informativa sulla privacy",
+    "privacyDescription": "Quali dati personali tratta SpendPilot, perché, per quanto tempo e con chi.",
+    "termsDescription": "Le condizioni d'uso di SpendPilot: piani, pagamenti, disdetta, responsabilità."
   }
 }

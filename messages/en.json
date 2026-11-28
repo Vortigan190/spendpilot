@@ -2690,5 +2690,18 @@
     "a6": "No. It starts at {amount} a month and you cancel whenever you like from Billing: the plan stays active until the end of the period paid for.",
     "closeTitle": "Put spending in order before the next renewal.",
     "heroTitleMix": "Company spending, kept with <m>the rigour of a balance sheet.</m>"
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "updated": "Last revised: {date}",
+    "notRevised": "not set yet",
+    "draftTitle": "Draft: this page is not public yet",
+    "draftBody": "Company details are missing ({fields}). Fill them in src/lib/company.ts and have a lawyer read the text. Until then this page does not exist on the live site and nothing links to it.",
+    "seeTerms": "Read the Terms of service",
+    "seePrivacy": "Read the Privacy notice",
+    "privacyDescription": "Which personal data SpendPilot processes, why, for how long and with whom.",
+    "termsDescription": "The conditions for using SpendPilot: plans, payments, cancelling, responsibilities."
   }
 }
