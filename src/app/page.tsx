@@ -1,6 +1,6 @@
 import { Hero } from "@/components/marketing/hero";
 import { PlansTable } from "@/components/marketing/plans-table";
-import { Closing, EstimateSection, Faq, Figures, Governance, Modules, SectionHeading } from "@/components/marketing/sections";
+import { Closing, CutSection, EstimateSection, Faq, Figures, Governance, Modules, SectionHeading } from "@/components/marketing/sections";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
 import { wrap } from "@/components/marketing/styles";
 import { getTranslations } from "next-intl/server";
@@ -8,12 +8,13 @@ import { getTranslations } from "next-intl/server";
 export default async function Home() {
   const t = await getTranslations("prospetto");
   return (
-    // Always the light look: a prospectus is printed on white.
+    // Always the light look: the page is built on its own colours, not on the theme.
     <div className="force-light flex flex-1 flex-col overflow-x-clip bg-card text-foreground">
       <SiteHeader />
       <main className="flex-1">
         <Hero />
         <Figures />
+        <CutSection />
         <Modules />
         <Governance />
         <EstimateSection />

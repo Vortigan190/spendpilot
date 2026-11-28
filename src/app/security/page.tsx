@@ -28,7 +28,7 @@ export default async function SecurityPage() {
     <div className="force-light flex flex-1 flex-col overflow-x-clip bg-card text-foreground">
       <SiteHeader />
       <main className="flex-1">
-        <section className="bg-ink text-white">
+        <section className="bg-night text-white">
           <div className={cn(wrap, "flex flex-col gap-5 py-16 md:py-24")}>
             <p className={cn(label, "text-brass")}>{t("eyebrow")}</p>
             <h1 className="max-w-[50rem] text-[clamp(2.5rem,5vw,4.125rem)]">{t("title")}</h1>

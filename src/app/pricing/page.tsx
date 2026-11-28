@@ -17,7 +17,7 @@ export default async function PricingPage() {
     <div className="force-light flex flex-1 flex-col overflow-x-clip bg-card text-foreground">
       <SiteHeader />
       <main className="flex-1">
-        <section className="border-b border-line bg-paper">
+        <section className="dots border-b-[1.5px] border-rule bg-paper">
           <div className={`${wrap} flex flex-col gap-5 py-14 md:py-20`}>
             <p className={label}>{tp("plansLabel")}</p>
             <h1 className="max-w-[50rem] text-[clamp(2.5rem,5vw,4.125rem)]">{tp("plansTitle")}</h1>

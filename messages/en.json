@@ -2679,6 +2679,7 @@
     "a5": "Yes. The Solo plan, at {amount} a month, is meant for a single professional.",
     "q6": "Is there a free trial?",
     "a6": "No. It starts at {amount} a month and you cancel whenever you like from Billing: the plan stays active until the end of the period paid for.",
-    "closeTitle": "Put spending in order before the next renewal."
+    "closeTitle": "Put spending in order before the next renewal.",
+    "heroTitleMix": "Company spending, kept with <m>the rigour of a balance sheet.</m>"
   }
 }

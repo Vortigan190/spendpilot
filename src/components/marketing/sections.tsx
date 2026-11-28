@@ -4,10 +4,13 @@ import { ArrowRight } from "lucide-react";
 import { getFormat } from "@/i18n/server";
 import { PLANS } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { CutDemo } from "./cut-demo";
 import { Estimate } from "./estimate";
 import { btn, btnSolid, label, title, wrap } from "./styles";
 
-/** Four plain figures in a ruled strip, straight under the opening. */
+const FILLS = ["bg-sun", "bg-rose", "bg-lilac", "bg-mint", "bg-peach", "bg-butter"] as const;
+
+/** Four plain figures on pastel cards, straight under the opening. */
 export async function Figures() {
   const [t, f] = await Promise.all([getTranslations("prospetto"), getFormat()]);
   const cells = [
@@ -18,11 +21,11 @@ export async function Figures() {
   ];
   return (
     <section className="bg-card">
-      <dl className={cn(wrap, "grid grid-cols-2 border-b border-line lg:grid-cols-4")}>
-        {cells.map((c) => (
-          <div key={c.text} className="flex flex-col-reverse justify-end gap-1.5 py-7 pr-6">
-            <dt className={label}>{c.text}</dt>
-            <dd className="num text-[2.125rem] leading-none font-medium">{c.value}</dd>
+      <dl className={cn(wrap, "grid grid-cols-1 gap-3 py-10 min-[380px]:grid-cols-2 sm:gap-4 lg:grid-cols-4")}>
+        {cells.map((c, i) => (
+          <div key={c.text} className={cn("pop flex flex-col-reverse justify-end gap-1.5 p-5", FILLS[i])}>
+            <dt className="eyebrow text-ink">{c.text}</dt>
+            <dd className="num text-[2.125rem] leading-none font-semibold text-ink">{c.value}</dd>
           </div>
         ))}
       </dl>
@@ -45,7 +48,7 @@ export async function Modules() {
         <ol className="grid grid-cols-1 gap-x-14 border-t-2 border-rule md:grid-cols-2">
           {MODULES.map((n) => (
             <li key={n} className="flex gap-5 border-b border-line py-6">
-              <span aria-hidden className="num pt-1 text-sm text-muted-foreground">
+              <span aria-hidden className={cn("num flex size-9 shrink-0 items-center justify-center rounded-lg border border-rule text-sm font-semibold text-ink", FILLS[n - 1])}>
                 0{n}
               </span>
               <div>
@@ -66,7 +69,7 @@ const GOVERNANCE = [1, 2, 3, 4] as const;
 export async function Governance() {
   const t = await getTranslations("prospetto");
   return (
-    <section id="governo" className="mt-20 scroll-mt-6 bg-ink text-white md:mt-24">
+    <section id="governo" className="bg-night mt-20 scroll-mt-6 text-white md:mt-24">
       <div className={cn(wrap, "flex flex-wrap gap-14 py-20 md:py-24")}>
         <div className="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-4">
           <p className={cn(label, "text-brass")}>{t("govLabel")}</p>
@@ -89,6 +92,24 @@ export async function Governance() {
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+
+/** Six sample subscriptions to cancel, with the yearly saving beside them. */
+export async function CutSection() {
+  const t = await getTranslations("landing");
+  return (
+    <section id="demo" className="dots scroll-mt-6 border-y-[1.5px] border-rule bg-paper">
+      <div className={cn(wrap, "flex flex-wrap items-center gap-12 py-16 md:py-24")}>
+        <CutDemo>
+          <p>
+            <span className="stamp bg-rose px-3 py-1 text-xs">{t("demoChip")}</span>
+          </p>
+          <h2 className={title}>{t("demoTitle")}</h2>
+          <p className="max-w-[28.75rem] text-lg leading-[1.6] text-body">{t("demoBody")}</p>
+        </CutDemo>
       </div>
     </section>
   );
@@ -138,7 +159,7 @@ export async function Closing() {
   const [t, f] = await Promise.all([getTranslations("prospetto"), getFormat()]);
   const from = f.money(Math.min(...PLANS.map((p) => p.monthly)), "EUR");
   return (
-    <section className="border-y border-line bg-paper">
+    <section className="dots border-y-[1.5px] border-rule bg-sun">
       <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-8 py-16 md:py-[4.5rem]")}>
         <h2 className={cn(title, "max-w-[40rem]")}>{t("closeTitle")}</h2>
         <Link href="/sign-up" className={cn(btn, btnSolid)}>

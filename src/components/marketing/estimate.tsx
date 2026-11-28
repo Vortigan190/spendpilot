@@ -52,7 +52,7 @@ export function Estimate() {
   const [average, setAverage] = useState(45);
   const [unused, setUnused] = useState(20);
   return (
-    <div className="flex flex-wrap border border-line bg-card">
+    <div className="panel flex flex-wrap overflow-hidden shadow-raised">
       <div className="flex min-w-0 flex-[1_1_25rem] flex-col gap-4 p-6 md:p-11">
         <p className={label}>{t("estLabel")}</p>
         <h2 className="display text-[2.125rem]">{t("estTitle")}</h2>
@@ -60,7 +60,7 @@ export function Estimate() {
         <Slider text={t("estAvg")} shown={f.money(average, "EUR")} value={average} min={5} max={300} step={5} onChange={setAverage} />
         <Slider text={t("estUnused")} shown={`${unused}%`} value={unused} min={0} max={60} step={5} onChange={setUnused} />
       </div>
-      <div className="flex min-w-0 flex-[1_1_22.5rem] flex-col justify-center gap-3 bg-paper p-6 md:p-11">
+      <div className="flex min-w-0 flex-[1_1_22.5rem] flex-col justify-center gap-3 bg-butter p-6 md:p-11">
         <p className={label}>{t("estResult")}</p>
         <p aria-live="polite" className="num text-[clamp(2.75rem,6vw,5rem)] leading-none font-medium whitespace-nowrap">
           {f.money(yearlyWaste(count, average, unused), "EUR")}

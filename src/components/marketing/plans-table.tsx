@@ -33,11 +33,11 @@ export async function PlansTable() {
   const [t, tp, f] = await Promise.all([getTranslations("prospetto"), getTranslations("plans"), getFormat()]);
   const ultraHref = ultraContactHref();
   const columns = [...PLANS.map((p) => ({ name: p.name, featured: !!p.featured })), { name: ULTRA.name, featured: false }];
-  const shade = (i: number) => (columns[i].featured ? "bg-paper" : "");
+  const shade = (i: number) => (columns[i].featured ? "bg-butter" : "");
   const users = [tp("lim1user"), tp("lim30"), tp("lim150"), tp("limOver150")];
   const subs = [tp("lim5subs"), t("unlimited"), t("unlimited"), t("unlimited")];
   return (
-    <div className="overflow-x-auto border-t-2 border-rule bg-card">
+    <div className="panel overflow-x-auto shadow-raised">
       <table className="w-full min-w-[52rem] border-collapse">
         <thead>
           <tr>

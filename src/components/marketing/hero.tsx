@@ -21,11 +21,13 @@ export async function Hero() {
   const from = f.money(Math.min(...PLANS.map((p) => p.monthly)), "EUR");
   const euro = (n: number) => f.money(n, "EUR", { cents: true });
   return (
-    <section className="border-b border-line bg-paper">
+    <section className="dots border-b-[1.5px] border-rule bg-paper">
       <div className={cn(wrap, "flex flex-wrap items-center gap-x-14 gap-y-12 py-14 md:py-20")}>
         <div className="flex min-w-0 flex-[1_1_28.75rem] flex-col gap-6">
           <p className={label}>{t("heroLabel")}</p>
-          <h1 className="text-[clamp(2.5rem,5vw,4.125rem)]">{t("heroTitle")}</h1>
+          <h1 className="text-[clamp(2.5rem,5.4vw,4.5rem)] font-semibold">
+            {t.rich("heroTitleMix", { m: (c) => <span className="bg-sun box-decoration-clone px-1.5">{c}</span> })}
+          </h1>
           <p className="max-w-[32.5rem] text-lg leading-[1.6] text-body md:text-[1.15625rem]">{t("heroBody")}</p>
           <div className="flex flex-wrap gap-3">
             <Link href="/sign-up" className={cn(btn, btnSolid)}>
@@ -37,7 +39,7 @@ export async function Hero() {
           </div>
         </div>
 
-        <figure aria-label={t("tableLabel", { total: f.money(SAMPLE_MONTHLY, "EUR") })} className="min-w-0 flex-[1_1_30rem] border border-line bg-card">
+        <figure aria-label={t("tableLabel", { total: f.money(SAMPLE_MONTHLY, "EUR") })} className="pop min-w-0 flex-[1_1_30rem] overflow-hidden bg-card shadow-[6px_6px_0_#ff5a1f]">
           <figcaption className="flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-rule px-5 py-4">
             <span className="display text-[1.3125rem]">{t("tableTitle")}</span>
             <span className={label}>{t("tableCompany")}</span>

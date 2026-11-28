@@ -5,10 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * SpendPilot design system: "prospetto" (the serious look).
- * White and midnight blue, hairline rules, serif titles, tables instead of
- * cards. Square corners, no decoration: a page reads like a statement of
- * account. Every figure is set in mono so columns line up.
+ * SpendPilot design system: "misto" (the mixed look).
+ * The order of the serious look (serif titles, midnight-blue ink, tables,
+ * hairlines inside) with the colour and movement of the playful one (orange
+ * main action, sun yellow, pastel labels, outlined cards with a small solid
+ * shadow that lift under the pointer). Every figure is set in mono.
  */
 
 @theme inline {
@@ -62,35 +63,35 @@
   --color-rule: var(--rule);
   --color-paper: var(--paper);
   --color-body: var(--body);
-  /* Pale fills behind a status label. The text on them is always midnight blue. */
-  --color-sun: #f3e9c8;
-  --color-mint: #ddefe5;
-  --color-rose: #f5dedb;
-  --color-lilac: #e2e8f3;
-  --color-peach: #f1e5d6;
-  --color-sand: #e8ebef;
-  --color-butter: #eef1f5;
-  /* The few solid accents, used sparingly (a bar, a dot). */
-  --color-orange: #b86a14;
-  --color-pink: #b3264a;
-  --color-violet: #2457a6;
+  /* Pastel fills behind labels and cards. The text on them is always midnight blue. */
+  --color-sun: #ffd23f;
+  --color-mint: #c8f3d8;
+  --color-rose: #ffc2d9;
+  --color-lilac: #dcd0ff;
+  --color-peach: #ffd9c2;
+  --color-sand: #ece6dc;
+  --color-butter: #fff3c4;
+  /* The loud accents: main action, highlights, dots. */
+  --color-orange: #ff5a1f;
+  --color-pink: #ff3d8b;
+  --color-violet: #7a3cff;
   --shadow-paper: var(--paper-shadow);
   --shadow-raised: var(--raised-shadow);
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
-  --radius-3xl: var(--radius);
-  --radius-4xl: var(--radius);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: calc(var(--radius) * 1);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.75);
+  --radius-4xl: calc(var(--radius) * 2);
 }
 
 /* `.force-light` gives the public pages the light look whatever the theme. */
 :root,
 .force-light {
-  /* Paper and ink */
-  --paper: #f6f7f8;
-  --background: #f6f7f8;
+  /* Warm paper and midnight-blue ink */
+  --paper: #fff8ef;
+  --background: #fff8ef;
   --foreground: #0b1f3a;
   /* Running text, a step lighter than titles. */
   --body: #33415a;
@@ -98,54 +99,54 @@
   --card-foreground: #0b1f3a;
   --popover: #ffffff;
   --popover-foreground: #0b1f3a;
-  /* Midnight blue is the colour of the main action. */
-  --primary: #0b1f3a;
-  --primary-foreground: #ffffff;
-  --secondary: #eef1f5;
+  /* Orange is the colour of the main action; its label is midnight blue, never white. */
+  --primary: #ff5a1f;
+  --primary-foreground: #0b1f3a;
+  --secondary: #ffd23f;
   --secondary-foreground: #0b1f3a;
-  --muted: #f6f7f8;
+  --muted: #f7f0e6;
   --muted-foreground: #4a5565;
-  --accent: #eef1f5;
+  --accent: #fff3c4;
   --accent-foreground: #0b1f3a;
-  --destructive: #9b1c1c;
-  /* Hairlines everywhere; the heavy rule is midnight blue. */
-  --line: #d5d9df;
+  --destructive: #b3261e;
+  /* Hairlines inside boxes; the outline of a box and its shadow are midnight blue. */
+  --line: #e3dcd2;
   --rule: #0b1f3a;
-  --pop: transparent;
-  --border: #d5d9df;
-  --input: #aab3c0;
-  --ring: #0b1f3a;
-  --link: #1d4e89;
-  --success: #17603f;
-  --warning: #8a5a00;
-  --danger: #9b1c1c;
+  --pop: #0b1f3a;
+  --border: #e3dcd2;
+  --input: #7f8a9b;
+  --ring: #ff5a1f;
+  --link: #c73a06;
+  --success: #0b7a45;
+  --warning: #9a4a00;
+  --danger: #b3261e;
   /* Checked with the palette validator: apart for colour-blind readers, 3:1 on the card. */
-  --chart-1: #2457a6;
-  --chart-2: #b86a14;
-  --chart-3: #6b46c1;
-  --chart-4: #b3264a;
-  --chart-5: #0093a8;
-  --forecast: #6b46c1;
+  --chart-1: #ff5a1f;
+  --chart-2: #7a3cff;
+  --chart-3: #b07a00;
+  --chart-4: #e0257a;
+  --chart-5: #1f6fe0;
+  --forecast: #7a3cff;
   /* Midnight surfaces (menu, headline panel) */
   --ink: #0b1f3a;
   --ink-foreground: #ffffff;
   --ink-muted: #d6dce5;
-  --brass: #c9d1dc;
-  --radius: 0.125rem;
-  --paper-shadow: 0 1px 2px rgb(11 31 58 / 0.06);
-  --raised-shadow: 0 12px 32px -16px rgb(11 31 58 / 0.28);
+  --brass: #ffd23f;
+  --radius: 0.75rem;
+  --paper-shadow: 3px 3px 0 var(--pop);
+  --raised-shadow: 6px 6px 0 var(--pop);
   --sidebar: #0b1f3a;
   --sidebar-foreground: #d6dce5;
   --sidebar-muted: #9eabbd;
-  --sidebar-primary: #ffffff;
+  --sidebar-primary: #ffd23f;
   --sidebar-primary-foreground: #0b1f3a;
   --sidebar-accent: rgb(255 255 255 / 0.08);
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #4a5a75;
-  --sidebar-ring: #ffffff;
+  --sidebar-ring: #ffd23f;
 }
 
-/* Night mode: the same statement printed on midnight blue. */
+/* Night mode: the same shapes on midnight blue, outlined in pale blue, with pink shadows. */
 .dark {
   --paper: #081629;
   --background: #081629;
@@ -155,43 +156,44 @@
   --card-foreground: #e8ecf2;
   --popover: #12294b;
   --popover-foreground: #e8ecf2;
-  --primary: #e8ecf2;
+  --primary: #ff5a1f;
   --primary-foreground: #0b1f3a;
-  --secondary: #1a3157;
-  --secondary-foreground: #e8ecf2;
+  --secondary: #ffd23f;
+  --secondary-foreground: #0b1f3a;
   --muted: #12294b;
   --muted-foreground: #aeb9c9;
   --accent: #1a3157;
   --accent-foreground: #e8ecf2;
-  --destructive: #f0908a;
+  --destructive: #ff8f85;
   --line: #2a3d5c;
   --rule: #e8ecf2;
+  --pop: #ff3d8b;
   --border: #2a3d5c;
-  --input: #4a5f82;
-  --ring: #8fb0e8;
-  --link: #9dbdf0;
+  --input: #6f83a5;
+  --ring: #ffd23f;
+  --link: #ffb28f;
   --success: #6fcf9c;
-  --warning: #e3b95a;
-  --danger: #f0908a;
-  --chart-1: #4f86dc;
-  --chart-2: #c8801f;
-  --chart-3: #9070dc;
-  --chart-4: #d8567a;
-  --chart-5: #12a0aa;
-  --forecast: #9070dc;
+  --warning: #ffd23f;
+  --danger: #ff8f85;
+  --chart-1: #f2602b;
+  --chart-2: #8f6cf5;
+  --chart-3: #b98a00;
+  --chart-4: #e24d8b;
+  --chart-5: #4a86e8;
+  --forecast: #8f6cf5;
   --ink: #06101f;
   --ink-foreground: #ffffff;
   --ink-muted: #d6dce5;
-  --brass: #c9d1dc;
+  --brass: #ffd23f;
   --sidebar: #06101f;
   --sidebar-foreground: #d6dce5;
   --sidebar-muted: #9eabbd;
-  --sidebar-primary: #ffffff;
+  --sidebar-primary: #ffd23f;
   --sidebar-primary-foreground: #0b1f3a;
   --sidebar-accent: rgb(255 255 255 / 0.08);
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #2a3d5c;
-  --sidebar-ring: #8fb0e8;
+  --sidebar-ring: #ffd23f;
 }
 
 @layer base {
@@ -218,23 +220,24 @@
     font-variant-numeric: tabular-nums;
   }
   ::selection {
-    background: #0b1f3a;
-    color: #ffffff;
+    background: #ffd23f;
+    color: #0b1f3a;
   }
 }
 
 /* The serif on anything that is a title. */
 @utility display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
   text-wrap: balance;
 }
 
 /* The title of an app page. */
 @utility page-title {
-  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -248,92 +251,125 @@
 @utility figure {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
-/* Labels above a title or a figure: small spaced capitals. */
+/* Labels above a title or a figure: small mono capitals. */
 @utility eyebrow {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   line-height: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-/* A status label: small capitals on a pale fill. The text is always midnight blue. */
+/* A status label: a pill with a thin outline on a pastel fill. The text is always midnight blue. */
 @utility stamp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  border: 1px solid rgb(11 31 58 / 0.18);
-  border-radius: 2px;
-  padding: 0.0625rem 0.5rem;
+  border: 1px solid #0b1f3a;
+  border-radius: 999px;
+  padding: 0.0625rem 0.5625rem;
   font-size: 0.6875rem;
   line-height: 1rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #0b1f3a;
 }
 
-/* Every box in the app: white, with a hairline round it. */
+/* Every box in the app: outlined in midnight blue, round corners, a small solid shadow. */
 @utility panel {
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--rule);
   border-radius: var(--radius);
   background-color: var(--card);
+  box-shadow: 3px 3px 0 var(--pop);
 }
 
-/* A box you can click: the hairline turns into the heavy rule. */
+/* A box that lifts when the pointer is on it. */
 @utility pop {
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--rule);
   border-radius: var(--radius);
-  transition: border-color 0.15s;
+  box-shadow: 3px 3px 0 var(--pop);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s;
   &:hover {
-    border-color: var(--rule);
+    transform: translate(-2px, -3px);
+    box-shadow: 6px 7px 0 var(--pop);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
   }
 }
 
-/* A button's outline. The fill comes from the button. */
+/* A button: outlined, with a step under it that it presses into. */
 @utility press {
-  border: 1px solid var(--rule);
+  border: 1.5px solid var(--rule);
+  box-shadow: 0 3px 0 var(--pop);
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    transform 0.15s,
+    box-shadow 0.15s;
   &:hover:not(:disabled) {
-    opacity: 0.88;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--pop);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--pop);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
 @utility press-sm {
-  border: 1px solid var(--rule);
+  border: 1.5px solid var(--rule);
+  box-shadow: 0 2px 0 var(--pop);
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    transform 0.15s,
+    box-shadow 0.15s;
   &:hover:not(:disabled) {
-    opacity: 0.88;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 var(--pop);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--pop);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
-/* Decoration from the playful look, drawn as nothing here. */
+/* A faint dot grid on paper. */
 @utility dots {
-  background-image: none;
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
 }
 
 @utility gridlines {
   display: none;
 }
 
-/* Midnight surfaces. */
+/* Midnight surfaces, warmed by two soft patches of colour. */
 @utility bg-night {
-  background-color: var(--ink);
+  background:
+    radial-gradient(38% 60% at 96% 0%, rgb(255 90 31 / 0.34), transparent 65%), radial-gradient(34% 55% at 0% 100%, rgb(122 60 255 / 0.3), transparent 65%), var(--ink);
 }
 
 @utility bg-night-menu {
-  background-color: var(--sidebar);
+  background:
+    radial-gradient(90% 26% at 0% 100%, rgb(255 61 139 / 0.28), transparent 70%), radial-gradient(80% 22% at 100% 0%, rgb(255 90 31 / 0.26), transparent 70%), var(--sidebar);
 }
 
 @utility guilloche-rosette {

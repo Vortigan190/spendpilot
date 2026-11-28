@@ -21,7 +21,7 @@ const LINES: [string, string, string, boolean][] = [
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f6f7f8", fontFamily: "sans-serif", color: NAVY }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fff8ef", fontFamily: "sans-serif", color: NAVY }}>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 64px", background: NAVY, color: "#c9d1dc", fontSize: 17, letterSpacing: 3 }}>
           <span>CONTROLLO DELLE SPESE AZIENDALI</span>
           <span>NESSUN ACCESSO AL CONTO BANCARIO</span>
@@ -35,7 +35,7 @@ export default function OpengraphImage() {
             <div style={{ display: "flex", marginTop: 26, fontSize: 24, color: "#33415a" }}>Per aziende da 5 a 50 persone · da 9 € al mese</div>
           </div>
 
-          <div style={{ width: 470, display: "flex", flexDirection: "column", background: "#ffffff", border: `1px solid ${RULE}` }}>
+          <div style={{ width: 470, display: "flex", flexDirection: "column", background: "#ffffff", border: `3px solid ${NAVY}`, boxShadow: "10px 10px 0 #ff5a1f" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "18px 22px", borderBottom: `3px solid ${NAVY}` }}>
               <span style={{ fontFamily: "serif", fontSize: 25 }}>Prospetto abbonamenti</span>
               <span style={{ fontSize: 14, letterSpacing: 2, color: GREY }}>NOVEMBRE</span>

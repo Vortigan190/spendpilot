@@ -26,7 +26,7 @@ export async function Comparison() {
     <section className="bg-card">
       <div className={cn(wrap, "flex flex-col gap-9 pt-20 md:pt-24")}>
         <SectionHeading eyebrow={t("compareEyebrow")} title={t("compareTitle")} />
-        <div className="overflow-x-auto border-t-2 border-rule">
+        <div className="panel overflow-x-auto shadow-raised">
           <table className="w-full min-w-[40rem] border-collapse">
             <thead>
               <tr>
@@ -34,7 +34,7 @@ export async function Comparison() {
                   <span className="sr-only">{t("feature")}</span>
                 </th>
                 {COLUMNS.map((c, i) => (
-                  <th key={c} scope="col" className={cn(th, i === 0 && "bg-paper text-foreground")}>
+                  <th key={c} scope="col" className={cn(th, i === 0 && "bg-butter text-foreground")}>
                     {c.startsWith("col") ? t(c) : c}
                   </th>
                 ))}
@@ -47,7 +47,7 @@ export async function Comparison() {
                     {t(r.label)}
                   </th>
                   {r.cells.map((value, i) => (
-                    <td key={i} className={cn(td, i === 0 ? "bg-paper font-medium" : "text-body", value === false && "text-muted-foreground")}>
+                    <td key={i} className={cn(td, i === 0 ? "bg-butter font-medium" : "text-body", value === false && "text-muted-foreground")}>
                       {cell(value)}
                     </td>
                   ))}

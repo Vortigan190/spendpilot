@@ -69,7 +69,7 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
       <button
         type="button"
         onClick={openSearch}
-        className="hidden h-10 w-full max-w-lg items-center gap-2.5 rounded-md border border-input bg-card px-3.5 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
+        className="hidden h-10 w-full max-w-lg items-center gap-2.5 rounded-full border border-input bg-card px-4 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1 truncate text-left">{ts("placeholder")}</span>
@@ -97,8 +97,8 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
         href="/alerts"
         aria-label={openAlerts ? t("alertsOpen", { count: openAlerts }) : t("alerts")}
         className={cn(
-          "relative flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border px-2.5 text-[0.9375rem] font-medium outline-none hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:h-10 md:px-3.5",
-          openAlerts > 0 ? "border-rule bg-card text-foreground" : "border-input bg-card text-foreground",
+          "relative flex h-9 shrink-0 items-center justify-center gap-2 rounded-full border px-2.5 text-[0.9375rem] font-medium outline-none hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:h-10 md:px-3.5",
+          openAlerts > 0 ? "border-rule bg-rose text-ink" : "border-input bg-card text-foreground",
         )}
       >
         <Bell className="size-4 md:hidden" aria-hidden />
@@ -110,7 +110,7 @@ export function Header({ orgName, plan, user, openAlerts, clerk }: HeaderProps) 
 
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:size-10 md:text-sm"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-rule bg-violet text-xs font-semibold text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:size-10 md:text-sm"
           aria-label={t("accountMenu")}
         >
           {initials(user.name ?? user.email)}

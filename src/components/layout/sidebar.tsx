@@ -28,10 +28,13 @@ interface SidebarProps {
   counts: NavCounts;
 }
 
+/** The colours of the dots next to the menu items, in turn. */
+const DOTS = ["bg-orange", "bg-pink", "bg-violet", "bg-sun"] as const;
+
 function Count({ value }: { value: number }) {
   if (value <= 0) return null;
   return (
-    <span className="num ml-auto flex h-5 min-w-6 items-center justify-center rounded-sm bg-white px-1.5 text-[11px] font-semibold text-[#0b1f3a]">
+    <span className="num ml-auto flex h-5 min-w-6 items-center justify-center rounded-full bg-rose px-1.5 text-[11px] font-semibold text-[#0b1f3a]">
       {value > 99 ? "99+" : value}
     </span>
   );
@@ -40,7 +43,7 @@ function Count({ value }: { value: number }) {
 function SidebarLink({ item, active, label, soonLabel, count }: { item: NavItem; active: boolean; label: string; soonLabel: string; count: number }) {
   if (item.soon) {
     return (
-      <span className="flex min-h-9 cursor-not-allowed items-center gap-3 border-l-2 border-transparent px-3.5 text-[0.9375rem] text-sidebar-muted/70" title={soonLabel}>
+      <span className="mx-2.5 flex min-h-9 cursor-not-allowed items-center gap-3 px-3 text-[0.9375rem] text-sidebar-muted/70" title={soonLabel}>
         <span className="flex-1">{label}</span>
         <span className="eyebrow text-[9px]">{item.pro ? "Pro" : soonLabel}</span>
       </span>
@@ -51,12 +54,13 @@ function SidebarLink({ item, active, label, soonLabel, count }: { item: NavItem;
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-9 items-center gap-3 border-l-2 px-3.5 text-[0.9375rem] outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white",
+        "mx-2.5 flex min-h-9 items-center gap-3 rounded-lg border px-3 text-[0.9375rem] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
         active
-          ? "border-white bg-sidebar-accent font-semibold text-white"
+          ? "border-[#0b1f3a] bg-sun font-semibold text-[#0b1f3a] shadow-[2px_2px_0_#ff5a1f]"
           : "border-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-white",
       )}
     >
+      <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", active ? "bg-[#0b1f3a]" : DOTS[item.href.length % DOTS.length])} />
       <span className="truncate">{label}</span>
       {item.badge && <Count value={count} />}
     </Link>
@@ -81,7 +85,7 @@ export function Sidebar({ demo, orgName, plan, counts }: SidebarProps) {
     </li>
   );
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar text-white md:flex">
+    <aside className="bg-night-menu sticky top-0 hidden h-dvh w-60 shrink-0 flex-col text-white md:flex">
       <Link href="/dashboard" aria-label={t("home")} className="mx-5 mt-6 w-fit rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
         <Logo tone="ink" />
       </Link>
@@ -95,7 +99,7 @@ export function Sidebar({ demo, orgName, plan, counts }: SidebarProps) {
         {NAV_GROUPS.filter((g) => g !== "workspace").map((group) => (
           <div key={group}>
             {group !== "home" && <p className="eyebrow px-4 pb-1.5 text-[0.6875rem] text-sidebar-muted">{t(`group_${group}`)}</p>}
-            <ul>{NAV_ITEMS.filter((i) => i.group === group).map(link)}</ul>
+            <ul className="space-y-0.5">{NAV_ITEMS.filter((i) => i.group === group).map(link)}</ul>
           </div>
         ))}
         {demo && (
@@ -107,7 +111,7 @@ export function Sidebar({ demo, orgName, plan, counts }: SidebarProps) {
       </nav>
 
       {/* Team and settings stay in reach however long the list above grows. */}
-      <ul className="shrink-0 border-t border-sidebar-border py-3">{NAV_ITEMS.filter((i) => i.group === "workspace").map(link)}</ul>
+      <ul className="shrink-0 space-y-0.5 border-t border-sidebar-border py-3">{NAV_ITEMS.filter((i) => i.group === "workspace").map(link)}</ul>
     </aside>
   );
 }

@@ -45,13 +45,13 @@ export function ShockNumber({ monthly, annual, mom, currency, savings, idleSeats
   const up = (mom ?? 0) > 0;
 
   return (
-    <section aria-label={t("shockAria")} className="bg-night relative overflow-hidden rounded-md text-white">
+    <section aria-label={t("shockAria")} className="bg-night relative overflow-hidden rounded-xl border-[1.5px] border-rule text-white shadow-[5px_5px_0_#ff5a1f]">
       <div aria-hidden className="gridlines pointer-events-none absolute inset-0" />
       <div className="relative grid gap-8 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="min-w-0">
           <p className="eyebrow text-ink-muted">{t("shockEyebrow")}</p>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-            <motion.span className="figure text-[3rem] leading-none text-white sm:text-[4.5rem]">{text}</motion.span>
+            <motion.span className="figure text-[3rem] leading-none text-sun sm:text-[4.5rem]">{text}</motion.span>
             <span className="text-base text-ink-muted">{tc("perMonth")}</span>
           </p>
           <span className="sr-only">{t("perMonthSpoken", { amount: f.money(monthly, currency) })}</span>
@@ -59,7 +59,7 @@ export function ShockNumber({ monthly, annual, mom, currency, savings, idleSeats
             {mom !== null && (
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-medium text-ink",
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold text-ink",
                   up ? "bg-rose" : "bg-mint",
                 )}
               >

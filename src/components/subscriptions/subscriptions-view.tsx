@@ -155,11 +155,11 @@ export function SubscriptionsView({ initialStatus }: { initialStatus?: Filters["
       </div>
 
       {rows.length > 0 && (
-        <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
-          <Stat label={t("statMonthly")} value={f.money(monthly, currency)} note={t("statMonthlyNote", { count: active.length })} />
-          <Stat label={t("statSoon")} value={String(soon)} note={t("statSoonNote", { count: soon })} alert={soon > 0} />
-          <Stat label={t("statNoOwner")} value={String(orphans)} note={t("statNoOwnerNote")} alert={orphans > 0} />
-          <Stat label={t("statTrial")} value={String(trials)} note={t("statTrialNote")} />
+        <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <Stat tone="bg-sun" label={t("statMonthly")} value={f.money(monthly, currency)} note={t("statMonthlyNote", { count: active.length })} />
+          <Stat tone="bg-rose" label={t("statSoon")} value={String(soon)} note={t("statSoonNote", { count: soon })} />
+          <Stat tone="bg-lilac" label={t("statNoOwner")} value={String(orphans)} note={t("statNoOwnerNote")} />
+          <Stat tone="bg-mint" label={t("statTrial")} value={String(trials)} note={t("statTrialNote")} />
         </dl>
       )}
 
@@ -281,13 +281,13 @@ function daysUntil(date: Date | string) {
   return (new Date(date).getTime() - Date.now()) / 86_400_000;
 }
 
-/** One headline figure in a cell of the ruled strip above the table. */
-function Stat({ label, value, note, alert }: { label: string; value: string; note: string; alert?: boolean }) {
+/** One headline figure in a pastel card that lifts under the pointer. The text is always midnight blue. */
+function Stat({ tone, label, value, note }: { tone: string; label: string; value: string; note: string }) {
   return (
-    <div className="min-w-0 bg-card p-4 sm:p-5">
-      <dt className="eyebrow text-[0.6875rem] text-muted-foreground">{label}</dt>
-      <dd className={`figure mt-2 text-2xl break-words sm:text-[2rem] ${alert ? "text-danger" : ""}`}>{value}</dd>
-      <dd className="mt-1 text-xs text-muted-foreground sm:text-[0.8125rem]">{note}</dd>
+    <div className={`pop min-w-0 p-4 text-ink sm:p-5 ${tone}`}>
+      <dt className="eyebrow text-[0.6875rem]">{label}</dt>
+      <dd className="figure mt-2 text-2xl break-words sm:text-[2.125rem]">{value}</dd>
+      <dd className="mt-1 text-xs opacity-80 sm:text-[0.8125rem]">{note}</dd>
     </div>
   );
 }

@@ -2679,6 +2679,7 @@
     "a5": "Sì. Il piano Solo, a {amount} al mese, è pensato per un singolo professionista.",
     "q6": "È prevista una prova gratuita?",
     "a6": "No. Si parte da {amount} al mese e si disdice quando si vuole da Pagamenti: il piano resta attivo fino alla fine del periodo pagato.",
-    "closeTitle": "Mettete ordine nelle spese prima del prossimo rinnovo."
+    "closeTitle": "Mettete ordine nelle spese prima del prossimo rinnovo.",
+    "heroTitleMix": "Le spese dell'azienda, tenute con <m>il rigore di un bilancio.</m>"
   }
 }
