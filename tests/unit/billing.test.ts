@@ -11,7 +11,7 @@ import {
   upgradeMessage,
 } from "@/lib/plans";
 import { PLANS } from "@/lib/pricing";
-import { billingStateFrom, planFromLookupKey, type SubscriptionLike } from "@/server/billing/mapping";
+import { billingStateFrom, LOOKUP_KEYS, planFromLookupKey, PRICE_CURRENCY, type SubscriptionLike } from "@/server/billing/mapping";
 
 describe("plans", () => {
   it("matches the pricing table", () => {
@@ -103,9 +103,18 @@ const sub = (over: Partial<SubscriptionLike> & { lookupKey?: string | null; pric
 
 describe("billing mapping", () => {
   it("reads plan and interval from the price lookup key", () => {
-    expect(planFromLookupKey("spendpilot_starter_monthly")).toEqual({ plan: "STARTER", interval: "month" });
-    expect(planFromLookupKey("spendpilot_solo_annual")).toEqual({ plan: "SOLO", interval: "year" });
+    expect(planFromLookupKey("spendpilot_starter_monthly_eur")).toEqual({ plan: "STARTER", interval: "month" });
+    expect(planFromLookupKey("spendpilot_solo_annual_eur")).toEqual({ plan: "SOLO", interval: "year" });
     expect(planFromLookupKey("something_else")).toBeNull();
+  });
+
+  it("sells every plan in euro, and still recognises a price from before the euro keys", () => {
+    expect(PRICE_CURRENCY).toBe("eur");
+    for (const keys of Object.values(LOOKUP_KEYS)) {
+      for (const key of Object.values(keys)) expect(key.endsWith("_eur")).toBe(true);
+    }
+    expect(planFromLookupKey("spendpilot_pro_annual")).toEqual({ plan: "PRO", interval: "year" });
+    expect(planFromLookupKey("spendpilot_solo_monthly")).toEqual({ plan: "SOLO", interval: "month" });
   });
 
   it("maps an active subscription to its plan, period end and id", () => {

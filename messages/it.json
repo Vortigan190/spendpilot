@@ -443,7 +443,16 @@
     "dismissSelected": "Scarta i selezionati",
     "importSelected": "Importa i selezionati ({count})",
     "askEditor": "Chiedi a un redattore di importarli.",
-    "viewSubscriptions": "Vedi gli abbonamenti"
+    "viewSubscriptions": "Vedi gli abbonamenti",
+    "connectOutlook": "Collega Outlook",
+    "err_google_not_configured": "Gmail non è ancora configurato su questo server.",
+    "err_microsoft_not_configured": "Outlook non è ancora configurato su questo server.",
+    "err_access_denied": "L'accesso è stato rifiutato: non è stato collegato nulla.",
+    "err_state_mismatch": "L'accesso è scaduto o è partito da un'altra scheda. Ricomincia da questa pagina.",
+    "err_forbidden": "Solo chi può modificare può collegare una casella.",
+    "err_missing_code": "Il fornitore non ha restituito il codice di autorizzazione. Riprova.",
+    "err_google_exchange_failed": "L'accesso a Google è riuscito ma il collegamento no. Riprova tra poco.",
+    "err_microsoft_exchange_failed": "L'accesso a Microsoft è riuscito ma il collegamento no. Riprova tra poco."
   },
   "statement": {
     "lockedPitch": "Carica l'estratto conto della banca o della carta e SpendPilot trova le spese che si ripetono, anche quelle che nessuno ha segnalato.",

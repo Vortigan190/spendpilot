@@ -12,6 +12,7 @@ import { audit } from "@/server/services/subscriptions";
 import { claudeDetector } from "./claude-detector";
 import { demoSource } from "./demo-inbox";
 import { GmailSource, refreshAccessToken } from "./gmail";
+import { OutlookSource, refreshMicrosoftToken } from "./outlook";
 import { filterKnown, groupDetections } from "./group";
 import { ruleDetector } from "./rule-detector";
 import type { Detection, EmailSource, RawEmail } from "./types";
@@ -42,22 +43,26 @@ export const isDemoConnection = (c: Pick<EmailConnection, "provider" | "email">)
 
 async function sourceFor(conn: EmailConnection): Promise<EmailSource> {
   if (isDemoConnection(conn)) return demoSource;
-  if (conn.provider !== "GMAIL") throw new Error(`${conn.provider} scanning is not available yet`);
+  if (conn.provider !== "GMAIL" && conn.provider !== "OUTLOOK") throw new Error(`${conn.provider} scanning is not available yet`);
+  const outlook = conn.provider === "OUTLOOK";
 
   let accessToken = decryptToken(conn.accessToken);
   const expiresSoon = !conn.tokenExpiresAt || conn.tokenExpiresAt.getTime() < Date.now() + 60_000;
   if (expiresSoon && conn.refreshToken) {
-    const fresh = await refreshAccessToken(decryptToken(conn.refreshToken));
+    const refresh = decryptToken(conn.refreshToken);
+    const fresh = outlook ? await refreshMicrosoftToken(refresh) : await refreshAccessToken(refresh);
     accessToken = fresh.access_token;
     await db.emailConnection.update({
       where: { id: conn.id },
       data: {
         accessToken: encryptToken(fresh.access_token),
+        // Microsoft replaces the refresh token at every use; Google keeps the same one.
+        ...(fresh.refresh_token && { refreshToken: encryptToken(fresh.refresh_token) }),
         tokenExpiresAt: new Date(Date.now() + fresh.expires_in * 1000),
       },
     });
   }
-  return new GmailSource(accessToken);
+  return outlook ? new OutlookSource(accessToken) : new GmailSource(accessToken);
 }
 
 /** Run `fn` over items with at most `limit` in flight. */

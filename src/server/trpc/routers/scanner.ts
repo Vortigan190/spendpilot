@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { assertFeature } from "@/server/billing/entitlements";
-import { claudeConfigured, demoMode, env, googleOAuthConfigured } from "@/server/lib/env";
+import { claudeConfigured, demoMode, env, googleOAuthConfigured, microsoftOAuthConfigured } from "@/server/lib/env";
 import { encryptToken } from "@/server/lib/token-crypto";
 import { DEMO_INBOX_EMAIL, isDemoConnection, runScan } from "@/server/scanner/scan";
 import { audit, listOrgSubscriptions } from "@/server/services/subscriptions";
@@ -28,6 +28,7 @@ export const scannerRouter = router({
     return {
       plan: ctx.member.organization.plan,
       googleConfigured: googleOAuthConfigured(),
+      microsoftConfigured: microsoftOAuthConfigured(),
       sampleInbox: demoMode(),
       detector: claudeConfigured() ? { kind: "claude" as const, model: env.SCANNER_MODEL } : { kind: "rules" as const },
       connections: connections.map((c) => ({ ...c, demo: isDemoConnection(c) })),

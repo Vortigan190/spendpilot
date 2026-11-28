@@ -15,14 +15,18 @@ import { ScanProgress } from "./scan-progress";
 import { StatementImport } from "./statement-import";
 import { ScanResults } from "./scan-results";
 
-const ERRORS: Record<string, string> = {
-  google_not_configured: "Gmail isn't set up yet: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env, then restart.",
-  access_denied: "Google access was declined, so nothing was connected.",
-  state_mismatch: "The Google sign-in expired or came from another tab. Start again from this page.",
-  forbidden: "Only editors can connect an inbox.",
-  missing_code: "Google didn't return an authorization code. Try again.",
-  google_exchange_failed: "Google sign-in worked but the connection failed. Check the OAuth client settings and try again.",
-};
+/** Reasons a connection can fail, as sent back in ?error=. Their words are under "scanner" in the messages. */
+const ERRORS = [
+  "google_not_configured",
+  "microsoft_not_configured",
+  "access_denied",
+  "state_mismatch",
+  "forbidden",
+  "missing_code",
+  "google_exchange_failed",
+  "microsoft_exchange_failed",
+] as const;
+const isKnownError = (e: string | undefined): e is (typeof ERRORS)[number] => !!e && (ERRORS as readonly string[]).includes(e);
 
 export function ScannerView({ error }: { error?: string }) {
   const trpc = useTRPC();
@@ -89,9 +93,9 @@ export function ScannerView({ error }: { error?: string }) {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      {error && ERRORS[error] && (
+      {isKnownError(error) && (
         <p role="alert" className="rounded-2xl border border-line bg-rose px-4 py-3 text-sm text-ink">
-          {ERRORS[error]}
+          {t(`err_${error}`)}
         </p>
       )}
 
@@ -126,10 +130,17 @@ export function ScannerView({ error }: { error?: string }) {
               {t("connectGmail")}
             </a>
           </ConnectCard>
-          <ConnectCard icon={<Mail className="size-5" />} title="Outlook" body={t("outlookBody")}>
-            <Button variant="outline" className="w-full" disabled>
-              {tc("comingSoon")}
-            </Button>
+          <ConnectCard icon={<Mail className="size-5" />} title="Outlook" body={s?.microsoftConfigured ? t("outlookBody") : t("gmailNotSetUp")}>
+            <a
+              href="/api/scanner/outlook/connect"
+              aria-disabled={!s?.microsoftConfigured || !canEdit}
+              className={buttonVariants({
+                variant: "outline",
+                className: cn("w-full", (!s?.microsoftConfigured || !canEdit) && "pointer-events-none opacity-50"),
+              })}
+            >
+              {t("connectOutlook")}
+            </a>
           </ConnectCard>
           {s?.sampleInbox && (
             <ConnectCard

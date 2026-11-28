@@ -6,18 +6,32 @@ export type Interval = "month" | "year";
 /** Plans sold through Stripe (Ultra is set by hand, never by a webhook). */
 export type PaidPlan = SelfServePlan;
 
-/** Prices are found by lookup key, so code never hard-codes price IDs (scripts/stripe-setup.mjs creates them). */
+/**
+ * Prices are found by lookup key, so code never hard-codes price IDs. The keys
+ * end in `_eur`: the plans are sold in euro, and a key without the suffix is a
+ * price from before that was settled (see LEGACY_SUFFIX below).
+ */
 export const LOOKUP_KEYS: Record<PaidPlan, Record<Interval, string>> = {
-  SOLO: { month: "spendpilot_solo_monthly", year: "spendpilot_solo_annual" },
-  STARTER: { month: "spendpilot_starter_monthly", year: "spendpilot_starter_annual" },
-  PRO: { month: "spendpilot_pro_monthly", year: "spendpilot_pro_annual" },
+  SOLO: { month: "spendpilot_solo_monthly_eur", year: "spendpilot_solo_annual_eur" },
+  STARTER: { month: "spendpilot_starter_monthly_eur", year: "spendpilot_starter_annual_eur" },
+  PRO: { month: "spendpilot_pro_monthly_eur", year: "spendpilot_pro_annual_eur" },
 };
 
+/** The currency every plan is charged in. */
+export const PRICE_CURRENCY = "eur";
+
+const LEGACY_SUFFIX = /_eur$/;
+
+/**
+ * Which plan a price belongs to. A subscription started on an earlier price
+ * (same key, without `_eur`) still maps to its plan, so nobody loses access.
+ */
 export function planFromLookupKey(key: string | null | undefined): { plan: PaidPlan; interval: Interval } | null {
   if (!key) return null;
   for (const plan of SELF_SERVE_PLANS) {
     for (const interval of ["month", "year"] as const) {
-      if (LOOKUP_KEYS[plan][interval] === key) return { plan, interval };
+      const current = LOOKUP_KEYS[plan][interval];
+      if (current === key || current.replace(LEGACY_SUFFIX, "") === key) return { plan, interval };
     }
   }
   return null;

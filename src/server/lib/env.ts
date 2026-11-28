@@ -28,6 +28,10 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   GOOGLE_REDIRECT_URI: z.string().default(`${resolveAppUrl(process.env)}/api/scanner/callback`),
+  // Outlook.com and Microsoft 365 mail (an app registered in Microsoft Entra).
+  MICROSOFT_CLIENT_ID: z.string().optional(),
+  MICROSOFT_CLIENT_SECRET: z.string().optional(),
+  MICROSOFT_REDIRECT_URI: z.string().default(`${resolveAppUrl(process.env)}/api/scanner/outlook/callback`),
   /** "Add to Slack" (scope incoming-webhook). Without them, a pasted webhook URL still works. */
   SLACK_CLIENT_ID: z.string().optional(),
   SLACK_CLIENT_SECRET: z.string().optional(),
@@ -96,6 +100,7 @@ export function assertDemoAuthAllowed() {
   }
 }
 
-export const googleOAuthConfigured =() => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+export const googleOAuthConfigured = () => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+export const microsoftOAuthConfigured = () => !!(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET);
 export const claudeConfigured = () => !!env.ANTHROPIC_API_KEY;
 export const slackOAuthConfigured = () => !!(env.SLACK_CLIENT_ID && env.SLACK_CLIENT_SECRET);

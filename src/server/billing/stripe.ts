@@ -5,7 +5,7 @@ import { PLANS } from "@/lib/pricing";
 import { db } from "@/server/lib/db";
 import { env } from "@/server/lib/env";
 import { audit } from "@/server/services/subscriptions";
-import { billingStateFrom, LOOKUP_KEYS, type Interval, type PaidPlan } from "./mapping";
+import { billingStateFrom, LOOKUP_KEYS, PRICE_CURRENCY, type Interval, type PaidPlan } from "./mapping";
 
 // Stripe billing (spec §2.1 "Pagamenti"). The SDK pins API version
 // 2026-11-18, which mapping.ts is written against.
@@ -66,7 +66,7 @@ async function ensurePrice(plan: PaidPlan, interval: Interval): Promise<Stripe.P
     return await stripe().prices.create(
       {
         product,
-        currency: "usd",
+        currency: PRICE_CURRENCY,
         unit_amount: (interval === "month" ? def.monthly : def.annual) * 100,
         recurring: { interval },
         lookup_key: lookupKey,

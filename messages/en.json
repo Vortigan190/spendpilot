@@ -443,7 +443,16 @@
     "dismissSelected": "Dismiss selected",
     "importSelected": "Import selected ({count})",
     "askEditor": "Ask an editor to import these.",
-    "viewSubscriptions": "View subscriptions"
+    "viewSubscriptions": "View subscriptions",
+    "connectOutlook": "Connect Outlook",
+    "err_google_not_configured": "Gmail isn't set up on this server yet.",
+    "err_microsoft_not_configured": "Outlook isn't set up on this server yet.",
+    "err_access_denied": "Access was declined, so nothing was connected.",
+    "err_state_mismatch": "The sign-in expired or came from another tab. Start again from this page.",
+    "err_forbidden": "Only editors can connect a mailbox.",
+    "err_missing_code": "The provider didn't return an authorization code. Try again.",
+    "err_google_exchange_failed": "Google sign-in worked but the connection failed. Try again in a moment.",
+    "err_microsoft_exchange_failed": "Microsoft sign-in worked but the connection failed. Try again in a moment."
   },
   "statement": {
     "lockedPitch": "Upload a bank or card statement and SpendPilot finds the charges that repeat, including tools nobody expensed.",
