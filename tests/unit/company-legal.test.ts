@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { privacyNotice, termsOfService } from "@/content/legal";
-import { COMPANY, companyReady, missingCompanyFields, type Company } from "@/lib/company";
+import { COMPANY, companyReady, legalPagesVisible, missingCompanyFields, type Company } from "@/lib/company";
 import { ultraContactHref } from "@/lib/pricing";
 
 const FULL: Company = {
@@ -71,5 +71,17 @@ describe("Ultra contact", () => {
     process.env.NEXT_PUBLIC_SALES_EMAIL = "sales@example.it";
     expect(ultraContactHref({ email: "info@example.it" })).toBe("mailto:sales@example.it?subject=SpendPilot%20Ultra");
     delete process.env.NEXT_PUBLIC_SALES_EMAIL;
+  });
+});
+
+describe("legal pages on the live site", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("are hidden in production until the details are complete, and shown as drafts while developing", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(legalPagesVisible(EMPTY)).toBe(false);
+    expect(legalPagesVisible(FULL)).toBe(true);
+    vi.stubEnv("NODE_ENV", "development");
+    expect(legalPagesVisible(EMPTY)).toBe(true);
   });
 });

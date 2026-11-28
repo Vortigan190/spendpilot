@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
+import { LegalLinks } from "./legal-links";
 import { btn, btnSmall, btnSolid, label, wrap } from "./styles";
 
 /** The top of the public pages: a midnight strip with two plain facts, then the name, the sections and the way in. */
@@ -70,6 +71,7 @@ export async function SiteFooter() {
               {l.label}
             </Link>
           ))}
+          <LegalLinks className="rounded-sm outline-none underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rule" />
         </nav>
         <span className={label}>{t("madeIn")}</span>
       </div>
