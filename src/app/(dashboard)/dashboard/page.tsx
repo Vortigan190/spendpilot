@@ -8,6 +8,7 @@ import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { WelcomeBanner } from "@/components/dashboard/welcome";
 import { buttonVariants } from "@/components/ui/button";
 import { ShockNumber } from "@/components/dashboard/shock-number";
+import { FxNoteLine } from "@/components/layout/fx-note";
 import { SpendChart } from "@/components/dashboard/spend-chart";
 import { HealthScoreRing } from "@/components/health/health-score-ring";
 import { SubscriptionLogo } from "@/components/subscriptions/subscription-logo";
@@ -135,6 +136,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       )}
 
       <ShockNumber monthly={o.monthly} annual={o.annual} mom={o.mom} currency={o.currency} savings={o.savings} idleSeats={o.idleSeats} />
+      <FxNoteLine note={o.fx} className="-mt-3 text-xs text-pretty text-muted-foreground" />
 
       {/* The summary line of a statement: four figures, each a way into its page. */}
       <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">

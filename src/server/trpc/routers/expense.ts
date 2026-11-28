@@ -12,6 +12,8 @@ import { syncBudgetAlerts } from "@/server/budgets/status";
 import { duplicateGroups, firstLookAlike, type DupExpense } from "@/server/expenses/duplicates";
 import { EInvoiceError, extractXml, MAX_EINVOICE_BYTES, parseFatturaPA, paymentMethodOf, type EInvoice } from "@/server/einvoice/fatturapa";
 import { normalizeVat } from "@/lib/vat";
+import { inCurrency } from "@/lib/fx";
+import { getRates } from "@/server/fx/rates";
 import { adminProcedure, editorProcedure, protectedProcedure, router, type Context } from "../trpc";
 
 const fields = expenseFields;
@@ -184,8 +186,13 @@ export const expenseRouter = router({
       addedThisMonth(ctx),
     ]);
     const limit = PLAN_LIMITS[ctx.member.organization.plan].expensesPerMonth;
+    // In the workspace's currency: other currencies converted at the ECB rate, or left out and counted.
+    const main = ctx.member.organization.currency;
+    const { rows: same, note: fx } = inCurrency(rows.map((r) => ({ ...r, amount: Number(r.amount) })), main, await getRates());
     return {
-      ...summarize(rows.map((r) => ({ ...r, amount: Number(r.amount) }))),
+      ...summarize(same, new Date(), main),
+      currency: main,
+      fx,
       total: rows.length,
       usage: { added, limit: Number.isFinite(limit) ? limit : null },
     };

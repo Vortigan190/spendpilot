@@ -1387,7 +1387,8 @@
     "departments": "Departments",
     "audit": "Activity log",
     "integrations": "Integrations",
-    "projects": "Projects"
+    "projects": "Projects",
+    "general": "General"
   },
   "departments": {
     "title": "Departments",
@@ -1889,7 +1890,8 @@
       "project_updated": "edited the project <e>{name}</e>",
       "project_closed": "closed the project <e>{name}</e>",
       "project_reopened": "reopened the project <e>{name}</e>",
-      "project_deleted": "deleted the project <e>{name}</e>"
+      "project_deleted": "deleted the project <e>{name}</e>",
+      "organization_currency_changed": "changed the company currency from {from} to {to}"
     },
     "pitch": "See who changed what and when, and export it for your accountant.",
     "planDays": "Your plan shows the last {days} days.",
@@ -2399,5 +2401,21 @@
     "delete": "Delete",
     "confirmDelete": "Delete {name}? {count, plural, =0 {} =1 {Its expense stays, without a project.} other {Its # expenses stay, without a project.}}",
     "managerOnly": "Only managers, admins and the owner can change projects."
+  },
+  "fx": {
+    "converted": "{count, plural, =1 {Includes 1 amount in another currency} other {Includes # amounts in other currencies}}, converted to {currency} at the ECB reference rate of {date}.",
+    "excluded": "{count, plural, =1 {1 amount in another currency is left out} other {# amounts in other currencies are left out}}: no exchange rate was available."
+  },
+  "general": {
+    "title": "General",
+    "subtitle": "Choices that apply to the whole workspace.",
+    "currency": "Company currency",
+    "currencyHelp": "Totals on the dashboard, in expenses, renewals and the team page are shown in this currency. Each subscription and expense keeps the currency it was entered in; amounts in other currencies go into the totals at the European Central Bank's reference rate of the day.",
+    "currencySaved": "Totals are now in {currency}.",
+    "adminOnly": "Only admins and the owner can change it.",
+    "name_EUR": "euro",
+    "name_USD": "US dollar",
+    "name_GBP": "pound sterling",
+    "name_CHF": "Swiss franc"
   }
 }

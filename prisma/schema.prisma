@@ -29,6 +29,8 @@ model Organization {
   currentPeriodEnd     DateTime?
   cancelAtPeriodEnd    Boolean  @default(false)
   onboardedAt          DateTime? // set when the owner finishes (or skips) onboarding
+  /// The currency totals are shown in; amounts in others are converted at the ECB reference rate.
+  currency             String    @default("EUR")
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 

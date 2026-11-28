@@ -65,6 +65,7 @@ export function entryValues(action: string, meta: Record<string, unknown>): Entr
     case "department.renamed":
     case "member.role_changed":
     case "billing.plan_changed":
+    case "organization.currency_changed":
       return { from: text(meta.from), to: text(meta.to) };
     case "member.handover":
       return { count: num(meta.count), to: text(meta.to) };

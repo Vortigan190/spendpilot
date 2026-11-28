@@ -8,6 +8,7 @@ import { useOrganization } from "@/hooks/use-organization";
 import { cn } from "@/lib/utils";
 
 const TABS = [
+  { href: "/settings/general", key: "general", adminOnly: false },
   { href: "/settings/billing", key: "billing", adminOnly: false },
   { href: "/settings/departments", key: "departments", adminOnly: false },
   { href: "/settings/projects", key: "projects", adminOnly: false },

@@ -7,7 +7,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { currentLocale, getFormat } from "@/i18n/server";
 import { requireMember } from "@/server/auth/session";
 import { buildOutlook, DECIDE_DAYS } from "@/server/renewals/rules";
-import { dominantCurrency } from "@/server/services/spend";
+import { FxNoteLine } from "@/components/layout/fx-note";
+import { inCurrency } from "@/lib/fx";
+import { getRates } from "@/server/fx/rates";
 import { listOrgSubscriptions } from "@/server/services/subscriptions";
 import { cn } from "@/lib/utils";
 
@@ -18,9 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RenewalsPage() {
   const member = await requireMember();
   const [t, f, locale] = await Promise.all([getTranslations("renewals"), getFormat(), currentLocale()]);
-  const subs = await listOrgSubscriptions(member.organizationId);
   const now = new Date();
-  const o = buildOutlook(subs, dominantCurrency(subs), now);
+  // In the workspace's currency: other currencies converted at the ECB rate, or left out and counted.
+  const { rows: subs, note: fx } = inCurrency(await listOrgSubscriptions(member.organizationId), member.organization.currency, await getRates());
+  const o = buildOutlook(subs, member.organization.currency, now);
   const money = (n: number) => f.money(n, o.currency);
   const monthName = (key: string, style: "narrow" | "short" | "long") =>
     new Intl.DateTimeFormat(locale, { month: style, ...(style === "long" && { year: "numeric" }), timeZone: "UTC" }).format(new Date(`${key}-01T00:00:00Z`));
@@ -176,6 +179,8 @@ export default async function RenewalsPage() {
           </section>
         </>
       )}
+
+      <FxNoteLine note={fx} />
 
       {o.monthly.count > 0 && (
         <p className="text-sm text-muted-foreground">

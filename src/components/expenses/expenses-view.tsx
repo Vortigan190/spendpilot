@@ -18,6 +18,7 @@ import { EXPENSE_CATEGORIES, EXPENSE_STATUSES, type ExpenseCategory, type ShownS
 import type { ExpenseDTO } from "@/server/trpc/routers/expense";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
+import { FxNoteLine } from "@/components/layout/fx-note";
 import { ExpenseDetail } from "./expense-detail";
 import { ExpenseForm, type ExpenseFormValues, type ExpensePrefill } from "./expense-form";
 import { ExpenseTable } from "./expense-table";
@@ -273,6 +274,7 @@ function ExpensesList() {
               {s.usage.limit ? t("allowanceHint") : ""}
             </Stat>
           </dl>
+          <FxNoteLine note={s.fx} />
           {s.otherCurrencies > 0 && (
             <p className="text-xs text-muted-foreground">{t("otherCurrencies", { count: s.otherCurrencies })}</p>
           )}

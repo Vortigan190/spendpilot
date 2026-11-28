@@ -5,7 +5,9 @@ import { PLAN_LIMITS } from "@/lib/plans";
 import { listOrgSubscriptions, audit } from "@/server/services/subscriptions";
 import { createInvites, pendingWhere, resendInvite, seatsUsed } from "@/server/team/invites";
 import { canChangeRole, canRemove, INVITABLE_ROLES, parseInviteEmails } from "@/server/team/rules";
-import { round2 } from "@/server/services/spend";
+import { round2, toMonthly } from "@/server/services/spend";
+import { inCurrency } from "@/lib/fx";
+import { getRates } from "@/server/fx/rates";
 import { ROLES } from "@/types";
 import { adminProcedure, protectedProcedure, router, type Context } from "../trpc";
 import { msgIn, serverMsg } from "@/server/lib/server-messages";
@@ -43,9 +45,15 @@ export const teamRouter = router({
       seatsUsed(ctx.orgId),
       ctx.db.contract.findMany({ where: { organizationId: ctx.orgId, ownerId: { not: null } }, select: { ownerId: true } }),
     ]);
-    const active = subs.filter((s) => ["ACTIVE", "TRIAL", "PAST_DUE"].includes(s.status));
+    const currency = ctx.member.organization.currency;
+    // What each person's tools cost a month, in the workspace's currency.
+    const active = inCurrency(subs.filter((s) => ["ACTIVE", "TRIAL", "PAST_DUE"].includes(s.status)), currency, await getRates()).rows.map((s) => ({
+      ...s,
+      monthlyCost: toMonthly(s.amount, s.billingCycle),
+    }));
     const isAdmin = ctx.member.role === "OWNER" || ctx.member.role === "ADMIN";
     return {
+      currency,
       me: { id: ctx.member.id, role: ctx.member.role },
       seats: { used: seats.used, limit: PLAN_LIMITS[ctx.member.organization.plan].users },
       emailConfigured: emailConfigured(),

@@ -95,7 +95,7 @@ export function TeamView() {
   const me = team.members.find((m) => m.id === team.me.id)!;
   const isAdmin = me.role === "OWNER" || me.role === "ADMIN";
   const seatsLeft = team.seats.limit - team.seats.used;
-  const currency = "EUR";
+  const currency = team.currency;
 
   return (
     <div className="space-y-6">
@@ -276,6 +276,7 @@ export function TeamView() {
                   leaving={leaving}
                   others={team.members.filter((m) => m.id !== leaving.id)}
                   meId={me.id}
+                  currency={currency}
                   pending={remove.isPending}
                   onCancel={() => setConfirmRemove(null)}
                   onConfirm={(transferToId) => remove.mutate({ memberId: leaving.id, transferToId })}
@@ -306,6 +307,7 @@ function RemoveMember({
   leaving,
   others,
   meId,
+  currency,
   pending,
   onCancel,
   onConfirm,
@@ -313,6 +315,7 @@ function RemoveMember({
   leaving: TeamMember;
   others: TeamMember[];
   meId: string;
+  currency: string;
   pending: boolean;
   onCancel: () => void;
   onConfirm: (transferToId: string | null) => void;
@@ -336,7 +339,7 @@ function RemoveMember({
             {t("removeOwns", { tools: leaving.toolCount, contracts: leaving.contractCount })}
             {leaving.toolCount > 0 && (
               <span className="block text-xs text-muted-foreground">
-                <span className="num">{f.money(leaving.monthly, "EUR")}</span>
+                <span className="num">{f.money(leaving.monthly, currency)}</span>
                 {tc("perMonth")}
               </span>
             )}
