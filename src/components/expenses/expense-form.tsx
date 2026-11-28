@@ -29,6 +29,7 @@ export interface ExpenseFormValues {
   description: string;
   supplierName: string | null;
   departmentId: string | null;
+  projectId: string | null;
   category: ExpenseCategory;
   type: ExpenseType;
   amount: number;
@@ -74,10 +75,12 @@ interface Props {
 
 export function ExpenseForm({ initial, prefill, canManageDepartments, pending, onSubmit, onCancel }: Props) {
   // Editing shows the expense; a new one may start from read values.
-  const seed: (ExpensePrefill & Partial<Pick<ExpenseDTO, "departmentId" | "employeeName">>) | undefined = initial ?? prefill;
+  const seed: (ExpensePrefill & Partial<Pick<ExpenseDTO, "departmentId" | "projectId" | "projectName" | "employeeName">>) | undefined = initial ?? prefill;
   const trpc = useTRPC();
   const suppliers = useQuery(trpc.supplier.options.queryOptions()).data ?? [];
   const departments = useQuery(trpc.department.list.queryOptions()).data ?? [];
+  // Open projects, plus the one this expense already has even if it was closed since.
+  const projects = (useQuery(trpc.project.list.queryOptions()).data ?? []).filter((p) => !p.closedAt || p.id === initial?.projectId);
   const t = useTranslations("expenses");
   const tcat = useTranslations("expenseCategory");
   const ttype = useTranslations("expenseType");
@@ -113,6 +116,7 @@ export function ExpenseForm({ initial, prefill, canManageDepartments, pending, o
       description: raw.description.trim(),
       supplierName: raw.supplierName?.trim() || null,
       departmentId: raw.departmentId || null,
+      projectId: raw.projectId || null,
       category,
       type,
       amount: amount!,
@@ -278,6 +282,23 @@ export function ExpenseForm({ initial, prefill, canManageDepartments, pending, o
             </Link>
           </p>
         )
+      )}
+
+      {projects.length > 0 && (
+        <div className="space-y-1.5">
+          <Label htmlFor="projectId">
+            {t("fProject")}
+            {opt}
+          </Label>
+          <NativeSelect id="projectId" name="projectId" defaultValue={seed?.projectId ?? ""}>
+            <option value="">{t("fNone")}</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.client ? `${p.name} · ${p.client}` : p.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
       )}
 
       {type === "REIMBURSEMENT" && (

@@ -6,6 +6,7 @@ export const AUDIT_AREAS = [
   "suppliers",
   "budgets",
   "departments",
+  "projects",
   "contracts",
   "quotes",
   "requests",
@@ -27,6 +28,7 @@ const PREFIXES: Record<AuditArea, readonly string[]> = {
   suppliers: ["supplier"],
   budgets: ["budget"],
   departments: ["department"],
+  projects: ["project"],
   contracts: ["contract"],
   quotes: ["quote"],
   requests: ["request"],
@@ -69,6 +71,8 @@ export function entityHref(action: string, entityType: string, entityId: string)
       return "/budgets";
     case "department":
       return "/settings/departments";
+    case "project":
+      return "/settings/projects";
     case "contract":
       return "/contracts";
     case "quote":

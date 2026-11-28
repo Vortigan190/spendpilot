@@ -36,6 +36,7 @@ const LOOKED_UP = new Set([
   "supplier",
   "budget",
   "department",
+  "project",
   "contract",
   "quote",
   "expense",
@@ -66,6 +67,7 @@ async function currentLabels(db: DB, organizationId: string, rows: { entityType:
   job("subscription", (where) => db.saasSubscription.findMany({ where, select: { id: true, name: true } }), (r) => ({ id: r.id, label: r.name }));
   job("supplier", (where) => db.supplier.findMany({ where, select: { id: true, name: true } }), (r) => ({ id: r.id, label: r.name }));
   job("budget", (where) => db.budget.findMany({ where, select: { id: true, name: true } }), (r) => ({ id: r.id, label: r.name }));
+  job("project", (where) => db.project.findMany({ where, select: { id: true, name: true } }), (r) => ({ id: r.id, label: r.name }));
   job("department", (where) => db.department.findMany({ where, select: { id: true, name: true } }), (r) => ({ id: r.id, label: r.name }));
   job("contract", (where) => db.contract.findMany({ where, select: { id: true, title: true } }), (r) => ({ id: r.id, label: r.title }));
   job("quote", (where) => db.quote.findMany({ where, select: { id: true, title: true } }), (r) => ({ id: r.id, label: r.title }));

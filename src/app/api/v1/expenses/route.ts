@@ -81,6 +81,10 @@ export const POST = apiRoute("write", async (ctx, request) => {
     const found = await db.department.findFirst({ where: { id: input.departmentId, organizationId: ctx.orgId }, select: { id: true } });
     if (!found) return apiError(400, "invalid_department", "No department with this id in this workspace.");
   }
+  if (input.projectId) {
+    const found = await db.project.findFirst({ where: { id: input.projectId, organizationId: ctx.orgId, closedAt: null }, select: { id: true } });
+    if (!found) return apiError(400, "invalid_project", "No open project with this id in this workspace.");
+  }
   let supplierId: string | null;
   try {
     supplierId = await resolveSupplier({ orgId: ctx.orgId, locale: "en", plan: ctx.plan }, input.supplierName);

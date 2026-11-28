@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/settings/billing", key: "billing", adminOnly: false },
   { href: "/settings/departments", key: "departments", adminOnly: false },
+  { href: "/settings/projects", key: "projects", adminOnly: false },
   { href: "/settings/integrations", key: "integrations", adminOnly: true },
   { href: "/settings/audit", key: "audit", adminOnly: true },
 ] as const;

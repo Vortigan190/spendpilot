@@ -1106,7 +1106,9 @@
     "einvoice_unreadable": "Non è stato possibile leggere il file. Se è firmato (.p7m), prova con l'.xml semplice.",
     "einvoice_tooBig": "File di fattura elettronica fino a 5 MB.",
     "einvoice_description": "Fattura {number}",
-    "einvoice_note": "Dalla fattura elettronica {file}."
+    "einvoice_note": "Dalla fattura elettronica {file}.",
+    "projectExists": "Esiste già un progetto chiamato {name}.",
+    "projectNotFound": "Progetto non trovato, o chiuso."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",
@@ -1263,7 +1265,9 @@
     "einvoiceCreditNote": "Questa è una nota di credito: è compilata come una fattura, quindi controlla l'importo prima di salvare.",
     "einvoiceOtherType": "Questo documento non è una fattura ordinaria (autofattura, acconto…): controlla i campi.",
     "einvoiceBatch": "Il file contiene {count} documenti: è stato letto solo il primo.",
-    "einvoiceTooBig": "File di fattura elettronica fino a 5 MB."
+    "einvoiceTooBig": "File di fattura elettronica fino a 5 MB.",
+    "fProject": "Progetto o cliente",
+    "allProjects": "Tutti i progetti"
   },
   "expenseCategory": {
     "RENT": "Affitto",
@@ -1382,7 +1386,8 @@
     "billing": "Pagamenti",
     "departments": "Reparti",
     "audit": "Attività",
-    "integrations": "Integrazioni"
+    "integrations": "Integrazioni",
+    "projects": "Progetti"
   },
   "departments": {
     "title": "Reparti",
@@ -1879,13 +1884,19 @@
       "request_purchased": "ha segnato come acquistata la richiesta <e>{name}</e>",
       "member_handover": "ha passato strumenti e contratti di <e>{name}</e> ({count}) a {to}",
       "expense_duplicate_dismissed": "ha segnato <e>{name}</e> come non doppione",
-      "invoice_package_downloaded": "ha scaricato il pacchetto per il commercialista di <e>{name}</e>"
+      "invoice_package_downloaded": "ha scaricato il pacchetto per il commercialista di <e>{name}</e>",
+      "project_created": "ha aggiunto il progetto <e>{name}</e>",
+      "project_updated": "ha modificato il progetto <e>{name}</e>",
+      "project_closed": "ha chiuso il progetto <e>{name}</e>",
+      "project_reopened": "ha riaperto il progetto <e>{name}</e>",
+      "project_deleted": "ha eliminato il progetto <e>{name}</e>"
     },
     "pitch": "Vedi chi ha cambiato cosa e quando, ed esportalo per il commercialista.",
     "planDays": "Il tuo piano mostra gli ultimi {days} giorni.",
     "planDaysUpgrade": "Il tuo piano mostra gli ultimi {days} giorni. Le voci più vecchie restano salvate e compaiono con il piano Pro.",
     "area_integrations": "Integrazioni",
-    "area_requests": "Richieste di acquisto"
+    "area_requests": "Richieste di acquisto",
+    "area_projects": "Progetti"
   },
   "forecast": {
     "title": "Previsioni",
@@ -2362,5 +2373,31 @@
     "readmeSummary": "riepilogo-per-categoria.csv: totali per categoria e valuta (le valute non vengono mai sommate tra loro).",
     "readmeMissing": "File che non è stato possibile leggere dall'archivio: {names}.",
     "readmeFooter": "Preparato con SpendPilot il {date}."
+  },
+  "projects": {
+    "title": "Progetti e clienti",
+    "subtitle": "Assegna le spese a un progetto o a un cliente, per vedere quanto costa ogni commessa. Si affiancano ai reparti, non li sostituiscono.",
+    "namePh": "es. Rifacimento sito",
+    "nameLabel": "Nome del progetto",
+    "clientPh": "Cliente (facoltativo)",
+    "clientLabel": "Cliente",
+    "add": "Aggiungi",
+    "added": "Progetto aggiunto",
+    "saved": "Progetto salvato",
+    "closed": "Progetto chiuso",
+    "reopened": "Progetto riaperto",
+    "deleted": "Progetto eliminato",
+    "empty": "Ancora nessun progetto. Aggiungine uno e comparirà tra le scelte di ogni spesa.",
+    "expenseCount": "{count, plural, =0 {Nessuna spesa} =1 {1 spesa} other {# spese}}",
+    "closedTag": "Chiuso",
+    "editOne": "Modifica {name}",
+    "closeOne": "Chiudi {name}",
+    "reopenOne": "Riapri {name}",
+    "deleteOne": "Elimina {name}",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "confirmDelete": "Eliminare {name}? {count, plural, =0 {} =1 {La sua spesa resta, senza progetto.} other {Le sue # spese restano, senza progetto.}}",
+    "managerOnly": "Solo manager, amministratori e titolare possono modificare i progetti."
   }
 }

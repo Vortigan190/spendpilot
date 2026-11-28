@@ -39,6 +39,7 @@ export function ExpenseDetail({
         { label: t("fDate"), value: <span className="num">{f.day(e.expenseDate, true)}</span> },
         { label: t("fSupplier"), value: e.supplierName ?? "—" },
         { label: t("fDepartment"), value: e.departmentName ?? "—" },
+        ...(e.projectName ? [{ label: t("fProject"), value: e.projectName }] : []),
         { label: t("fCategory"), value: tcat(e.category) },
         { label: t("fType"), value: ttype(e.type) },
         ...(e.vatAmount !== null ? [{ label: t("fVat"), value: <span className="num">{f.money(e.vatAmount, e.currency, { cents: true })}</span> }] : []),

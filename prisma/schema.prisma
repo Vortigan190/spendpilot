@@ -46,6 +46,7 @@ model Organization {
   expenses         Expense[]
   suppliers        Supplier[]
   departments      Department[]
+  projects         Project[]
   budgets          Budget[]
   expenseImports   ExpenseImport[]
   aiUsage          AiUsage[]
@@ -520,14 +521,18 @@ model Expense {
   deletedAt      DateTime?
   /// Someone checked it against a look-alike and said it isn't a duplicate.
   duplicateOk    Boolean              @default(false)
+  /// The project or client it's for (cost centre), next to the department.
+  projectId      String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   createdBy    Member?      @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
   supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   import       ExpenseImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
+  project      Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
   fromQuotes   Quote[]
 
+  @@index([organizationId, projectId])
   @@index([organizationId, expenseDate])
   @@index([importId])
   @@index([organizationId, supplierId])
@@ -622,6 +627,24 @@ model Department {
   contracts    Contract[]
   quotes       Quote[]
   requests     PurchaseRequest[]
+
+  @@unique([organizationId, name])
+}
+
+// A project or a client that expenses are booked to (a cost centre), for
+// whoever bills by job rather than by department. Closed ones stay linked to
+// their expenses but leave the pickers.
+model Project {
+  id             String    @id @default(cuid())
+  organizationId String
+  name           String
+  /// Who it's for, when the project is a client's job.
+  client         String?
+  closedAt       DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expenses     Expense[]
 
   @@unique([organizationId, name])
 }

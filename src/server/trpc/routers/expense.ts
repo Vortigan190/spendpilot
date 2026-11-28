@@ -28,6 +28,7 @@ const include = {
   createdBy: { select: { name: true } },
   supplier: { select: { id: true, name: true } },
   department: { select: { id: true, name: true } },
+  project: { select: { id: true, name: true } },
 } as const;
 
 type Row = Prisma.ExpenseGetPayload<{ include: typeof include }>;
@@ -54,6 +55,8 @@ function toDTO(r: Row, now = new Date()) {
     supplierName: r.supplier?.name ?? null,
     departmentId: r.departmentId,
     departmentName: r.department?.name ?? null,
+    projectId: r.projectId,
+    projectName: r.project?.name ?? null,
     category: r.category,
     type: r.type,
     amount: Number(r.amount),
@@ -90,6 +93,13 @@ async function findOwn(ctx: Context & { orgId: string }, id: string, deleted = f
   });
   if (!row) throw new TRPCError({ code: "NOT_FOUND", message: msgIn(ctx.locale, "expenseNotFound") });
   return row;
+}
+
+/** The project must be one of this workspace's, and open unless the expense already had it. */
+async function assertProject(ctx: Context & { orgId: string }, id: string | null | undefined, current?: string | null) {
+  if (!id || id === current) return;
+  const found = await ctx.db.project.findFirst({ where: { id, organizationId: ctx.orgId, closedAt: null }, select: { id: true } });
+  if (!found) throw new TRPCError({ code: "BAD_REQUEST", message: msgIn(ctx.locale, "projectNotFound") });
 }
 
 /** The department must be one of this workspace's. */
@@ -129,6 +139,7 @@ export const expenseRouter = router({
           status: z.enum([...EXPENSE_STATUSES, "OVERDUE"]).optional(),
           supplierId: z.string().cuid().optional(),
           departmentId: z.string().cuid().optional(),
+          projectId: z.string().cuid().optional(),
           q: z.string().trim().max(100).optional(),
         })
         .optional(),
@@ -139,6 +150,7 @@ export const expenseRouter = router({
       if (input?.category) where.category = input.category;
       if (input?.supplierId) where.supplierId = input.supplierId;
       if (input?.departmentId) where.departmentId = input.departmentId;
+      if (input?.projectId) where.projectId = input.projectId;
       if (input?.status === "OVERDUE") {
         where.status = { in: ["PLANNED", "INVOICED", "PARTIALLY_PAID"] };
         where.dueDate = { lt: todayUtc() };
@@ -186,6 +198,7 @@ export const expenseRouter = router({
       throw new TRPCError({ code: "FORBIDDEN", message: msgIn(ctx.locale, "expenseLimit", { limit }) });
     }
     await assertDepartment(ctx, input.departmentId);
+    await assertProject(ctx, input.projectId);
     const supplierId = await resolveSupplier(supplierCtx(ctx), input.supplierName);
     await adoptVat(ctx, supplierId, input.supplierVatNumber);
     const row = await ctx.db.expense.create({
@@ -277,6 +290,7 @@ export const expenseRouter = router({
       const before = await findOwn(ctx, id);
       assertCanEdit(ctx, before);
       await assertDepartment(ctx, rest.departmentId);
+      await assertProject(ctx, rest.projectId, before.projectId);
       const data = toData(rest, await resolveSupplier(supplierCtx(ctx), rest.supplierName));
       const row = await ctx.db.expense.update({ where: { id: before.id }, data, include });
       const changed = (Object.keys(data) as (keyof typeof data)[]).filter(

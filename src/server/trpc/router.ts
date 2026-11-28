@@ -8,6 +8,7 @@ import { budgetRouter } from "./routers/budget";
 import { calendarRouter } from "./routers/calendar";
 import { contractRouter } from "./routers/contract";
 import { departmentRouter } from "./routers/department";
+import { projectRouter } from "./routers/project";
 import { expenseRouter } from "./routers/expense";
 import { expenseImportRouter } from "./routers/expense-import";
 import { forecastRouter } from "./routers/forecast";
@@ -34,6 +35,7 @@ export const appRouter = router({
   calendar: calendarRouter,
   contract: contractRouter,
   department: departmentRouter,
+  project: projectRouter,
   expense: expenseRouter,
   expenseImport: expenseImportRouter,
   forecast: forecastRouter,

@@ -77,10 +77,11 @@ function ExpensesList() {
   const params = useSearchParams();
   const [supplierId, setSupplierId] = useState(params.get("supplier") ?? "");
   const [departmentId, setDepartmentId] = useState(params.get("department") ?? "");
+  const [projectId, setProjectId] = useState(params.get("project") ?? "");
   const asPeriod = (p: string | null): Period | null =>
     PERIODS.some((x) => x.key === p) ? (p as Period) : null;
   const [period, setPeriod] = useState<Period>(
-    asPeriod(params.get("period")) ?? (params.get("supplier") || params.get("department") || params.get("q") ? "all" : "3m"),
+    asPeriod(params.get("period")) ?? (params.get("supplier") || params.get("department") || params.get("project") || params.get("q") ? "all" : "3m"),
   );
   const [category, setCategory] = useState<ExpenseCategory | "">(
     (EXPENSE_CATEGORIES as readonly string[]).includes(params.get("category") ?? "") ? (params.get("category") as ExpenseCategory) : "",
@@ -98,11 +99,13 @@ function ExpensesList() {
       status: status || undefined,
       supplierId: supplierId || undefined,
       departmentId: departmentId || undefined,
+      projectId: projectId || undefined,
       q: q.trim() || undefined,
     }),
-    [period, category, status, supplierId, departmentId, q],
+    [period, category, status, supplierId, departmentId, projectId, q],
   );
   const departments = useQuery(trpc.department.list.queryOptions()).data ?? [];
+  const projects = useQuery(trpc.project.list.queryOptions()).data ?? [];
   const list = useQuery(trpc.expense.list.queryOptions(input));
   const summary = useQuery(trpc.expense.summary.queryOptions());
   const refresh = () => queryClient.invalidateQueries(trpc.expense.pathFilter());
@@ -190,7 +193,7 @@ function ExpensesList() {
   const items = list.data ?? [];
   const viewed = viewing ? (items.find((e) => e.id === viewing) ?? dups.data?.flat().find((e) => e.id === viewing) ?? null) : null;
   const limitReached = !!s?.usage.limit && s.usage.added >= s.usage.limit;
-  const filtered = !!(category || status || supplierId || departmentId || q.trim()) || period !== "3m";
+  const filtered = !!(category || status || supplierId || departmentId || projectId || q.trim()) || period !== "3m";
   const supplierLabel = supplierId ? (items.find((e) => e.supplierId === supplierId)?.supplierName ?? "…") : null;
   // Period total in the main currency only: currencies are never added together.
   const mainCurrency = s?.currency ?? "EUR";
@@ -352,6 +355,16 @@ function ExpensesList() {
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
+              </option>
+            ))}
+          </NativeSelect>
+        )}
+        {projects.length > 0 && (
+          <NativeSelect aria-label={t("fProject")} value={projectId} onChange={(e) => setProjectId(e.target.value)} className="w-auto">
+            <option value="">{t("allProjects")}</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
               </option>
             ))}
           </NativeSelect>

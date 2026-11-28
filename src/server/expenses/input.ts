@@ -24,6 +24,8 @@ export const expenseFields = z.object({
   /** Typed name: an existing supplier, or a new one created on save. */
   supplierName: optionalText(120),
   departmentId: z.string().cuid().nullable().optional(),
+  /** The project or client it is for. */
+  projectId: z.string().cuid().nullable().optional(),
   category: z.enum(EXPENSE_CATEGORIES),
   type: z.enum(EXPENSE_TYPES),
   amount: z.number().positive().max(100_000_000),
@@ -54,6 +56,7 @@ export function toExpenseData(input: ExpenseFields, supplierId: string | null) {
     ...f,
     supplierId,
     departmentId: f.departmentId ?? null,
+    projectId: f.projectId ?? null,
     vatAmount: f.vatAmount ?? null,
     dueDate: f.dueDate ?? null,
     paymentMethod: f.paymentMethod ?? null,
