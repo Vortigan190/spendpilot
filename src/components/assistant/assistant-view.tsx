@@ -29,13 +29,14 @@ const SUGGESTIONS = ["s1", "s2", "s3", "s4", "s5", "s6"] as const;
 /** Earlier turns sent with each question; the server accepts up to 20. */
 const MAX_HISTORY = 20;
 
-export function AssistantView() {
+export function AssistantView({ seed }: { seed?: string }) {
   const trpc = useTRPC();
   const t = useTranslations("assistant");
   const queryClient = useQueryClient();
   const status = useQuery(trpc.assistant.status.queryOptions());
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [draft, setDraft] = useState("");
+  // A question another page prepared (e.g. the cancellation letter) starts in the box.
+  const [draft, setDraft] = useState(seed ?? "");
   const end = useRef<HTMLDivElement>(null);
 
   const ask = useMutation(

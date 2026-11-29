@@ -280,7 +280,16 @@
     "tagsHint": "Separate da virgola.",
     "notes": "Note",
     "saving": "Salvataggio…",
-    "viewOnly": "Hai accesso in sola lettura."
+    "viewOnly": "Hai accesso in sola lettura.",
+    "noticeDays": "Preavviso di disdetta (giorni)",
+    "noticeDaysHint": "Quanti giorni prima del rinnovo va data la disdetta. 0 se non c'è.",
+    "cancelMethod": "Come si disdice",
+    "cancelMethodNone": "Non indicato",
+    "cancel_PORTAL": "Dal portale del fornitore",
+    "cancel_EMAIL": "Per email",
+    "cancel_PEC": "Per PEC",
+    "cancel_LETTER": "Con raccomandata",
+    "cancel_OTHER": "Altro"
   },
   "detail": {
     "back": "Abbonamenti",
@@ -323,7 +332,22 @@
     "fromReceipt": "da una ricevuta",
     "fromStatement": "da un estratto conto",
     "activity": "Attività",
-    "seatsIdleCost": "Circa {amount} all'anno per quelle non usate"
+    "seatsIdleCost": "Circa {amount} all'anno per quelle non usate",
+    "noticeDays": "Preavviso di disdetta (giorni)",
+    "noticeDaysHint": "Quanti giorni prima del rinnovo va data la disdetta. 0 se non c'è.",
+    "cancelMethod": "Come si disdice",
+    "cancelMethodNone": "Non indicato",
+    "cancel_PORTAL": "Dal portale del fornitore",
+    "cancel_EMAIL": "Per email",
+    "cancel_PEC": "Per PEC",
+    "cancel_LETTER": "Con raccomandata",
+    "cancel_OTHER": "Altro",
+    "cancelCard": "Disdetta",
+    "cancelDeadlineLabel": "Disdire entro",
+    "cancelNoNotice": "Nessun preavviso indicato: il termine coincide con il rinnovo.",
+    "cancelPage": "Pagina di disdetta",
+    "cancelLetter": "Prepara la lettera con l'assistente",
+    "cancelLetterQuestion": "Prepara una lettera di disdetta per l'abbonamento “{name}”, pronta da inviare. Usa i dati che puoi consultare; dove manca qualcosa, lascia uno spazio da compilare ben visibile."
   },
   "activity": {
     "subscription_created": "l'ha aggiunto",
@@ -1177,7 +1201,9 @@
     "unusedSeats_title": "{name}: {unused, plural, =1 {1 postazione non usata} other {# postazioni non usate}} su {seats}",
     "unusedSeats_body": "Circa {yearly} all'anno per postazioni che nessuno usa. Riduci il numero di postazioni prima del prossimo rinnovo.",
     "missingInvoice_title": "Manca la fattura di {name} ({date})",
-    "missingInvoice_body": "Il {date} sono stati addebitati {price} e non c'è nessuna fattura. Caricala, o chiedila a chi ha l'accesso al fornitore."
+    "missingInvoice_body": "Il {date} sono stati addebitati {price} e non c'è nessuna fattura. Caricala, o chiedila a chi ha l'accesso al fornitore.",
+    "cancelDeadline_title": "Termine di disdetta per {name}: {deadline}",
+    "cancelDeadline_body": "Si rinnova il giorno {date} ({price}) con {notice} giorni di preavviso: per non rinnovare, disdici entro il giorno {deadline}."
   },
   "dupGroups": {
     "chat": "la chat del team",

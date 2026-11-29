@@ -31,6 +31,8 @@ export function toDTO(s: Row): SubscriptionDTO {
     ownerName: s.owner ? (s.owner.name ?? s.owner.email) : null,
     status: s.status,
     cancellationUrl: s.cancellationUrl,
+    noticeDays: s.noticeDays,
+    cancelMethod: s.cancelMethod,
     loginUrl: s.loginUrl,
     accountEmail: s.accountEmail,
     seats: s.seats,

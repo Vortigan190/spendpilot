@@ -22,6 +22,10 @@ export const SUBSCRIPTION_STATUSES = [
 ] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 
+/** How a subscription is cancelled when the time comes. */
+export const CANCEL_METHODS = ["PORTAL", "EMAIL", "PEC", "LETTER", "OTHER"] as const;
+export type CancelMethod = (typeof CANCEL_METHODS)[number];
+
 export const ROLES = ["OWNER", "ADMIN", "MANAGER", "EDITOR", "VIEWER"] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -49,6 +53,9 @@ export interface SpendItem {
 
 /** Subscription as sent to the UI (Decimal already converted to number). */
 export interface SubscriptionDTO extends SpendItem {
+  /** Days of notice before the renewal by which cancellation must be given. 0 = none known. */
+  noticeDays: number;
+  cancelMethod: CancelMethod | null;
   vendor: string | null;
   logoUrl: string | null;
   website: string | null;

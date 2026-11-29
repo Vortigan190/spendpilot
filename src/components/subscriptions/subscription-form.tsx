@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CANCEL_METHODS } from "@/types";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,7 @@ export function SubscriptionForm({ initial, prefill, submitLabel, pending, onSub
       nextRenewalDate: raw.nextRenewalDate || null,
       lastPaymentDate: raw.lastPaymentDate || null,
       categoryId: raw.categoryId || null,
+      cancelMethod: raw.cancelMethod || null,
       ownerId: raw.ownerId || null,
       seats: raw.seats === "" ? null : raw.seats,
       seatsUsed: raw.seatsUsed === "" ? null : raw.seatsUsed,
@@ -159,6 +161,22 @@ export function SubscriptionForm({ initial, prefill, submitLabel, pending, onSub
           )}
           {field("accountEmail", t("accountEmail"), <Input id="accountEmail" name="accountEmail" type="email" defaultValue={initial?.accountEmail ?? ""} aria-invalid={!!errors.accountEmail} />)}
           {field("cancellationUrl", t("cancellationUrl"), <Input id="cancellationUrl" name="cancellationUrl" type="url" defaultValue={initial?.cancellationUrl ?? ""} placeholder="https://" aria-invalid={!!errors.cancellationUrl} />, t("cancellationHint"))}
+          {field(
+            "noticeDays",
+            t("noticeDays"),
+            <Input id="noticeDays" name="noticeDays" type="number" min={0} max={365} defaultValue={initial?.noticeDays ?? 0} aria-invalid={!!errors.noticeDays} />,
+            t("noticeDaysHint"),
+          )}
+          {field(
+            "cancelMethod",
+            t("cancelMethod"),
+            <NativeSelect id="cancelMethod" name="cancelMethod" defaultValue={initial?.cancelMethod ?? ""}>
+              <option value="">{t("cancelMethodNone")}</option>
+              {CANCEL_METHODS.map((m) => (
+                <option key={m} value={m}>{t(`cancel_${m}`)}</option>
+              ))}
+            </NativeSelect>,
+          )}
           {field("loginUrl", t("loginUrl"), <Input id="loginUrl" name="loginUrl" type="url" defaultValue={initial?.loginUrl ?? ""} placeholder="https://" aria-invalid={!!errors.loginUrl} />)}
           {field("tags", t("tags"), <Input id="tags" name="tags" defaultValue={initial?.tags.join(", ") ?? ""} placeholder={t("tagsPlaceholder")} />, t("tagsHint"))}
           <div className="sm:col-span-2">

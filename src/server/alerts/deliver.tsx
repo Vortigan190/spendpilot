@@ -17,6 +17,7 @@ import { buildWeeklyDigest, groupForRecipients, type Recipient } from "./digest"
 export const EMAIL_TYPES = [
   "RENEWAL_7_DAYS",
   "RENEWAL_1_DAY",
+  "CANCEL_DEADLINE",
   "NEW_SUBSCRIPTION_FOUND",
   "PRICE_INCREASE",
   "BUDGET_WARNING",

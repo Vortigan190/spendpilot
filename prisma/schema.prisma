@@ -151,6 +151,9 @@ model SaasSubscription {
   // Management
   status          SubscriptionStatus @default(ACTIVE)
   cancellationUrl String?
+  /// Days of notice before the renewal by which cancellation must be given. 0 = none known.
+  noticeDays      Int                @default(0)
+  cancelMethod    CancelMethod?
   loginUrl        String?
   accountEmail    String?
   seats           Int?
@@ -198,6 +201,15 @@ enum SubscriptionStatus {
   CANCELLED
   PAUSED
   PENDING_REVIEW
+}
+
+/// How a subscription is cancelled when the time comes.
+enum CancelMethod {
+  PORTAL
+  EMAIL
+  PEC
+  LETTER
+  OTHER
 }
 
 enum DetectionSource {
@@ -422,6 +434,7 @@ enum AlertType {
   MONTHLY_REPORT
   BUDGET_WARNING
   BUDGET_EXCEEDED
+  CANCEL_DEADLINE
   CONTRACT_NOTICE
   CONTRACT_ENDING
   UNUSED_SEATS

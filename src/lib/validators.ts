@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CANCEL_METHODS } from "@/types";
 import { BILLING_CYCLES, SUBSCRIPTION_STATUSES } from "@/types";
 
 const optionalText = (max: number) =>
@@ -44,6 +45,8 @@ export const subscriptionInput = z.object({
     .transform((v) => (v === "" ? null : v))
     .nullish()
     .refine((v) => v == null || z.email().safeParse(v).success, "Invalid email"),
+  noticeDays: z.coerce.number().int().min(0).max(365).optional(),
+  cancelMethod: z.enum(CANCEL_METHODS).nullish(),
   seats: z.coerce.number().int().min(0).max(100_000).nullish(),
   seatsUsed: z.coerce.number().int().min(0).max(100_000).nullish(),
   notes: optionalText(5000),

@@ -20,6 +20,7 @@ import type { BillingCycle, SpendItem } from "@/types";
 export type AlertKind =
   | "RENEWAL_7_DAYS"
   | "RENEWAL_1_DAY"
+  | "CANCEL_DEADLINE"
   | "DUPLICATE_DETECTED"
   | "NO_OWNER_ASSIGNED"
   | "SPEND_SPIKE"
@@ -39,7 +40,7 @@ export interface PlannedAlert {
   email: boolean;
 }
 
-export type AlertSub = SpendItem & { currency: string; seats?: number | null; seatsUsed?: number | null };
+export type AlertSub = SpendItem & { currency: string; seats?: number | null; seatsUsed?: number | null; noticeDays?: number };
 
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -48,6 +49,7 @@ const ymd = (d: Date) =>
 export const CONDITION_KINDS: AlertKind[] = [
   "RENEWAL_7_DAYS",
   "RENEWAL_1_DAY",
+  "CANCEL_DEADLINE",
   "DUPLICATE_DETECTED",
   "NO_OWNER_ASSIGNED",
   "SPEND_SPIKE",
@@ -93,6 +95,26 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
         subscriptionId: s.id,
         email: true,
       });
+    }
+
+    // A notice term turns the useful warning into "cancel by", not "renews on":
+    // by the renewal itself it is too late to cancel.
+    const notice = s.noticeDays ?? 0;
+    if (notice > 0) {
+      const deadline = new Date(s.nextRenewalDate.getTime() - notice * 86_400_000);
+      const left = daysUntil(deadline, now);
+      if (left >= 0 && left <= 14) {
+        plan.push({
+          dedupeKey: `canceldeadline:${s.id}:${ymd(s.nextRenewalDate)}`,
+          type: "CANCEL_DEADLINE",
+          severity: left <= 3 ? "CRITICAL" : "WARNING",
+          title: `Cancellation deadline for ${s.name}: ${formatDate(deadline)}`,
+          message: `It renews on ${on} (${price}) with ${notice} days' notice: to not renew, cancel by ${formatDate(deadline)}.`,
+          copy: { key: "cancelDeadline", params: { ...params, deadline: date(deadline), notice } },
+          subscriptionId: s.id,
+          email: true,
+        });
+      }
     }
   }
 

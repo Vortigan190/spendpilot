@@ -6,6 +6,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("assistant"))("title") };
 }
 
-export default function AssistantPage() {
-  return <AssistantView />;
+export default async function AssistantPage({ searchParams }: PageProps<"/assistant">) {
+  const { q } = await searchParams;
+  return <AssistantView seed={typeof q === "string" ? q.slice(0, 2000) : undefined} />;
 }

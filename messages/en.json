@@ -280,7 +280,16 @@
     "tagsHint": "Comma separated.",
     "notes": "Notes",
     "saving": "Saving…",
-    "viewOnly": "You have view-only access."
+    "viewOnly": "You have view-only access.",
+    "noticeDays": "Notice term (days)",
+    "noticeDaysHint": "How many days before the renewal cancellation must be given. 0 if there is none.",
+    "cancelMethod": "How to cancel",
+    "cancelMethodNone": "Not recorded",
+    "cancel_PORTAL": "From the provider's portal",
+    "cancel_EMAIL": "By email",
+    "cancel_PEC": "By certified mail (PEC)",
+    "cancel_LETTER": "By registered letter",
+    "cancel_OTHER": "Other"
   },
   "detail": {
     "back": "Subscriptions",
@@ -323,7 +332,22 @@
     "fromReceipt": "from a receipt",
     "fromStatement": "from a statement",
     "activity": "Activity",
-    "seatsIdleCost": "About {amount} a year for the unused ones"
+    "seatsIdleCost": "About {amount} a year for the unused ones",
+    "noticeDays": "Notice term (days)",
+    "noticeDaysHint": "How many days before the renewal cancellation must be given. 0 if there is none.",
+    "cancelMethod": "How to cancel",
+    "cancelMethodNone": "Not recorded",
+    "cancel_PORTAL": "From the provider's portal",
+    "cancel_EMAIL": "By email",
+    "cancel_PEC": "By certified mail (PEC)",
+    "cancel_LETTER": "By registered letter",
+    "cancel_OTHER": "Other",
+    "cancelCard": "Cancellation",
+    "cancelDeadlineLabel": "Cancel by",
+    "cancelNoNotice": "No notice term recorded: the renewal date is the deadline.",
+    "cancelPage": "Cancellation page",
+    "cancelLetter": "Prepare the letter with the assistant",
+    "cancelLetterQuestion": "Prepare a cancellation letter for the subscription “{name}”, ready to send. Use the data you can consult; where something is missing, leave a clearly marked blank to fill in."
   },
   "activity": {
     "subscription_created": "added it",
@@ -1177,7 +1201,9 @@
     "unusedSeats_title": "{name}: {unused, plural, =1 {1 seat} other {# seats}} of {seats} unused",
     "unusedSeats_body": "About {yearly} a year for seats nobody uses. Lower the seat count before the next renewal.",
     "missingInvoice_title": "No invoice for {name} ({date})",
-    "missingInvoice_body": "{price} was charged on {date} and no invoice is on file. Upload it, or ask whoever has the vendor login."
+    "missingInvoice_body": "{price} was charged on {date} and no invoice is on file. Upload it, or ask whoever has the vendor login.",
+    "cancelDeadline_title": "Cancellation deadline for {name}: {deadline}",
+    "cancelDeadline_body": "It renews on {date} ({price}) with {notice} days' notice: to not renew, cancel by {deadline}."
   },
   "dupGroups": {
     "chat": "team chat",

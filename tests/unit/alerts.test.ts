@@ -7,6 +7,39 @@ import { NOW, daysFromNow, item } from "./fixtures";
 const sub = (over: Partial<AlertSub> = {}): AlertSub => ({ ...item(over), currency: "USD", ...over });
 const kinds = (subs: AlertSub[]) => planAlerts(subs, NOW).map((a) => a.type);
 
+describe("planAlerts: cancellation deadline", () => {
+  it("warns on the cancellation deadline, not the renewal, when a notice term is set", () => {
+    // Renews in 70 days with 60 days' notice: the deadline is in 10 days.
+    const s1 = sub({ id: "sub_n", nextRenewalDate: daysFromNow(70), noticeDays: 60 });
+    const plan = planAlerts([s1], NOW);
+    expect(plan.map((a) => a.type)).toEqual(["CANCEL_DEADLINE"]);
+    expect(plan[0].severity).toBe("WARNING");
+    expect(plan[0].email).toBe(true);
+    expect(plan[0].dedupeKey).toMatch(/^canceldeadline:sub_n:\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("turns critical in the last three days before the deadline", () => {
+    const [a] = planAlerts([sub({ nextRenewalDate: daysFromNow(62), noticeDays: 60 })], NOW);
+    expect(a.type).toBe("CANCEL_DEADLINE");
+    expect(a.severity).toBe("CRITICAL");
+  });
+
+  it("stays quiet while the deadline is far, and once it has passed", () => {
+    expect(kinds([sub({ nextRenewalDate: daysFromNow(90), noticeDays: 60 })])).toEqual([]);
+    // Deadline 10 days ago: too late to cancel, so only the ordinary renewal alerts remain.
+    expect(kinds([sub({ nextRenewalDate: daysFromNow(50), noticeDays: 60 })])).toEqual([]);
+  });
+
+  it("does nothing without a notice term", () => {
+    expect(kinds([sub({ nextRenewalDate: daysFromNow(10), noticeDays: 0 })])).toEqual([]);
+    expect(kinds([sub({ nextRenewalDate: daysFromNow(10) })])).toEqual([]);
+  });
+
+  it("can fire alongside the renewal alert when the two windows overlap", () => {
+    expect(kinds([sub({ nextRenewalDate: daysFromNow(7), noticeDays: 3 })])).toEqual(["RENEWAL_7_DAYS", "CANCEL_DEADLINE"]);
+  });
+});
+
 describe("planAlerts: renewals", () => {
   it("warns 7 days ahead, then again the day before", () => {
     expect(kinds([sub({ nextRenewalDate: daysFromNow(7) })])).toEqual(["RENEWAL_7_DAYS"]);

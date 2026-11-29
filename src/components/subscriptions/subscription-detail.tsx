@@ -195,6 +195,27 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   )}
                 </Fact>
                 <Fact label={t("accountEmail")}>{s.accountEmail ?? "—"}</Fact>
+                <Fact label={t("cancelCard")}>
+                  {s.nextRenewalDate ? (
+                    <span className="block">
+                      <span className={cn("block", s.noticeDays > 0 && "font-medium")}>
+                        {t("cancelDeadlineLabel")}{" "}
+                        {f.day(new Date(new Date(s.nextRenewalDate).getTime() - s.noticeDays * 86_400_000), true)}
+                        {s.noticeDays > 0 && ` (${t("noticeDays")}: ${s.noticeDays})`}
+                      </span>
+                      {s.noticeDays === 0 && <span className="block text-xs text-muted-foreground">{t("cancelNoNotice")}</span>}
+                      {s.cancelMethod && <span className="block text-xs text-muted-foreground">{t(`cancel_${s.cancelMethod}`)}</span>}
+                      <Link
+                        href={`/assistant?q=${encodeURIComponent(t("cancelLetterQuestion", { name: s.name }))}`}
+                        className="mt-1 inline-block text-xs text-link underline-offset-4 hover:underline"
+                      >
+                        {t("cancelLetter")}
+                      </Link>
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </Fact>
                 <Fact label={t("foundBy")}>
                   {s.source === "EMAIL_SCAN"
                     ? t("foundByScanner", { percent: Math.round((s.confidence ?? 0) * 100) })
