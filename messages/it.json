@@ -335,7 +335,8 @@
     "subscription_bulk_markReviewed": "l'ha segnato come verificato",
     "subscription_price_changed": "ha registrato un cambio di prezzo",
     "subscription_renewed": "si è rinnovato",
-    "subscription_archived": "l'ha archiviato"
+    "subscription_archived": "l'ha archiviato",
+    "subscription_expenses_scan": "ha cercato le ricorrenze nelle spese"
   },
   "alerts": {
     "title": "Avvisi",
@@ -452,7 +453,12 @@
     "err_forbidden": "Solo chi può modificare può collegare una casella.",
     "err_missing_code": "Il fornitore non ha restituito il codice di autorizzazione. Riprova.",
     "err_google_exchange_failed": "L'accesso a Google è riuscito ma il collegamento no. Riprova tra poco.",
-    "err_microsoft_exchange_failed": "L'accesso a Microsoft è riuscito ma il collegamento no. Riprova tra poco."
+    "err_microsoft_exchange_failed": "L'accesso a Microsoft è riuscito ma il collegamento no. Riprova tra poco.",
+    "fromExpenses": "Dalle spese già caricate",
+    "fromExpensesBody": "Le spese che tornano a cadenza regolare con importi simili diventano abbonamenti proposti, in attesa della tua verifica.",
+    "findRecurrences": "Trova le ricorrenze",
+    "recurrencesDone": "{scanned, plural, one {# spesa letta} other {# spese lette}}: {created, plural, =0 {niente di nuovo} one {# abbonamento proposto} other {# abbonamenti proposti}}.",
+    "recurrencesKnown": " {known, plural, one {# già seguito} other {# già seguiti}}."
   },
   "statement": {
     "lockedPitch": "Carica l'estratto conto della banca o della carta e SpendPilot trova le spese che si ripetono, anche quelle che nessuno ha segnalato.",
@@ -1917,7 +1923,8 @@
       "project_closed": "ha chiuso il progetto <e>{name}</e>",
       "project_reopened": "ha riaperto il progetto <e>{name}</e>",
       "project_deleted": "ha eliminato il progetto <e>{name}</e>",
-      "organization_currency_changed": "ha cambiato la valuta dell'azienda da {from} a {to}"
+      "organization_currency_changed": "ha cambiato la valuta dell'azienda da {from} a {to}",
+      "subscription_expenses_scan": "ha cercato le ricorrenze nelle spese: {count, plural, =0 {niente di nuovo} one {# abbonamento proposto} other {# abbonamenti proposti}}"
     },
     "pitch": "Vedi chi ha cambiato cosa e quando, ed esportalo per il commercialista.",
     "planDays": "Il tuo piano mostra gli ultimi {days} giorni.",

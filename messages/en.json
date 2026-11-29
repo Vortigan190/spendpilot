@@ -335,7 +335,8 @@
     "subscription_bulk_markReviewed": "marked it reviewed",
     "subscription_price_changed": "recorded a price change",
     "subscription_renewed": "renewed",
-    "subscription_archived": "archived it"
+    "subscription_archived": "archived it",
+    "subscription_expenses_scan": "ran the recurring-charges check on the expenses"
   },
   "alerts": {
     "title": "Alerts",
@@ -452,7 +453,12 @@
     "err_forbidden": "Only editors can connect a mailbox.",
     "err_missing_code": "The provider didn't return an authorization code. Try again.",
     "err_google_exchange_failed": "Google sign-in worked but the connection failed. Try again in a moment.",
-    "err_microsoft_exchange_failed": "Microsoft sign-in worked but the connection failed. Try again in a moment."
+    "err_microsoft_exchange_failed": "Microsoft sign-in worked but the connection failed. Try again in a moment.",
+    "fromExpenses": "From the expenses on file",
+    "fromExpensesBody": "Charges that come back at a steady rhythm for a similar amount become proposed subscriptions, waiting for your review.",
+    "findRecurrences": "Find recurring charges",
+    "recurrencesDone": "{scanned, plural, one {# expense read} other {# expenses read}}: {created, plural, =0 {nothing new} one {# subscription proposed} other {# subscriptions proposed}}.",
+    "recurrencesKnown": " {known, plural, one {# already tracked} other {# already tracked}}."
   },
   "statement": {
     "lockedPitch": "Upload a bank or card statement and SpendPilot finds the charges that repeat, including tools nobody expensed.",
@@ -1917,7 +1923,8 @@
       "project_closed": "closed the project <e>{name}</e>",
       "project_reopened": "reopened the project <e>{name}</e>",
       "project_deleted": "deleted the project <e>{name}</e>",
-      "organization_currency_changed": "changed the company currency from {from} to {to}"
+      "organization_currency_changed": "changed the company currency from {from} to {to}",
+      "subscription_expenses_scan": "looked for recurring charges in the expenses: {count, plural, =0 {nothing new} one {# subscription proposed} other {# subscriptions proposed}}"
     },
     "pitch": "See who changed what and when, and export it for your accountant.",
     "planDays": "Your plan shows the last {days} days.",

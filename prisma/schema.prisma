@@ -206,6 +206,8 @@ enum DetectionSource {
   BANK_STATEMENT
   CSV_IMPORT
   API
+  /// Recurring charges found in the expenses on file.
+  EXPENSES
 }
 
 model PriceHistory {

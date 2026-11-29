@@ -5,7 +5,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import { PLAN_LIMITS } from "@/server/auth/permissions";
 import { assertFeature } from "@/server/billing/entitlements";
 import { domainFromUrl, logoUrlFor, lookupVendor } from "@/server/lib/constants";
+import { findRecurrences } from "@/server/expenses/recurrences";
 import { isReviewed } from "@/server/services/health-scorer";
+import { normalizeToolName } from "@/server/services/duplicate-detector";
 import { recordManualPriceChange } from "@/server/services/price-watch";
 import { audit, subscriptionInclude, toDTO } from "@/server/services/subscriptions";
 import { bulkAction, subscriptionFilters, subscriptionInput, subscriptionUpdate } from "@/lib/validators";
@@ -224,6 +226,70 @@ export const subscriptionRouter = router({
       ),
     );
     return { count: res.count };
+  }),
+
+  /**
+   * Reads the expenses on file for charges that come back at a steady rhythm
+   * and proposes each one as a subscription waiting for review.
+   */
+  detectFromExpenses: editorProcedure.mutation(async ({ ctx }) => {
+    // Fifteen months: enough to see a yearly charge twice.
+    const since = new Date(Date.now() - 460 * 86_400_000);
+    const expenses = await ctx.db.expense.findMany({
+      where: { organizationId: ctx.orgId, deletedAt: null, expenseDate: { gte: since }, type: { not: "REIMBURSEMENT" } },
+      select: { id: true, description: true, amount: true, currency: true, expenseDate: true, supplier: { select: { name: true } } },
+    });
+    const candidates = findRecurrences(
+      expenses.map((e) => ({
+        id: e.id,
+        description: e.description,
+        supplierName: e.supplier?.name ?? null,
+        amount: Number(e.amount),
+        currency: e.currency,
+        expenseDate: e.expenseDate,
+      })),
+    );
+
+    // Known = tracked now, waiting for review, or rejected before.
+    const existing = await ctx.db.saasSubscription.findMany({
+      where: { organizationId: ctx.orgId, OR: [{ archivedAt: null }, { source: { in: ["EMAIL_SCAN", "EXPENSES"] }, status: "CANCELLED" }] },
+      select: { name: true },
+    });
+    const known = new Set(existing.map((s) => normalizeToolName(s.name)));
+    const fresh = candidates.filter((c) => !known.has(normalizeToolName(c.name)));
+
+    for (const c of fresh) {
+      const vendor = lookupVendor(c.name);
+      const category = vendor
+        ? await ctx.db.category.findFirst({ where: { organizationId: ctx.orgId, name: vendor.category }, select: { id: true } })
+        : null;
+      await ctx.db.saasSubscription.create({
+        data: {
+          organizationId: ctx.orgId,
+          name: c.name,
+          website: vendor ? `https://${vendor.domain}` : null,
+          logoUrl: logoUrlFor(vendor?.domain),
+          amount: c.amount,
+          currency: c.currency,
+          billingCycle: c.billingCycle,
+          nextRenewalDate: c.nextEstimate,
+          lastPaymentDate: c.lastDate,
+          categoryId: category?.id ?? null,
+          status: "PENDING_REVIEW",
+          source: "EXPENSES",
+          confidence: c.confidence,
+          cancellationUrl: vendor?.cancellationUrl ?? null,
+          notes: null,
+          priceHistory: { create: { amount: c.amount, currency: c.currency, billingCycle: c.billingCycle, detectedAt: c.lastDate, source: "expenses" } },
+        },
+        select: { id: true },
+      });
+    }
+    await audit(ctx.orgId, ctx.member.id, "subscription.expenses_scan", "organization", ctx.orgId, {
+      scanned: expenses.length,
+      count: fresh.length,
+    });
+    return { scanned: expenses.length, created: fresh.length, known: candidates.length - fresh.length };
   }),
 
   /** Scanner results: confirm imports them, reject hides them for good. */

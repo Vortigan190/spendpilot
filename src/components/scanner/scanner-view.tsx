@@ -72,6 +72,15 @@ export function ScannerView({ error }: { error?: string }) {
       onError: (e) => toast.error(e.message),
     }),
   );
+  const recurrences = useMutation(
+    trpc.subscription.detectFromExpenses.mutationOptions({
+      onSuccess: (r) => {
+        toast.success(t("recurrencesDone", r) + (r.known ? t("recurrencesKnown", r) : ""));
+        refresh();
+      },
+      onError: (e) => toast.error(e.message),
+    }),
+  );
   const disconnect = useMutation(
     trpc.scanner.disconnect.mutationOptions({
       onSuccess: () => {
@@ -227,6 +236,17 @@ export function ScannerView({ error }: { error?: string }) {
       <section aria-labelledby="statement-h" className="space-y-3">
         <h2 id="statement-h" className="text-sm font-semibold">{t("fromStatement")}</h2>
         <StatementImport canEdit={canEdit} />
+      </section>
+
+      {/* Recurring charges in the expenses already on file */}
+      <section aria-labelledby="recurrences-h" className="space-y-3">
+        <h2 id="recurrences-h" className="text-sm font-semibold">{t("fromExpenses")}</h2>
+        <div className="panel flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
+          <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t("fromExpensesBody")}</p>
+          <Button variant="outline" disabled={!canEdit || recurrences.isPending} onClick={() => recurrences.mutate()}>
+            <RefreshCw className={cn(recurrences.isPending && "animate-spin")} /> {t("findRecurrences")}
+          </Button>
+        </div>
       </section>
 
       {/* Review */}
