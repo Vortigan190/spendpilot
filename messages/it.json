@@ -1295,7 +1295,21 @@
     "einvoiceBatch": "Il file contiene {count} documenti: è stato letto solo il primo.",
     "einvoiceTooBig": "File di fattura elettronica fino a 5 MB.",
     "fProject": "Progetto o cliente",
-    "allProjects": "Tutti i progetti"
+    "allProjects": "Tutti i progetti",
+    "bulkTitle": "{count, plural, one {# fattura elettronica} other {# fatture elettroniche}}",
+    "bulkRunning": "Lettura in corso… {done} su {count}.",
+    "bulkDone": "{created, plural, =0 {Nessuna spesa creata} one {# spesa creata} other {# spese create}} su {count, plural, one {# file} other {# file}}.",
+    "bulkReading": "Lettura in corso…",
+    "bulkClose": "Chiudi",
+    "bulkTooMany": "Fino a 100 file per volta.",
+    "bulkReason_creditNote": "Nota di credito: non importata. Se ti serve, registrala a mano.",
+    "bulkReason_other": "Non è una fattura (autofattura o altro tipo): non importata.",
+    "bulkReason_duplicate": "Già in archivio: esiste una spesa con questo numero di fattura e fornitore.",
+    "bulkReason_limit": "Raggiunto il limite mensile di spese del piano.",
+    "bulkReason_unreadable": "Non è stato possibile leggere il file. Se è firmato (.p7m), prova con l'.xml semplice.",
+    "bulkReason_notFatturaPA": "Non è una fattura elettronica FatturaPA.",
+    "bulkReason_tooBig": "File di fattura elettronica fino a 5 MB.",
+    "bulkReason_requestFailed": "Il caricamento non è riuscito: riprova con questo file."
   },
   "expenseCategory": {
     "RENT": "Affitto",

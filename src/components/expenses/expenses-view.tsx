@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import { FxNoteLine } from "@/components/layout/fx-note";
 import { ExpenseDetail } from "./expense-detail";
+import { EInvoiceBulk, type BulkFile } from "./einvoice-bulk";
 import { ExpenseForm, type ExpenseFormValues, type ExpensePrefill } from "./expense-form";
 import { ExpenseTable } from "./expense-table";
 
@@ -134,6 +135,7 @@ function ExpensesList() {
   // E-invoice (.xml / .xml.p7m): read on the server, then the form opens filled in to check.
   const [prefill, setPrefill] = useState<ExpensePrefill | null>(null);
   const eInvoiceInput = useRef<HTMLInputElement>(null);
+  const [bulk, setBulk] = useState<BulkFile[] | null>(null);
   const readEInvoice = useMutation(
     trpc.expense.readEInvoice.mutationOptions({
       onSuccess: (r) => {
@@ -146,15 +148,22 @@ function ExpensesList() {
       onError,
     }),
   );
-  async function onEInvoice(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return void toast.error(t("einvoiceTooBig"));
+  async function encode(file: File): Promise<BulkFile> {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let bin = "";
     for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    readEInvoice.mutate({ fileName: file.name, base64: btoa(bin) });
+    return { fileName: file.name, base64: btoa(bin) };
+  }
+  // One file opens the form to check before saving; several import as a batch.
+  async function onEInvoice(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = [...(e.target.files ?? [])];
+    e.target.value = "";
+    if (!files.length) return;
+    const tooBig = files.filter((f) => f.size > 5 * 1024 * 1024);
+    if (tooBig.length) return void toast.error(t("einvoiceTooBig"));
+    if (files.length > 100) return void toast.error(t("bulkTooMany"));
+    if (files.length === 1) readEInvoice.mutate(await encode(files[0]));
+    else setBulk(await Promise.all(files.map(encode)));
   }
   const notDuplicate = useMutation(
     trpc.expense.markNotDuplicate.mutationOptions({ onSuccess: () => (toast.success(t("notDuplicateDone")), refresh()), onError }),
@@ -223,6 +232,7 @@ function ExpensesList() {
               ref={eInvoiceInput}
               type="file"
               accept=".xml,.p7m,application/xml,text/xml,application/pkcs7-mime"
+              multiple
               className="sr-only"
               tabIndex={-1}
               aria-label={t("einvoiceImport")}
@@ -479,6 +489,16 @@ function ExpensesList() {
           </div>
         </SheetContent>
       </Sheet>
+
+      {bulk && (
+        <EInvoiceBulk
+          files={bulk}
+          onClose={() => setBulk(null)}
+          onDone={(created) => {
+            if (created > 0) refresh();
+          }}
+        />
+      )}
     </div>
   );
 }

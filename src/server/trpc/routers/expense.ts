@@ -271,6 +271,105 @@ export const expenseRouter = router({
       };
     }),
 
+  /**
+   * Reads a batch of e-invoices and saves one expense per readable invoice.
+   * Credit notes, other document kinds, invoices already on file and files
+   * past the month's plan limit are reported back, not imported.
+   */
+  importEInvoices: editorProcedure
+    .input(
+      z.object({
+        files: z
+          .array(z.object({ fileName: z.string().max(255), base64: z.string().max(Math.ceil((MAX_EINVOICE_BYTES * 4) / 3) + 8) }))
+          .min(1)
+          .max(20),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const plan = ctx.member.organization.plan;
+      const limit = PLAN_LIMITS[plan].expensesPerMonth;
+      let added = await addedThisMonth(ctx);
+      // One look at the recent expenses covers the duplicate check for the whole batch.
+      const recent = await ctx.db.expense.findMany({
+        where: { organizationId: ctx.orgId, deletedAt: null, expenseDate: { gte: new Date(Date.now() - 460 * 86_400_000) } },
+        select: { invoiceNumber: true, supplier: { select: { vatNumber: true } } },
+        take: 5000,
+      });
+      const onFile = new Set(
+        recent.filter((r) => r.invoiceNumber).map((r) => `${r.supplier?.vatNumber ?? ""}|${r.invoiceNumber!.trim().toLowerCase()}`),
+      );
+
+      type Outcome =
+        | { fileName: string; ok: true; description: string; amount: number; currency: string }
+        | { fileName: string; ok: false; reason: "creditNote" | "other" | "duplicate" | "limit" | string };
+      const results: Outcome[] = [];
+      let created = 0;
+      for (const file of input.files) {
+        let doc: EInvoice;
+        try {
+          doc = parseFatturaPA(extractXml(Uint8Array.from(Buffer.from(file.base64, "base64"))));
+        } catch (err) {
+          results.push({ fileName: file.fileName, ok: false, reason: err instanceof EInvoiceError ? err.code : "unreadable" });
+          continue;
+        }
+        if (doc.kind !== "invoice") {
+          results.push({ fileName: file.fileName, ok: false, reason: doc.kind === "creditNote" ? "creditNote" : "other" });
+          continue;
+        }
+        const vat = doc.supplier.vatNumber ? normalizeVat(doc.supplier.vatNumber, "IT") : null;
+        const dupKey = doc.number ? `${vat?.ok ? vat.value : ""}|${doc.number.trim().toLowerCase()}` : null;
+        if (dupKey && onFile.has(dupKey)) {
+          results.push({ fileName: file.fileName, ok: false, reason: "duplicate" });
+          continue;
+        }
+        if (!canAddExpense(added, limit)) {
+          results.push({ fileName: file.fileName, ok: false, reason: "limit" });
+          continue;
+        }
+        const known = vat?.ok
+          ? await ctx.db.supplier.findFirst({ where: { organizationId: ctx.orgId, vatNumber: vat.value }, select: { name: true, defaultCategory: true } })
+          : null;
+        // The same shape the single-file flow prefills; parsing it applies the form's defaults.
+        const parsed = fields.parse({
+          description: (doc.description ?? (doc.number ? msgIn(ctx.locale, "einvoice_description", { number: doc.number }) : file.fileName)).slice(0, 200),
+          supplierName: known?.name ?? doc.supplier.name,
+          supplierVatNumber: doc.supplier.vatNumber,
+          category: known?.defaultCategory ?? undefined,
+          type: "ONE_TIME",
+          amount: doc.total ?? 0,
+          vatAmount: doc.vat,
+          currency: doc.currency,
+          expenseDate: doc.date ?? new Date().toISOString().slice(0, 10),
+          dueDate: doc.dueDate ?? null,
+          status: "INVOICED",
+          paymentMethod: paymentMethodOf(doc.paymentCode),
+          invoiceNumber: doc.number,
+          notes: msgIn(ctx.locale, "einvoice_note", { file: file.fileName }),
+        });
+        if (!vatFits(parsed) || parsed.amount <= 0) {
+          results.push({ fileName: file.fileName, ok: false, reason: "unreadable" });
+          continue;
+        }
+        const supplierId = await resolveSupplier(supplierCtx(ctx), parsed.supplierName);
+        await adoptVat(ctx, supplierId, parsed.supplierVatNumber);
+        const row = await ctx.db.expense.create({
+          data: { ...toData(parsed, supplierId), organizationId: ctx.orgId, createdById: ctx.member.id },
+          select: { id: true, description: true, amount: true, currency: true },
+        });
+        await audit(ctx.orgId, ctx.member.id, "expense.created", "expense", row.id, {
+          description: row.description,
+          amount: Number(row.amount),
+          currency: row.currency,
+        });
+        if (dupKey) onFile.add(dupKey);
+        added += 1;
+        created += 1;
+        results.push({ fileName: file.fileName, ok: true, description: row.description, amount: Number(row.amount), currency: row.currency });
+      }
+      if (created > 0) await syncBudgetAlerts(ctx.orgId);
+      return { results, created };
+    }),
+
   /** Look-alike expenses from the last year, grouped, for the page to show and resolve. */
   duplicates: protectedProcedure.query(async ({ ctx }) => {
     const rows = await ctx.db.expense.findMany({

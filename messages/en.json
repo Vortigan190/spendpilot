@@ -1295,7 +1295,21 @@
     "einvoiceBatch": "The file holds {count} documents: only the first one was read.",
     "einvoiceTooBig": "E-invoice files up to 5 MB.",
     "fProject": "Project or client",
-    "allProjects": "All projects"
+    "allProjects": "All projects",
+    "bulkTitle": "{count, plural, one {# e-invoice} other {# e-invoices}}",
+    "bulkRunning": "Reading… {done} of {count} done.",
+    "bulkDone": "{created, plural, =0 {No expense created} one {# expense created} other {# expenses created}} out of {count, plural, one {# file} other {# files}}.",
+    "bulkReading": "Reading…",
+    "bulkClose": "Close",
+    "bulkTooMany": "Up to 100 files at a time.",
+    "bulkReason_creditNote": "Credit note: not imported. Record it by hand if you need it.",
+    "bulkReason_other": "Not an invoice (self-billing or another kind): not imported.",
+    "bulkReason_duplicate": "Already on file: an expense with this invoice number and supplier exists.",
+    "bulkReason_limit": "The plan's monthly expense limit is reached.",
+    "bulkReason_unreadable": "Could not read the file. If it is signed (.p7m), try the plain .xml.",
+    "bulkReason_notFatturaPA": "Not a FatturaPA e-invoice.",
+    "bulkReason_tooBig": "E-invoice files up to 5 MB.",
+    "bulkReason_requestFailed": "The upload failed: try this file again."
   },
   "expenseCategory": {
     "RENT": "Rent",
