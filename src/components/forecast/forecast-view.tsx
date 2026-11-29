@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { HORIZONS, type Horizon } from "@/server/forecast/rules";
 import { useTRPC } from "@/trpc/client";
 import { ForecastChart, SERIES } from "./forecast-chart";
+import { ScenarioCard } from "./scenario-card";
 
 const LEVEL: Record<"ok" | "warning" | "over", string> = {
   ok: "bg-mint text-ink",
@@ -265,6 +266,8 @@ export function ForecastView() {
           </CardContent>
         </Card>
       </div>
+
+      <ScenarioCard horizon={horizon} />
 
       <section className="panel p-4 text-sm">
         <h2 className="font-medium">{t("howTitle")}</h2>

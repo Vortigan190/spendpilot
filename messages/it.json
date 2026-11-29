@@ -2039,7 +2039,15 @@
     "how4": "Gli abbonamenti pesano nel mese in cui si pagano: un rinnovo annuale conta tutto nel suo mese. Il cruscotto invece ne mostra la media mensile, per questo i due numeri sono diversi.",
     "loadError": "Non è stato possibile caricare la previsione.",
     "empty": "Ancora niente da prevedere",
-    "emptyBody": "Aggiungi abbonamenti, contratti o spese e qui compariranno i prossimi mesi."
+    "emptyBody": "Aggiungi abbonamenti, contratti o spese e qui compariranno i prossimi mesi.",
+    "scenarioTitle": "E se disdico questi?",
+    "scenarioIntro": "Spunta gli abbonamenti che pensi di disdire e vedi quanto resta in cassa.",
+    "scenarioSearch": "Cerca negli abbonamenti",
+    "scenarioPerMonth": "{amount}/mese",
+    "scenarioEmpty": "Ancora nessuna spunta.",
+    "scenarioResult": "{count, plural, one {Disdicendo questo} other {Disdicendo questi #}} restano in cassa <amount></amount> nei prossimi {months} mesi.",
+    "scenarioYearly": "In un anno: <amount></amount>",
+    "scenarioNote": "stima sui costi mensilizzati, senza guardare le date di rinnovo"
   },
   "report": {
     "title": "Report",

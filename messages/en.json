@@ -2039,7 +2039,15 @@
     "how4": "Subscriptions count in the month they are paid: a yearly renewal weighs entirely on its month. The dashboard shows their monthly average instead, which is why the two numbers differ.",
     "loadError": "The forecast could not be loaded.",
     "empty": "Nothing to forecast yet",
-    "emptyBody": "Add subscriptions, contracts or expenses and the coming months will show up here."
+    "emptyBody": "Add subscriptions, contracts or expenses and the coming months will show up here.",
+    "scenarioTitle": "What if I cancel these?",
+    "scenarioIntro": "Tick the subscriptions you are thinking of cancelling and see what stays in the till.",
+    "scenarioSearch": "Search subscriptions",
+    "scenarioPerMonth": "{amount}/month",
+    "scenarioEmpty": "Nothing ticked yet.",
+    "scenarioResult": "{count, plural, one {Cancelling this one} other {Cancelling these #}} leaves <amount></amount> in the till over the next {months} months.",
+    "scenarioYearly": "Over a year: <amount></amount>",
+    "scenarioNote": "an estimate on monthlised costs, before renewal dates"
   },
   "report": {
     "title": "Reports",
