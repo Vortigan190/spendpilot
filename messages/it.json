@@ -347,7 +347,11 @@
     "cancelNoNotice": "Nessun preavviso indicato: il termine coincide con il rinnovo.",
     "cancelPage": "Pagina di disdetta",
     "cancelLetter": "Prepara la lettera con l'assistente",
-    "cancelLetterQuestion": "Prepara una lettera di disdetta per l'abbonamento “{name}”, pronta da inviare. Usa i dati che puoi consultare; dove manca qualcosa, lascia uno spazio da compilare ben visibile."
+    "cancelLetterQuestion": "Prepara una lettera di disdetta per l'abbonamento “{name}”, pronta da inviare. Usa i dati che puoi consultare; dove manca qualcosa, lascia uno spazio da compilare ben visibile.",
+    "fromManual": "modificato a mano",
+    "yearlyImpact": "{amount}",
+    "moreAYear": "in più all'anno",
+    "lessAYear": "in meno all'anno"
   },
   "activity": {
     "subscription_created": "l'ha aggiunto",

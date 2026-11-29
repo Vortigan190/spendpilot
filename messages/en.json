@@ -347,7 +347,11 @@
     "cancelNoNotice": "No notice term recorded: the renewal date is the deadline.",
     "cancelPage": "Cancellation page",
     "cancelLetter": "Prepare the letter with the assistant",
-    "cancelLetterQuestion": "Prepare a cancellation letter for the subscription “{name}”, ready to send. Use the data you can consult; where something is missing, leave a clearly marked blank to fill in."
+    "cancelLetterQuestion": "Prepare a cancellation letter for the subscription “{name}”, ready to send. Use the data you can consult; where something is missing, leave a clearly marked blank to fill in.",
+    "fromManual": "edited by hand",
+    "yearlyImpact": "{amount}",
+    "moreAYear": "more a year",
+    "lessAYear": "less a year"
   },
   "activity": {
     "subscription_created": "added it",

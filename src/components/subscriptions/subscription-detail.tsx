@@ -87,6 +87,9 @@ export function SubscriptionDetail({ id }: { id: string }) {
   }
 
   const { subscription: s, priceHistory, activity, reviewedRecently } = detail.data;
+  /** What one history entry costs a year, for the yearly impact of each move. */
+  const yearly = (amount: number, cycle: string) =>
+    amount * ({ MONTHLY: 12, QUARTERLY: 4, SEMI_ANNUAL: 2, ANNUAL: 1 }[cycle] ?? 0);
   const first = priceHistory[0];
   const priceChange = first && first.amount > 0 && first.amount !== s.amount ? (s.amount - first.amount) / first.amount : null;
   // The most recent move, which is what people ask about ("did it go up?").
@@ -301,19 +304,33 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   </p>
                 )}
                 <ul className="space-y-1.5">
-                  {priceHistory.map((p) => (
-                    <li key={p.id} className="flex justify-between gap-2">
-                      <span className="truncate text-muted-foreground">
-                        {f.day(p.detectedAt, true)}
-                        {p.source === "email" && ` · ${t("fromReceipt")}`}
-                        {p.source === "statement" && ` · ${t("fromStatement")}`}
-                      </span>
-                      <span className="num">
-                        {f.money(p.amount, p.currency, { cents: true })}
-                        {tcs(p.billingCycle)}
-                      </span>
-                    </li>
-                  ))}
+                  {priceHistory.map((p, i) => {
+                    // Each move against the entry before it: how much, and what that is a year.
+                    const before = priceHistory[i - 1];
+                    const impact = before && before.amount > 0 ? yearly(p.amount, p.billingCycle) - yearly(before.amount, before.billingCycle) : 0;
+                    const ratio = before && before.amount > 0 && p.amount !== before.amount ? (p.amount - before.amount) / before.amount : null;
+                    return (
+                      <li key={p.id} className="flex flex-wrap justify-between gap-x-2 gap-y-0.5">
+                        <span className="truncate text-muted-foreground">
+                          {f.day(p.detectedAt, true)}
+                          {p.source === "email" && ` · ${t("fromReceipt")}`}
+                          {p.source === "statement" && ` · ${t("fromStatement")}`}
+                          {p.source === "manual" && ` · ${t("fromManual")}`}
+                        </span>
+                        <span className="num text-right">
+                          {f.money(p.amount, p.currency, { cents: true })}
+                          {tcs(p.billingCycle)}
+                          {ratio !== null && Math.round(Math.abs(ratio) * 100) > 0 && (
+                            <span className={cn("ml-1.5 text-xs", ratio > 0 ? "text-danger" : "text-success")}>
+                              {ratio > 0 ? "+" : "−"}
+                              {Math.abs(Math.round(ratio * 100))}%
+                              {impact !== 0 && ` (${t("yearlyImpact", { amount: f.money(Math.abs(impact), p.currency) })} ${impact > 0 ? t("moreAYear") : t("lessAYear")})`}
+                            </span>
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </CardContent>
             </Card>
