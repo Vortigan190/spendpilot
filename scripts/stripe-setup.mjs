@@ -27,7 +27,8 @@ const PLANS = [
 ];
 
 for (const p of PLANS) {
-  const keys = { month: `spendpilot_${p.plan}_monthly`, year: `spendpilot_${p.plan}_annual` };
+  // The _eur suffix matches LOOKUP_KEYS in src/server/billing/mapping.ts: plans are sold in euro.
+  const keys = { month: `spendpilot_${p.plan}_monthly_eur`, year: `spendpilot_${p.plan}_annual_eur` };
   const existing = await stripe.prices.list({ lookup_keys: Object.values(keys), limit: 10, expand: ["data.product"] });
   const found = new Map(existing.data.map((price) => [price.lookup_key, price]));
 
@@ -45,7 +46,7 @@ for (const p of PLANS) {
     }
     const price = await stripe.prices.create({
       product: productId,
-      currency: "usd",
+      currency: "eur",
       unit_amount: interval === "month" ? p.monthly : p.annual,
       recurring: { interval },
       lookup_key,

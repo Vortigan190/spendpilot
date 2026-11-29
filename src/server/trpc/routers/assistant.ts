@@ -23,6 +23,8 @@ const turn = z.object({ role: z.enum(["user", "assistant"]), text: z.string().tr
 
 /** A plain message for each kind of API failure; typed errors, most specific first. */
 function failureKey(err: unknown): string {
+  // Anthropic answers 400 when the account has run out of credit.
+  if (err instanceof Anthropic.BadRequestError && err.message.includes("credit balance")) return "assistantCredit";
   if (err instanceof Anthropic.RateLimitError) return "assistantBusy";
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return "assistantKey";
   if (err instanceof Anthropic.APIConnectionError) return "assistantOffline";

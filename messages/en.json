@@ -1129,7 +1129,8 @@
     "einvoice_description": "Invoice {number}",
     "einvoice_note": "From the e-invoice {file}.",
     "projectExists": "There's already a project called {name}.",
-    "projectNotFound": "Project not found, or closed."
+    "projectNotFound": "Project not found, or closed.",
+    "assistantCredit": "The assistant's Anthropic account has no credit left: top it up, then try again."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",
