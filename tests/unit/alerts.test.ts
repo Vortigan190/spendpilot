@@ -4,8 +4,41 @@ import { nextRenewalAfter, planAlerts, type AlertSub } from "@/server/alerts/pla
 import { computeHealth } from "@/server/services/health-scorer";
 import { NOW, daysFromNow, item } from "./fixtures";
 
-const sub = (over: Partial<AlertSub> = {}): AlertSub => ({ ...item(over), currency: "USD", ...over });
+// Answered the usage check recently: the neutral state, so renewal-focused
+// tests stay about renewals. The usage tests clear it on purpose.
+const sub = (over: Partial<AlertSub> = {}): AlertSub => ({ ...item(over), currency: "USD", usageCheckedAt: daysFromNow(-5), ...over });
 const kinds = (subs: AlertSub[]) => planAlerts(subs, NOW).map((a) => a.type);
+
+describe("planAlerts: quarterly usage check", () => {
+  const old = { createdAt: daysFromNow(-200), ownerId: "m1", usageCheckedAt: null };
+
+  it("asks the owner of a long-standing tool once a quarter", () => {
+    const plan = planAlerts([sub({ id: "sub_u", ...old })], NOW);
+    expect(plan.map((a) => a.type)).toEqual(["USAGE_CHECK"]);
+    expect(plan[0].severity).toBe("INFO");
+    expect(plan[0].email).toBe(false);
+    expect(plan[0].dedupeKey).toMatch(/^usagecheck:sub_u:\d{4}-Q[1-4]$/);
+  });
+
+  it("stays quiet for new tools, unowned ones, and fresh answers", () => {
+    expect(kinds([sub({ createdAt: daysFromNow(-30), ownerId: "m1", usageCheckedAt: null })])).toEqual([]);
+    // Unowned tools get the no-owner alert instead: nobody could answer anyway.
+    expect(kinds([sub({ ...old, ownerId: null })])).toEqual(["NO_OWNER_ASSIGNED"]);
+    expect(kinds([sub({ ...old, usageCheckedAt: daysFromNow(-10) })])).toEqual([]);
+  });
+
+  it("asks about a handful at a time, dearest first", () => {
+    const many = Array.from({ length: 10 }, (_, i) => sub({ id: `sub_m${i}`, amount: i + 1, ...old }));
+    const asked = planAlerts(many, NOW).filter((a) => a.type === "USAGE_CHECK");
+    expect(asked).toHaveLength(6);
+    // The six most expensive, not the first six.
+    expect(asked.map((a) => a.subscriptionId)).toEqual(["sub_m9", "sub_m8", "sub_m7", "sub_m6", "sub_m5", "sub_m4"]);
+  });
+
+  it("asks again once the last answer is a quarter old", () => {
+    expect(kinds([sub({ ...old, usageCheckedAt: daysFromNow(-100) })])).toEqual(["USAGE_CHECK"]);
+  });
+});
 
 describe("planAlerts: cancellation deadline", () => {
   it("warns on the cancellation deadline, not the renewal, when a notice term is set", () => {

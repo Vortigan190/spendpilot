@@ -198,6 +198,18 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   )}
                 </Fact>
                 <Fact label={t("accountEmail")}>{s.accountEmail ?? "—"}</Fact>
+                <Fact label={t("usageFact")}>
+                  {s.usageLevel ? (
+                    <span className={cn(s.usageLevel === "NONE" && "font-medium text-danger", s.usageLevel === "LOW" && "text-warning")}>
+                      {t(`usage_${s.usageLevel}`)}
+                      {s.usageCheckedAt && (
+                        <span className="ml-1 text-xs font-normal text-muted-foreground">({t("usageAsked", { when: f.relativeDays(s.usageCheckedAt) })})</span>
+                      )}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </Fact>
                 <Fact label={t("cancelCard")}>
                   {s.nextRenewalDate ? (
                     <span className="block">

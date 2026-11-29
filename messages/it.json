@@ -351,7 +351,12 @@
     "fromManual": "modificato a mano",
     "yearlyImpact": "{amount}",
     "moreAYear": "in più all'anno",
-    "lessAYear": "in meno all'anno"
+    "lessAYear": "in meno all'anno",
+    "usageFact": "Uso dichiarato",
+    "usage_ACTIVE": "In uso",
+    "usage_LOW": "Usato poco",
+    "usage_NONE": "Non usato",
+    "usageAsked": "risposta {when}"
   },
   "activity": {
     "subscription_created": "l'ha aggiunto",
@@ -364,7 +369,8 @@
     "subscription_price_changed": "ha registrato un cambio di prezzo",
     "subscription_renewed": "si è rinnovato",
     "subscription_archived": "l'ha archiviato",
-    "subscription_expenses_scan": "ha cercato le ricorrenze nelle spese"
+    "subscription_expenses_scan": "ha cercato le ricorrenze nelle spese",
+    "subscription_usage_answered": "ha risposto al controllo d'uso"
   },
   "alerts": {
     "title": "Avvisi",
@@ -395,7 +401,11 @@
     "dismissOne": "Chiudi: {title}",
     "nothingToSend": "Niente da inviare: nessun avviso nuovo di rinnovo o dal rilevatore.",
     "preparedNotSent": "{count, plural, =1 {# email preparata} other {# email preparate}}, non inviate: l'email non è configurata. Apri l'anteprima per vedere la tua.",
-    "sentEmails": "Inviate {emails, plural, =1 {# email} other {# email}} per {alerts} avvisi."
+    "sentEmails": "Inviate {emails, plural, =1 {# email} other {# email}} per {alerts} avvisi.",
+    "usage_ACTIVE": "Lo uso",
+    "usage_LOW": "Lo uso poco",
+    "usage_NONE": "Non lo uso",
+    "usageSaved": "Segnato. Conta per lo stato di salute della prossima revisione."
   },
   "health": {
     "ringAria": "Stato di salute {score} su 100, voto {grade}",
@@ -1207,7 +1217,9 @@
     "missingInvoice_title": "Manca la fattura di {name} ({date})",
     "missingInvoice_body": "Il {date} sono stati addebitati {price} e non c'è nessuna fattura. Caricala, o chiedila a chi ha l'accesso al fornitore.",
     "cancelDeadline_title": "Termine di disdetta per {name}: {deadline}",
-    "cancelDeadline_body": "Si rinnova il giorno {date} ({price}) con {notice} giorni di preavviso: per non rinnovare, disdici entro il giorno {deadline}."
+    "cancelDeadline_body": "Si rinnova il giorno {date} ({price}) con {notice} giorni di preavviso: per non rinnovare, disdici entro il giorno {deadline}.",
+    "usageCheck_title": "Usi ancora {name}?",
+    "usageCheck_body": "Controllo trimestrale: rispondi con un clic, così il prossimo taglio parte dall'uso reale."
   },
   "dupGroups": {
     "chat": "la chat del team",
@@ -1968,7 +1980,8 @@
       "project_reopened": "ha riaperto il progetto <e>{name}</e>",
       "project_deleted": "ha eliminato il progetto <e>{name}</e>",
       "organization_currency_changed": "ha cambiato la valuta dell'azienda da {from} a {to}",
-      "subscription_expenses_scan": "ha cercato le ricorrenze nelle spese: {count, plural, =0 {niente di nuovo} one {# abbonamento proposto} other {# abbonamenti proposti}}"
+      "subscription_expenses_scan": "ha cercato le ricorrenze nelle spese: {count, plural, =0 {niente di nuovo} one {# abbonamento proposto} other {# abbonamenti proposti}}",
+      "subscription_usage_answered": "ha risposto al controllo d'uso di <e>{name}</e>"
     },
     "pitch": "Vedi chi ha cambiato cosa e quando, ed esportalo per il commercialista.",
     "planDays": "Il tuo piano mostra gli ultimi {days} giorni.",

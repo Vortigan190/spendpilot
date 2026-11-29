@@ -154,6 +154,9 @@ model SaasSubscription {
   /// Days of notice before the renewal by which cancellation must be given. 0 = none known.
   noticeDays      Int                @default(0)
   cancelMethod    CancelMethod?
+  /// The owner's last answer to "do you still use it?", and when it was given.
+  usageLevel      UsageLevel?
+  usageCheckedAt  DateTime?
   loginUrl        String?
   accountEmail    String?
   seats           Int?
@@ -201,6 +204,13 @@ enum SubscriptionStatus {
   CANCELLED
   PAUSED
   PENDING_REVIEW
+}
+
+/// "Do you still use it?": the owner's answer.
+enum UsageLevel {
+  ACTIVE
+  LOW
+  NONE
 }
 
 /// How a subscription is cancelled when the time comes.
@@ -435,6 +445,7 @@ enum AlertType {
   BUDGET_WARNING
   BUDGET_EXCEEDED
   CANCEL_DEADLINE
+  USAGE_CHECK
   CONTRACT_NOTICE
   CONTRACT_ENDING
   UNUSED_SEATS

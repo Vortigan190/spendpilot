@@ -21,6 +21,7 @@ export type AlertKind =
   | "RENEWAL_7_DAYS"
   | "RENEWAL_1_DAY"
   | "CANCEL_DEADLINE"
+  | "USAGE_CHECK"
   | "DUPLICATE_DETECTED"
   | "NO_OWNER_ASSIGNED"
   | "SPEND_SPIKE"
@@ -40,7 +41,7 @@ export interface PlannedAlert {
   email: boolean;
 }
 
-export type AlertSub = SpendItem & { currency: string; seats?: number | null; seatsUsed?: number | null; noticeDays?: number };
+export type AlertSub = SpendItem & { currency: string; seats?: number | null; seatsUsed?: number | null; noticeDays?: number; usageCheckedAt?: Date | null };
 
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -50,12 +51,16 @@ export const CONDITION_KINDS: AlertKind[] = [
   "RENEWAL_7_DAYS",
   "RENEWAL_1_DAY",
   "CANCEL_DEADLINE",
+  "USAGE_CHECK",
   "DUPLICATE_DETECTED",
   "NO_OWNER_ASSIGNED",
   "SPEND_SPIKE",
   "UNUSED_SEATS",
   "MISSING_INVOICE",
 ];
+
+/** Open usage questions at a time; the rest wait for answers or the next quarter. */
+export const USAGE_CHECKS_PER_RUN = 6;
 
 export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAlert[] {
   const active = subs.filter((s) => isCountedAt(s, now));
@@ -116,6 +121,27 @@ export function planAlerts(subs: AlertSub[], now: Date = new Date()): PlannedAle
         });
       }
     }
+  }
+
+  // Once a quarter, the owner of a tool that has been around a while is asked
+  // whether it is still used. The cheap version of usage data: a person.
+  const quarterAgo = now.getTime() - 90 * 86_400_000;
+  const quarterKey = `${now.getFullYear()}-Q${Math.floor(now.getMonth() / 3) + 1}`;
+  const due = active.filter(
+    (s) => s.ownerId && s.createdAt.getTime() <= quarterAgo && !(s.usageCheckedAt && s.usageCheckedAt.getTime() > quarterAgo),
+  );
+  // A handful at a time, dearest first: twenty questions at once get none answered.
+  for (const s of due.sort((a, b) => b.amount - a.amount).slice(0, USAGE_CHECKS_PER_RUN)) {
+    plan.push({
+      dedupeKey: `usagecheck:${s.id}:${quarterKey}`,
+      type: "USAGE_CHECK",
+      severity: "INFO",
+      title: `Still using ${s.name}?`,
+      message: `Quarterly check: answer with one click, so the next cut starts from real use.`,
+      copy: { key: "usageCheck", params: { name: s.name } },
+      subscriptionId: s.id,
+      email: false,
+    });
   }
 
   for (const group of findDuplicates(active)) {

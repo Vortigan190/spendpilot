@@ -14,6 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganization } from "@/hooks/use-organization";
 import { useFormat } from "@/i18n/use-format";
+import { USAGE_LEVELS, type UsageLevel } from "@/types";
 import { cn } from "@/lib/utils";
 import type { AppRouter } from "@/server/trpc/router";
 import { useTRPC } from "@/trpc/client";
@@ -59,6 +60,16 @@ export function AlertsView() {
   };
   const dismiss = useMutation(
     trpc.alert.dismiss.mutationOptions({ onSuccess: refresh, onError: (e) => toast.error(e.message) }),
+  );
+  const usage = useMutation(
+    trpc.subscription.setUsage.mutationOptions({
+      onSuccess: () => {
+        toast.success(t("usageSaved"));
+        queryClient.invalidateQueries(trpc.alert.pathFilter());
+        queryClient.invalidateQueries(trpc.subscription.pathFilter());
+      },
+      onError: (e) => toast.error(e.message),
+    }),
   );
   const sendNow = useMutation(
     trpc.alert.sendNow.mutationOptions({
@@ -150,10 +161,10 @@ export function AlertsView() {
         </div>
       ) : (
         <>
-          <AlertGroup title={t("groupRenewing")} items={renewals} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} />
-          <AlertGroup title={t("groupAttention")} items={attention} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} />
+          <AlertGroup title={t("groupRenewing")} items={renewals} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} onUsage={(id, level) => usage.mutate({ id, level })} />
+          <AlertGroup title={t("groupAttention")} items={attention} canEdit={canEdit} onDismiss={(id) => dismiss.mutate({ id })} onUsage={(id, level) => usage.mutate({ id, level })} />
           <UnownedCard items={unowned} />
-          {view === "all" && <AlertGroup title={t("groupClosed")} items={closed} canEdit={false} onDismiss={() => {}} />}
+          {view === "all" && <AlertGroup title={t("groupClosed")} items={closed} canEdit={false} onDismiss={() => {}} onUsage={() => {}} />}
         </>
       )}
     </div>
@@ -200,10 +211,12 @@ function AlertGroup({
   items,
   canEdit,
   onDismiss,
+  onUsage,
 }: {
   title: string;
   items: AlertItem[];
   canEdit: boolean;
+  onUsage: (subscriptionId: string, level: UsageLevel) => void;
   onDismiss: (id: string) => void;
 }) {
   const t = useTranslations("alerts");
@@ -240,6 +253,15 @@ function AlertGroup({
                       <SubscriptionLogo name={a.subscription.name} logoUrl={a.subscription.logoUrl} className="size-5 rounded [&_img]:size-3.5" />
                       {a.subscription.name}
                     </Link>
+                  )}
+                  {a.type === "USAGE_CHECK" && !closed && a.subscription && canEdit && (
+                    <span className="flex flex-wrap gap-1.5">
+                      {USAGE_LEVELS.map((level) => (
+                        <Button key={level} size="xs" variant="outline" onClick={() => onUsage(a.subscription!.id, level)}>
+                          {t(`usage_${level}`)}
+                        </Button>
+                      ))}
+                    </span>
                   )}
                   {a.type === "NEW_SUBSCRIPTION_FOUND" && !closed && (
                     <Link href="/scanner" className="text-link hover:underline">

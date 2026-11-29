@@ -33,6 +33,8 @@ export function toDTO(s: Row): SubscriptionDTO {
     cancellationUrl: s.cancellationUrl,
     noticeDays: s.noticeDays,
     cancelMethod: s.cancelMethod,
+    usageLevel: s.usageLevel,
+    usageCheckedAt: s.usageCheckedAt,
     loginUrl: s.loginUrl,
     accountEmail: s.accountEmail,
     seats: s.seats,

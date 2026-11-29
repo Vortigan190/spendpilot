@@ -351,7 +351,12 @@
     "fromManual": "edited by hand",
     "yearlyImpact": "{amount}",
     "moreAYear": "more a year",
-    "lessAYear": "less a year"
+    "lessAYear": "less a year",
+    "usageFact": "Declared use",
+    "usage_ACTIVE": "In use",
+    "usage_LOW": "Barely used",
+    "usage_NONE": "Not used",
+    "usageAsked": "asked {when}"
   },
   "activity": {
     "subscription_created": "added it",
@@ -364,7 +369,8 @@
     "subscription_price_changed": "recorded a price change",
     "subscription_renewed": "renewed",
     "subscription_archived": "archived it",
-    "subscription_expenses_scan": "ran the recurring-charges check on the expenses"
+    "subscription_expenses_scan": "ran the recurring-charges check on the expenses",
+    "subscription_usage_answered": "answered the usage check"
   },
   "alerts": {
     "title": "Alerts",
@@ -395,7 +401,11 @@
     "dismissOne": "Dismiss: {title}",
     "nothingToSend": "Nothing to send: no new renewal or scanner alerts.",
     "preparedNotSent": "{count, plural, =1 {# email} other {# emails}} prepared, not sent: email isn't set up yet. Open the preview to see yours.",
-    "sentEmails": "Sent {emails, plural, =1 {# email} other {# emails}} covering {alerts} alerts."
+    "sentEmails": "Sent {emails, plural, =1 {# email} other {# emails}} covering {alerts} alerts.",
+    "usage_ACTIVE": "I use it",
+    "usage_LOW": "Barely",
+    "usage_NONE": "Not any more",
+    "usageSaved": "Noted. It feeds the health score of the next review."
   },
   "health": {
     "ringAria": "Health score {score} out of 100, grade {grade}",
@@ -1207,7 +1217,9 @@
     "missingInvoice_title": "No invoice for {name} ({date})",
     "missingInvoice_body": "{price} was charged on {date} and no invoice is on file. Upload it, or ask whoever has the vendor login.",
     "cancelDeadline_title": "Cancellation deadline for {name}: {deadline}",
-    "cancelDeadline_body": "It renews on {date} ({price}) with {notice} days' notice: to not renew, cancel by {deadline}."
+    "cancelDeadline_body": "It renews on {date} ({price}) with {notice} days' notice: to not renew, cancel by {deadline}.",
+    "usageCheck_title": "Still using {name}?",
+    "usageCheck_body": "Quarterly check: answer with one click, so the next cut starts from real use."
   },
   "dupGroups": {
     "chat": "team chat",
@@ -1968,7 +1980,8 @@
       "project_reopened": "reopened the project <e>{name}</e>",
       "project_deleted": "deleted the project <e>{name}</e>",
       "organization_currency_changed": "changed the company currency from {from} to {to}",
-      "subscription_expenses_scan": "looked for recurring charges in the expenses: {count, plural, =0 {nothing new} one {# subscription proposed} other {# subscriptions proposed}}"
+      "subscription_expenses_scan": "looked for recurring charges in the expenses: {count, plural, =0 {nothing new} one {# subscription proposed} other {# subscriptions proposed}}",
+      "subscription_usage_answered": "answered the usage check for <e>{name}</e>"
     },
     "pitch": "See who changed what and when, and export it for your accountant.",
     "planDays": "Your plan shows the last {days} days.",

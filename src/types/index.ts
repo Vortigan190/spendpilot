@@ -26,6 +26,10 @@ export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 export const CANCEL_METHODS = ["PORTAL", "EMAIL", "PEC", "LETTER", "OTHER"] as const;
 export type CancelMethod = (typeof CANCEL_METHODS)[number];
 
+/** "Do you still use it?": the owner's answer. */
+export const USAGE_LEVELS = ["ACTIVE", "LOW", "NONE"] as const;
+export type UsageLevel = (typeof USAGE_LEVELS)[number];
+
 export const ROLES = ["OWNER", "ADMIN", "MANAGER", "EDITOR", "VIEWER"] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -56,6 +60,8 @@ export interface SubscriptionDTO extends SpendItem {
   /** Days of notice before the renewal by which cancellation must be given. 0 = none known. */
   noticeDays: number;
   cancelMethod: CancelMethod | null;
+  usageLevel: UsageLevel | null;
+  usageCheckedAt: Date | null;
   vendor: string | null;
   logoUrl: string | null;
   website: string | null;

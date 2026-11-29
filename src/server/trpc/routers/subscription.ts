@@ -7,6 +7,7 @@ import { assertFeature } from "@/server/billing/entitlements";
 import { domainFromUrl, logoUrlFor, lookupVendor } from "@/server/lib/constants";
 import { findRecurrences } from "@/server/expenses/recurrences";
 import { isReviewed } from "@/server/services/health-scorer";
+import { USAGE_LEVELS } from "@/types";
 import { normalizeToolName } from "@/server/services/duplicate-detector";
 import { recordManualPriceChange } from "@/server/services/price-watch";
 import { audit, subscriptionInclude, toDTO } from "@/server/services/subscriptions";
@@ -227,6 +228,21 @@ export const subscriptionRouter = router({
     );
     return { count: res.count };
   }),
+
+  /** The owner's one-click answer to the quarterly "do you still use it?". */
+  setUsage: editorProcedure
+    .input(z.object({ id: z.string().cuid(), level: z.enum(USAGE_LEVELS) }))
+    .mutation(async ({ ctx, input }) => {
+      const sub = await findOwned(ctx.db, ctx.orgId, input.id);
+      await ctx.db.saasSubscription.update({ where: { id: sub.id }, data: { usageLevel: input.level, usageCheckedAt: new Date() } });
+      // The question is answered: its alert goes at once, not at the next sync.
+      await ctx.db.alert.updateMany({
+        where: { organizationId: ctx.orgId, subscriptionId: sub.id, type: "USAGE_CHECK", status: { in: ["PENDING", "SENT"] } },
+        data: { status: "DISMISSED", dismissedAt: new Date(), dismissedBy: ctx.member.id },
+      });
+      await audit(ctx.orgId, ctx.member.id, "subscription.usage_answered", "subscription", sub.id, { name: sub.name, level: input.level });
+      return { ok: true };
+    }),
 
   /**
    * Reads the expenses on file for charges that come back at a steady rhythm
