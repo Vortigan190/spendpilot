@@ -37,7 +37,8 @@ export async function sendMonthlyReport(organizationId: string, now: Date = new 
   if (emailedAt) return { period, skipped: "already sent" as const };
 
   const recipients = await db.member.findMany({
-    where: { organizationId, role: { in: ["OWNER", "ADMIN", "MANAGER"] } },
+    // Whoever runs the money, and the accountant as a guest reader.
+    where: { organizationId, OR: [{ role: { in: ["OWNER", "ADMIN", "MANAGER"] } }, { isAccountant: true }] },
     select: { id: true, email: true, locale: true },
     orderBy: { createdAt: "asc" },
   });

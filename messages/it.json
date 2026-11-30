@@ -634,7 +634,11 @@
     "removedHandedOver": "Rimosso. Passati a {name}: {what}.",
     "handedTools": "{count, plural, =1 {1 strumento} other {# strumenti}}",
     "handedContracts": "{count, plural, =1 {1 contratto} other {# contratti}}",
-    "and": " e "
+    "and": " e ",
+    "accountantBadge": "Commercialista",
+    "accountantRoleNote": "Ospite in sola lettura, fuori dal conteggio dei posti",
+    "inviteAccountant": "È il commercialista",
+    "inviteAccountantHint": "Sola lettura, non occupa un posto, e riceve il report mensile per email."
   },
   "feature": {
     "emailScanner": "Il rilevatore email",
@@ -1174,7 +1178,8 @@
     "einvoice_note": "Dalla fattura elettronica {file}.",
     "projectExists": "Esiste già un progetto chiamato {name}.",
     "projectNotFound": "Progetto non trovato, o chiuso.",
-    "assistantCredit": "L'account Anthropic dell'assistente non ha più credito: va ricaricato, poi riprova."
+    "assistantCredit": "L'account Anthropic dell'assistente non ha più credito: va ricaricato, poi riprova.",
+    "accountantRoleLocked": "Il commercialista è un ospite in sola lettura: il ruolo non si cambia. Se deve lavorare qui dentro, rimuovilo e invitalo come membro."
   },
   "alertCopy": {
     "andMore": "{list} e altri {count}",

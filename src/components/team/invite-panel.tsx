@@ -45,6 +45,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
   const queryClient = useQueryClient();
   const [emails, setEmails] = useState("");
   const [role, setRole] = useState<"ADMIN" | "MANAGER" | "EDITOR" | "VIEWER">("EDITOR");
+  const [accountant, setAccountant] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
 
   const invite = useMutation(
@@ -64,7 +65,7 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          invite.mutate({ emails, role });
+          invite.mutate({ emails, role: accountant ? "VIEWER" : role, accountant });
         }}
         className="grid gap-4 md:grid-cols-[1fr_12rem]"
       >
@@ -82,12 +83,19 @@ export function InvitePanel({ myRole, onDone }: { myRole: Role; onDone?: () => v
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="invite-role">{t("role")}</Label>
-          <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
+          <NativeSelect id="invite-role" value={accountant ? "VIEWER" : role} disabled={accountant} onChange={(e) => setRole(e.target.value as typeof role)}>
             <option value="VIEWER">{t("roleViewer")}</option>
             <option value="EDITOR">{t("roleEditor")}</option>
             <option value="MANAGER">{t("roleManager")}</option>
             {myRole === "OWNER" && <option value="ADMIN">{t("roleAdmin")}</option>}
           </NativeSelect>
+          <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs">
+            <input type="checkbox" checked={accountant} onChange={(e) => setAccountant(e.target.checked)} className="mt-0.5 size-3.5 accent-primary" />
+            <span>
+              <span className="font-medium">{t("inviteAccountant")}</span>
+              <span className="block text-muted-foreground">{t("inviteAccountantHint")}</span>
+            </span>
+          </label>
           <div className="flex gap-2 pt-2">
             <Button type="submit" disabled={invite.isPending || !emails.trim()} className="flex-1">
               {invite.isPending ? t("sending") : t("sendInvites")}

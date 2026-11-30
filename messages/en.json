@@ -634,7 +634,11 @@
     "removedHandedOver": "Removed. Handed to {name}: {what}.",
     "handedTools": "{count, plural, =1 {1 tool} other {# tools}}",
     "handedContracts": "{count, plural, =1 {1 contract} other {# contracts}}",
-    "and": " and "
+    "and": " and ",
+    "accountantBadge": "Accountant",
+    "accountantRoleNote": "Read-only guest, outside the seat count",
+    "inviteAccountant": "This is the accountant",
+    "inviteAccountantHint": "Read-only, doesn't take a seat, and gets the monthly report by email."
   },
   "feature": {
     "emailScanner": "The email scanner",
@@ -1174,7 +1178,8 @@
     "einvoice_note": "From the e-invoice {file}.",
     "projectExists": "There's already a project called {name}.",
     "projectNotFound": "Project not found, or closed.",
-    "assistantCredit": "The assistant's Anthropic account has no credit left: top it up, then try again."
+    "assistantCredit": "The assistant's Anthropic account has no credit left: top it up, then try again.",
+    "accountantRoleLocked": "The accountant is a read-only guest: their role doesn't change. Remove them and invite them as a member if they should work in here."
   },
   "alertCopy": {
     "andMore": "{list} and {count} more",

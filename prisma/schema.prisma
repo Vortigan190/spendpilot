@@ -75,6 +75,8 @@ model Member {
   name           String?
   avatarUrl      String?
   role           Role     @default(VIEWER)
+  /// The company's accountant: read-only guest, outside the plan's seat count.
+  isAccountant   Boolean  @default(false)
   organizationId String
   /// "it" or "en": the language of this person's emails. Null = the default (it).
   locale         String?
@@ -100,6 +102,7 @@ model Invitation {
   organizationId String
   email          String
   role           Role      @default(VIEWER)
+  isAccountant   Boolean   @default(false)
   tokenHash      String    @unique
   invitedById    String?
   expiresAt      DateTime

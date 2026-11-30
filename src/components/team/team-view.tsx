@@ -157,6 +157,7 @@ export function TeamView() {
                     {name}
                     {isMe && <span className="text-xs font-normal text-muted-foreground">{t("you")}</span>}
                     {m.role === "OWNER" && <Crown className="size-3.5 text-orange" aria-label={t("ownerBadge")} />}
+                    {m.isAccountant && <span className="stamp bg-mint text-[10px]">{t("accountantBadge")}</span>}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">{m.email}</p>
                 </div>
@@ -170,7 +171,11 @@ export function TeamView() {
                 </Link>
 
                 <div className="w-32">
-                  {isAdmin && roleOptions.length > 1 ? (
+                  {m.isAccountant ? (
+                    <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium" title={t("accountantRoleNote")}>
+                      {tr(m.role)}
+                    </span>
+                  ) : isAdmin && roleOptions.length > 1 ? (
                     <NativeSelect
                       aria-label={t("roleFor", { name })}
                       value={m.role}

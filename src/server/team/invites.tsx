@@ -26,10 +26,11 @@ export const pendingWhere = (orgId: string) => ({
   expiresAt: { gt: new Date() },
 });
 
+/** Seats the plan counts: the accountant is a guest and holds none. */
 export async function seatsUsed(orgId: string) {
   const [members, pending] = await Promise.all([
-    db.member.count({ where: { organizationId: orgId } }),
-    db.invitation.count({ where: pendingWhere(orgId) }),
+    db.member.count({ where: { organizationId: orgId, isAccountant: false } }),
+    db.invitation.count({ where: { ...pendingWhere(orgId), isAccountant: false } }),
   ]);
   return { members, pending, used: members + pending };
 }
@@ -66,7 +67,10 @@ export async function createInvites(
   actor: Actor,
   emails: string[],
   role: InvitableRole,
+  /** The accountant comes in read-only and outside the seat count. */
+  isAccountant = false,
 ): Promise<InviteResult> {
+  if (isAccountant && role !== "VIEWER") throw new Error("The accountant is read-only: invite them as a viewer.");
   const allowed = canInviteAs(actor, role);
   if (!allowed.ok) throw new Error(allowed.reason);
 
@@ -85,17 +89,20 @@ export async function createInvites(
     return false;
   });
 
-  const seats = seatCheck(org.plan, members.length + pending.length, toInvite.length);
-  if (!seats.ok) throw new Error(seats.reason);
+  if (!isAccountant) {
+    const counted = await seatsUsed(org.id);
+    const seats = seatCheck(org.plan, counted.used, toInvite.length);
+    if (!seats.ok) throw new Error(seats.reason);
+  }
 
   const created: InviteResult["created"] = [];
   for (const email of toInvite) {
     const { token, hash } = newInviteToken();
     const invite = await db.invitation.create({
-      data: { organizationId: org.id, email, role, tokenHash: hash, invitedById: actor.id, expiresAt: expiry() },
+      data: { organizationId: org.id, email, role, isAccountant, tokenHash: hash, invitedById: actor.id, expiresAt: expiry() },
     });
     const sent = await sendInviteEmail(org.name, actor, email, role, token);
-    await audit(org.id, actor.id, "member.invited", "invitation", invite.id, { email, role });
+    await audit(org.id, actor.id, "member.invited", "invitation", invite.id, { email, role, ...(isAccountant && { accountant: true }) });
     created.push({ email, url: inviteUrl(token), delivered: sent.delivered });
   }
   return { created, skipped };
@@ -161,6 +168,7 @@ export async function acceptInvite(token: string, name: string | null, identity?
             email: invite.email,
             name: name?.trim() || (identity ? displayName(identity) : invite.email.split("@")[0]),
             role: invite.role,
+            isAccountant: invite.isAccountant,
             locale,
             // DEMO: no external identity, so a placeholder.
             clerkUserId: identity?.userId ?? `invite_${invite.id}`,

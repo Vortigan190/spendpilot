@@ -33,13 +33,13 @@ export const teamRouter = router({
     const [members, subs, invites, seats, contracts] = await Promise.all([
       ctx.db.member.findMany({
         where: { organizationId: ctx.orgId },
-        select: { id: true, name: true, email: true, role: true, createdAt: true },
+        select: { id: true, name: true, email: true, role: true, isAccountant: true, createdAt: true },
         orderBy: { createdAt: "asc" },
       }),
       listOrgSubscriptions(ctx.orgId),
       ctx.db.invitation.findMany({
         where: pendingWhere(ctx.orgId),
-        select: { id: true, email: true, role: true, expiresAt: true, createdAt: true, invitedBy: { select: { name: true } } },
+        select: { id: true, email: true, role: true, isAccountant: true, expiresAt: true, createdAt: true, invitedBy: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
       }),
       seatsUsed(ctx.orgId),
@@ -89,13 +89,14 @@ export const teamRouter = router({
   }),
 
   invite: adminProcedure
-    .input(z.object({ emails: z.string().max(5000), role: z.enum(INVITABLE_ROLES) }))
+    .input(z.object({ emails: z.string().max(5000), role: z.enum(INVITABLE_ROLES), accountant: z.boolean().optional() }))
     .mutation(async ({ ctx, input }) => {
       const { valid, invalid } = parseInviteEmails(input.emails);
       if (!valid.length) throw bad(invalid.length ? `Not an email: ${invalid.join(", ")}` : "Add at least one email.");
       if (valid.length > 50) throw bad("Invite up to 50 people at a time.");
       try {
-        const res = await createInvites(ctx.member.organization, actorOf(ctx), valid, input.role);
+        // The accountant is read-only whatever the form says.
+        const res = await createInvites(ctx.member.organization, actorOf(ctx), valid, input.accountant ? "VIEWER" : input.role, !!input.accountant);
         return { ...res, skipped: [...res.skipped, ...invalid.map((email) => ({ email, reason: "Not a valid email", code: "invalid" as const }))] };
       } catch (err) {
         throw forbidden(err instanceof Error ? err.message : "Couldn't send invites");
@@ -124,6 +125,7 @@ export const teamRouter = router({
     .input(z.object({ memberId: z.string().cuid(), role: z.enum(ROLES) }))
     .mutation(async ({ ctx, input }) => {
       const target = await memberOf(ctx.db, ctx.orgId, input.memberId);
+      if (target.isAccountant) throw bad(await serverMsg("accountantRoleLocked"));
       const verdict = canChangeRole(ctx.member, target, input.role);
       if (!verdict.ok) throw forbidden(verdict.reason);
 
